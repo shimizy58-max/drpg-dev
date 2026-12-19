@@ -12,7 +12,15 @@ body{min-height:100vh;display:flex;justify-content:center;padding:12px}
 #app{width:min(100%,860px);display:grid;gap:10px;align-content:start}
 h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:center;color:#9d9686;text-indent:.4em}
 .fr{border:1px solid var(--ln);background:var(--p1);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px #25252a;padding:12px}
-#st{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px;font-size:14px}
+#st{display:grid;gap:8px;font-size:14px}
+#pnl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pn{border:1px solid var(--ln);padding:8px;display:grid;gap:6px;align-content:start;min-width:0}
+.pn.f{border-color:#7a2b2b}.pn.act{box-shadow:0 0 0 1px var(--fl)}
+.ph{display:flex;justify-content:space-between;gap:6px;font-size:13px;flex-wrap:wrap}
+.ph b{color:#d4a63a;letter-spacing:.1em}.pn.r .ph b{color:#8d8a82}
+.wn:empty{display:none}.wn{color:#c85a4a;font-size:12px}
+.tabs{display:flex;gap:8px}.tabs button.on{border-color:var(--fl)}
+.row span:last-child{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #wt:empty{display:none}#wt{grid-column:1/-1;color:#c85a4a;font-size:13px}
 .gold{color:#d4a63a;font-weight:400}
 .xp b,.xp i{}.xp i{background:linear-gradient(#8a6fd0,#3a2a70)}
@@ -67,24 +75,19 @@ button[disabled]{opacity:.4;cursor:default}
 .pad svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #vs{position:relative;grid-area:2/2;touch-action:none;cursor:grab;border-radius:50%;border:1px solid var(--ln);background:radial-gradient(#2a2a30,#0d0d0f)}
 #kn{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#6d6a62;border:1px solid #9d9686;pointer-events:none}
-.side{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center}
-#bt4{grid-template-columns:repeat(3,1fr);gap:8px}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center}.side button:last-child{grid-column:1/-1}
+#bt4{grid-template-columns:repeat(4,1fr);gap:8px}
 #bt4 button{font-size:16px}
 .hint{color:var(--dim);font-size:13px;text-align:center}
-@media(max-width:560px){#st{grid-template-columns:1fr}#ex{grid-template-columns:1fr}#bt4{grid-template-columns:1fr 1fr}#mm{width:64px;height:64px}}
+@media(max-width:560px){.g{grid-template-columns:30px 1fr 66px;gap:4px;font-size:11px}.pn{padding:6px}#ex{grid-template-columns:1fr}#bt4{grid-template-columns:1fr 1fr}#mm{width:64px;height:64px}}
 </style>
 </head>
 <body>
 <div id="app" data-m="explore">
 <h1>沈黙の地下墓所</h1>
 <div class="fr" id="st">
- <div class="g"><span>LP</span><div class="bar lp"><b id="lpm"></b><i id="lpf"></i></div><span id="lpt"></span></div>
- <div class="g"><span>SP</span><div class="bar sp"><b id="spm"></b><i id="spf"></i></div><span id="spt"></span></div>
- <div class="g"><span>MP</span><div class="bar mp"><b id="mpm"></b><i id="mpf"></i></div><span id="mpt"></span></div>
- <div class="g"><span>WT</span><div class="bar wt" id="wbar"><i id="wf"></i></div><span id="wtt"></span></div>
- <div class="g"><span>EXP</span><div class="bar xp"><i id="xf"></i></div><span id="xt"></span></div>
  <div class="g"><span>松明</span><div class="bar tc"><i id="tf"></i></div><span id="tt"></span></div>
- <div id="wt"></div>
+ <div id="pnl"></div>
 </div>
 <div class="fr stage">
  <canvas id="cv" aria-label="迷宮の視界"></canvas><div class="vg"></div>
@@ -101,11 +104,11 @@ button[disabled]{opacity:.4;cursor:default}
    <button data-k="d" style="grid-area:2/3" aria-label="右へ"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
    <button data-k="s" style="grid-area:3/2" aria-label="後退"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
   </div>
-  <div class="side"><button id="bI">持ち物<small>I</small></button><button id="bP">パラメータ<small>P</small></button></div>
+  <div class="side"><button id="bI">持ち物<small>I</small></button><button id="bP">パラメータ<small>P</small></button><button id="bF">隊列交代<small>X</small></button></div>
  </div>
  <div id="bt4">
-  <button data-a="atk">攻撃<small>1</small></button><button data-a="skill">スキル SP20<small>2</small></button><button data-a="mag">魔法 MP20<small>3</small></button>
-  <button data-a="def">防御<small>4</small></button><button data-a="torch">松明を使う<small>5</small></button><button data-a="run">逃走<small>6</small></button>
+  <button data-a="atk">攻撃<small>1</small></button><button data-a="skill">スキル SP20<small>2</small></button><button data-a="mag">魔法 MP20<small>3</small></button><button data-a="def">防御<small>4</small></button>
+  <button data-a="item">道具<small>5</small></button><button data-a="run">逃走<small>6</small></button><button data-a="swap">隊列交代<small>7</small></button>
  </div>
  <p class="hint">画面ドラッグや中央の丸ボタンで周囲を見渡せます(上下は少しだけ)。Q/E で90度回転。</p>
 </div>
@@ -142,64 +145,81 @@ function tex(k){
 }
 const WT=tex(0),FT=tex(1),CT=tex(2);
 /* ---- 状態 ---- */
-const KN=['筋力','魔力','耐力','気力','速力'],ITN={torch:'松明',food:'食べ物',water:'水',stone:'魔石'};
+const KN=['筋力','魔力','耐力','気力','速力'];
 const IT={
  torch:{n:'松明',w:1},food:{n:'食べ物',w:1},water:{n:'水',w:1},stone:{n:'魔石',w:1},
  sword:{n:'鉄の剣',w:3,t:'weapon',b:[2,0,0,0,0]},staff:{n:'樫の杖',w:2,t:'weapon',b:[0,2,0,0,0]},
- dagger:{n:'短剣',w:1,t:'weapon',b:[1,0,0,0,0]},hstaff:{n:'聖杖',w:2,t:'weapon',b:[0,1,0,0,0]},
+ bow:{n:'短弓',w:1,t:'weapon',b:[1,0,0,0,0],rng:1},hstaff:{n:'聖杖',w:2,t:'weapon',b:[0,1,0,0,0]},
  mail:{n:'革の鎧',w:4,t:'armor',b:[0,0,2,0,0]},robe:{n:'黒い法衣',w:1,t:'armor',b:[0,0,0,2,0]},
  leather:{n:'軽装',w:2,t:'armor',b:[0,0,0,0,2]},vest:{n:'聖衣',w:2,t:'armor',b:[0,0,1,2,0]},
  oldmail:{n:'古びた鎧',w:5,t:'armor',b:[0,0,3,0,0]},
  rag:{n:'ボロ布の袋',w:1,t:'bag',cap:5,sp:0},pack:{n:'旅人の革リュック',w:2,t:'bag',cap:12,sp:0},
  cart:{n:'行商人の大背負い籠',w:4,t:'bag',cap:22,sp:1}};
+const CONS=['torch','food','water','stone'];
+const USE={torch:'25歩のあいだ視界を広げる',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復'};
 const JOBS=[
  {n:'戦士',s:[5,1,4,2,2],w:['sword','mail'],d:'剣と鎧で押し切る'},
  {n:'魔術師',s:[1,5,2,4,2],w:['staff','robe'],d:'強力な魔法を操る'},
- {n:'盗賊',s:[3,1,2,2,5],w:['dagger','leather'],d:'素早さで攻撃をかわす'},
+ {n:'盗賊',s:[3,1,2,2,5],w:['bow','leather'],d:'弓と素早さで後衛からも戦う'},
  {n:'僧侶',s:[2,4,3,4,1],w:['hstaff','vest'],d:'魔力と気力で耐え抜く'}];
 let G,flags,R=2.3,torchOn=false,TR=.6,TG=.68,TB=.85;const held=new Set();
-const eff=i=>Math.max(0,Math.floor((G.base[i]+G.eq[i])*(1+(G.lv-1)*.5))-(i==4&&G.slot.bag?IT[G.slot.bag].sp:0));
-const CONS=['torch','food','water','stone'];
-const weight=()=>CONS.reduce((a,k)=>a+G.it[k]*IT[k].w,0)+G.gear.reduce((a,id)=>a+IT[id].w,0)+Object.values(G.slot).reduce((a,id)=>a+IT[id].w,0);
-const maxW=()=>5+eff(0)*2+IT[G.slot.bag].cap,over=()=>!!G.job&&weight()>maxW(),bs=()=>over()?Math.floor(eff(4)/2):eff(4);
-const recalc=()=>{G.eq=[0,1,2,3,4].map(i=>Math.min(5,['weapon','armor'].reduce((a,k)=>a+IT[G.slot[k]].b[i],0)))};
+const eff=(c,i)=>Math.max(0,Math.floor((c.base[i]+c.eq[i])*(1+(c.lv-1)*.5))-(i==4?IT[c.slot.bag].sp:0));
+const weight=c=>CONS.reduce((a,k)=>a+c.it[k]*IT[k].w,0)+c.gear.reduce((a,id)=>a+IT[id].w,0)+Object.values(c.slot).reduce((a,id)=>a+IT[id].w,0);
+const maxW=c=>5+eff(c,0)*2+IT[c.slot.bag].cap,over=c=>weight(c)>maxW(c),bs=c=>over(c)?Math.floor(eff(c,4)/2):eff(c,4);
+const recalc=c=>{c.eq=[0,1,2,3,4].map(i=>Math.min(5,['weapon','armor'].reduce((a,k)=>a+IT[c.slot[k]].b[i],0)))};
+const mb=(c,n)=>Object.values(c.slot).reduce((a,id)=>a+((IT[id].m||{})[n]||0),0),mx=(c,n)=>c[n+'m']+mb(c,n),gold=t=>`<b class="gold">${t}</b>`;
+const rear=c=>c!==G.P[G.fr],nm=c=>(rear(c)?'後衛':'前衛')+'の'+c.job;
+const mk=ji=>{const j=JOBS[ji],c={job:j.n,base:[...j.s],slot:{weapon:j.w[0],armor:j.w[1],bag:'rag'},gear:[],it:{torch:2,food:1,water:1,stone:1},
+ lp:100,lpm:100,sp:100,spm:100,mp:100,mpm:100,lv:1,exp:0,eq:[0,0,0,0,0]};recalc(c);return c};
 function init(){
- G={x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,
-  lp:100,lpm:100,sp:100,spm:100,mp:100,mpm:100,walk:0,lv:1,exp:0,base:[0,0,0,0,0],eq:[0,0,0,0,0],job:'',gear:[],slot:{},
-  it:{torch:2,food:1,water:1,stone:1},steps:0,mode:'pick',
+ G={x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,pick:[],walk:0,steps:0,mode:'pick',
   en:{'2,8':0,'4,3':1,'6,4':2},ch:{'8,1':0,'5,8':1},vis:{'1,1':1},b:null,over:false,lg:[],kills:0};
  flags=new Uint8Array(N*N);flags[1*N+8]=1;flags[8*N+5]=1;flags[8*N+8]=2;
  app.dataset.m='explore';hud();pickClass();
 }
 function ovo(h){const o=$('#ov');o.innerHTML=h;o.style.display='flex'}
 function end(t,p){ovo(`<h2>${t}</h2><p>${p}</p><button data-c="re">最初からやり直す</button>`)}
-function pickClass(){ovo(`<h2>職業を選ぶ</h2><div class="cl">${JOBS.map((j,i)=>`<button data-c="${i}"><b>${j.n}</b><br>${j.s.map((v,n)=>KN[n][0]+v).join(' ')}<br><small>${j.d}</small></button>`).join('')}</div>`)}
-function begin(i){const j=JOBS[i];G.job=j.n;G.base=[...j.s];G.slot={weapon:j.w[0],armor:j.w[1],bag:'rag'};recalc();G.mode='explore';$('#ov').style.display='none';
- log(`${j.n}として墓所に踏み入った。湿った石の匂いがする。松明はまだ灯していない。`);hud()}
+function pickClass(){ovo(`<h2>${G.pick.length?'2人目':'1人目'}の職業を選ぶ</h2><p>${G.pick.length?'2人目は後衛から始まります。':'1人目は前衛から始まります。隊列はいつでも交代できます。'}</p><div class="cl">${JOBS.map((j,i)=>`<button data-c="${i}"><b>${j.n}</b><br>${j.s.map((v,n)=>KN[n][0]+v).join(' ')}<br><small>${j.d}</small></button>`).join('')}</div>`)}
+function begin(i){G.pick.push(i);if(G.pick.length<2)return pickClass();
+ G.P=G.pick.map(mk);G.fr=0;G.mode='explore';$('#ov').style.display='none';
+ log(`${G.P[0].job}と${G.P[1].job}は墓所に踏み入った。湿った石の匂いがする。松明はまだ灯していない。`);hud()}
 function log(s){G.lg.push(s);$('#log').innerHTML=G.lg.slice(-4).map((t,i,a)=>`<p class="${i==a.length-1?'n':''}">${t}</p>`).join('')}
-const mb=n=>Object.values(G.slot).reduce((a,id)=>a+((IT[id].m||{})[n]||0),0),mx=n=>G[n+'m']+mb(n),gold=t=>`<b class="gold">${t}</b>`;
-const USE={torch:'25歩のあいだ視界を広げる',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復'};
+const gr=(p,k,l,c)=>`<div class="g"><span>${l}</span><div class="bar ${c}" id="${p}${k}b"><b id="${p}${k}m"></b><i id="${p}${k}f"></i></div><span id="${p}${k}t"></span></div>`;
+function mkPanels(){$('#pnl').innerHTML=['f','r'].map(p=>`<div class="pn ${p}"><div class="ph"><b>${p=='f'?'【前衛】':'【後衛】'}</b><span id="${p}j"></span></div>${gr(p,'lp','LP','lp')}${gr(p,'sp','SP','sp')}${gr(p,'mp','MP','mp')}${gr(p,'wt','WT','wt')}${gr(p,'xp','EXP','xp')}<div class="wn" id="${p}w"></div></div>`).join('')}
 function hud(){
- for(const n of['lp','sp','mp']){const M=mx(n);$('#'+n+'f').style.width=Math.max(0,G[n])+'%';$('#'+n+'m').style.width=Math.min(100,M)+'%';$('#'+n+'t').innerHTML=`${Math.max(0,G[n])} / ${mb(n)>0?gold(M):M}`}
- if(G.job){const w=weight(),m=maxW(),wb=5+Math.floor(G.base[0]*(1+(G.lv-1)*.5))*2;
-  $('#wf').style.width=Math.min(100,w/m*100)+'%';$('#wbar').className='bar wt'+(w>m?' over':'');
-  $('#wtt').innerHTML=`${w} / ${m>wb?gold(m):m}`;$('#wt').textContent=w>m?'過積載：戦闘時の速力が半分、SP最大値の減少が悪化':''}
- const nd=15*G.lv;$('#xf').style.width=G.exp/nd*100+'%';$('#xt').textContent=`Lv${G.lv}　${G.exp} / ${nd}`;
+ [['f',G.P[G.fr]],['r',G.P[1-G.fr]]].forEach(([p,c])=>{
+  if(!c)return;
+  for(const n of['lp','sp','mp']){const M=mx(c,n);$('#'+p+n+'f').style.width=Math.max(0,c[n])+'%';$('#'+p+n+'m').style.width=Math.min(100,M)+'%';$('#'+p+n+'t').innerHTML=`${Math.max(0,c[n])} / ${mb(c,n)>0?gold(M):M}`}
+  const w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
+  $('#'+p+'wtb').className='bar wt'+(w>m?' over':'');$('#'+p+'wtf').style.width=Math.min(100,w/m*100)+'%';$('#'+p+'wtt').innerHTML=`${w} / ${m>wb?gold(m):m}`;
+  $('#'+p+'w').textContent=w>m?'過積載：戦闘時の速力半減・SP最大値の減少が悪化':'';
+  $('#'+p+'xpf').style.width=c.exp/nd*100+'%';$('#'+p+'xpt').textContent=`Lv${c.lv}　${c.exp} / ${nd}`;
+  $('#'+p+'j').textContent=c.job+(c.lp<=0?'（戦闘不能）':'');
+  document.querySelector('.pn.'+p).classList.toggle('act',!!G.b&&G.b.cur===G.P.indexOf(c));
+ });
  $('#tf').style.width=G.steps/TL*100+'%';$('#tt').textContent=`${G.steps} / ${TL}`;
 }
-function gainExp(n){G.exp+=n;log(`経験値 ${n} を得た。`);while(G.exp>=15*G.lv){G.exp-=15*G.lv;G.lv++;log(`レベルが ${G.lv} に上がった！実効能力が高まる。`)}}
+function gainExp(n){log(`経験値 ${n} を得た。`);G.P.forEach(c=>{if(c.lp<=0)return;c.exp+=n;while(c.exp>=15*c.lv){c.exp-=15*c.lv;c.lv++;log(`${nm(c)}はレベル ${c.lv} に上がった！`)}})}
 function walk(){
- G.walk++;const a=['lp','sp','mp'];a.forEach(n=>G[n]=Math.min(G[n]+2,mx(n)));
- if(G.walk%5==0){G.lpm=Math.max(10,G.lpm-1);G.mpm=Math.max(10,G.mpm-1);G.spm=Math.max(10,G.spm-(over()?3:1));a.forEach(n=>G[n]=Math.min(G[n],mx(n)))}
+ G.walk++;G.P.forEach(c=>{const a=['lp','sp','mp'];a.forEach(n=>c[n]=Math.min(c[n]+2,mx(c,n)));
+  if(G.walk%5==0){c.lpm=Math.max(10,c.lpm-1);c.mpm=Math.max(10,c.mpm-1);c.spm=Math.max(10,c.spm-(over(c)?3:1));a.forEach(n=>c[n]=Math.min(c[n],mx(c,n)))}});
 }
-function useItem(k){
- if((G.mode!='explore'&&G.mode!='menu')||G.over)return;
+function consume(c,k){
  const t={food:['lpm','LP'],water:['spm','SP'],stone:['mpm','MP']}[k];
- if(!G.it[k])return log(`${ITN[k]}を持っていない。`);
- if(G[t[0]]>=100)return log(`${t[1]}の最大値はすでに上限だ。`);
- const n=Math.min(100,G[t[0]]+30);G.it[k]--;log(`${ITN[k]}を使った。${t[1]}の最大値が ${n-G[t[0]]} 回復した。`);G[t[0]]=n;hud();
+ if(!c.it[k]){log(`${IT[k].n}を持っていない。`);return 0}
+ if(c[t[0]]>=100){log(`${nm(c)}の${t[1]}最大値はすでに上限だ。`);return 0}
+ const n=Math.min(100,c[t[0]]+30);c.it[k]--;log(`${nm(c)}は${IT[k].n}を使った。${t[1]}の最大値が ${n-c[t[0]]} 回復した。`);c[t[0]]=n;hud();return 1;
+}
+function useItem(c,k){if((G.mode!='explore'&&G.mode!='menu')||G.over)return;consume(c,k);if(G.mode=='menu')showInv_()}
+function useTorch(c){
+ if((G.mode!='explore'&&G.mode!='menu')||G.over)return;
+ c=c||G.P.find(x=>x.it.torch)||G.P[G.fr];
+ if(G.steps>8)return log('松明はまだ十分に燃えている。');
+ if(!c.it.torch)return log('松明が残っていない。');
+ c.it.torch--;G.steps=TL;log(`${nm(c)}が松明を灯した。壁が橙色に浮かび上がる。`);hud();
  if(G.mode=='menu')showInv_();
 }
+function swapF(){if(G.mode!='explore'||G.mv)return;G.fr=1-G.fr;log(`隊列を入れ替えた。前衛は${G.P[G.fr].job}、後衛は${G.P[1-G.fr].job}。`);hud()}
 /* ---- 描画（レイキャスティング） ---- */
 function render(px,py,yaw,pitch){
  const dx=Math.cos(yaw),dy=Math.sin(yaw),plx=-dy*FOV,ply=dx*FOV,half=H/2,hz=half+pitch,boost=torchOn?1.5:.9;
@@ -298,96 +318,119 @@ function arrive(){
  const k=G.x+','+G.y;
  if(G.en[k]!==undefined)return startBattle(k);
  if(k in G.ch)return chest(k);
- if(MAP[G.y][G.x]=='E'){G.over=true;end('階段を降りた','闇の底へ続く道が開けた。 撃破 '+G.kills+' 体 ／ Lv '+G.lv)}
+ if(MAP[G.y][G.x]=='E'){G.over=true;end('階段を降りた','闇の底へ続く道が開けた。 撃破 '+G.kills+' 体 ／ '+G.P.map(c=>c.job+' Lv'+c.lv).join('・'))}
 }
-function give(id){if(IT[id].t)G.gear.push(id);else G.it[id]++}
-function drop(f){if(f.drop&&Math.random()<f.drop[1]){give(f.drop[0]);log(`${f.n}は${IT[f.drop[0]].n}を落とした。`)}}
+function gain(c,id){if(IT[id].t)c.gear.push(id);else c.it[id]++}
+function drop(f){if(f.drop&&Math.random()<f.drop[1]){const c=G.P[G.fr];gain(c,f.drop[0]);log(`${f.n}は${IT[f.drop[0]].n}を落とした。${nm(c)}が拾った。`)}}
 function chest(k){
- const t=G.ch[k];delete G.ch[k];const[x,y]=k.split(',');flags[y*N+ +x]=0;
- if(t==0){give('pack');G.it.torch+=2;log('宝箱を開けた。旅人の革リュックと松明2本が入っていた。')}
- else{give('oldmail');log('宝箱に古びた鎧が入っていた。')}
- hud();if(over())log('荷物が重すぎる。持ち物画面で整理しよう。');
+ const t=G.ch[k],c=G.P[G.fr];delete G.ch[k];const[x,y]=k.split(',');flags[y*N+ +x]=0;
+ if(t==0){gain(c,'pack');c.it.torch+=2;log(`宝箱を開けた。旅人の革リュックと松明2本が入っていた。${nm(c)}が受け取った。`)}
+ else{gain(c,'oldmail');log(`宝箱に古びた鎧が入っていた。${nm(c)}が受け取った。`)}
+ hud();if(G.P.some(over))log('荷物が重すぎる。持ち物画面で整理しよう。');
 }
 /* ---- 持ち物 ---- */
-function showInv(){
- if(G.mode!='explore'||G.mv)return;G.mode='menu';const w=weight(),m=maxW(),ln={weapon:'武器',armor:'防具',bag:'リュック'};
- const ds=id=>{const t=IT[id];return `${t.n}（重さ${t.w}${t.cap?`／積載+${t.cap}`:''}${t.sp?`／速力-${t.sp}`:''}${t.b?'／'+t.b.map((v,i)=>v?KN[i]+'+'+v:'').filter(Boolean).join(' '):''}）`};
- ovo(`<h2>持ち物</h2><p>荷重 ${w} / ${m}${w>m?'<br>過積載：戦闘時の速力が半分、SP最大値の減少が悪化':''}</p><div class="inv">`
-  +['weapon','armor','bag'].map(k=>`<div class="row"><span>【装備中】${ln[k]}：${ds(G.slot[k])}</span></div>`).join('')
-  +CONS.filter(k=>G.it[k]).map(k=>`<div class="row"><span>${IT[k].n} ×${G.it[k]}（1つ重さ${IT[k].w}）<br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span><button data-u="${k}">使う</button> <button data-x="c:${k}">捨てる</button></span></div>`).join('')
-  +G.gear.map((id,i)=>`<div class="row"><span>${ds(id)}</span><span><button data-e="${i}">装備する</button> <button data-x="g:${i}">捨てる</button></span></div>`).join('')
+const ds=id=>{const t=IT[id];return `${t.n}（重さ${t.w}${t.cap?`／積載+${t.cap}`:''}${t.sp?`／速力-${t.sp}`:''}${t.rng?'／遠距離':''}${t.b?'／'+t.b.map((v,i)=>v?KN[i]+'+'+v:'').filter(Boolean).join(' '):''}）`};
+function showInv(){if(G.mode!='explore'||G.mv)return;G.mode='menu';invView()}
+function invView(){
+ const c=G.P[G.vi],w=weight(c),m=maxW(c),ln={weapon:'武器',armor:'防具',bag:'リュック'};
+ ovo(`<h2>持ち物</h2><div class="tabs">${G.P.map((x,i)=>`<button data-t="${i}"${i==G.vi?' class="on"':''}>${nm(x)}</button>`).join('')}</div>`
+  +`<p>荷重 ${w} / ${m}${w>m?'<br>過積載：戦闘時の速力が半分、SP最大値の減少が悪化':''}</p><div class="inv">`
+  +['weapon','armor','bag'].map(k=>`<div class="row"><span>【装備中】${ln[k]}：${ds(c.slot[k])}</span></div>`).join('')
+  +CONS.filter(k=>c.it[k]).map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}（1つ重さ${IT[k].w}）<br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span><button data-u="${k}">使う</button><button data-g="c:${k}">相棒に渡す</button><button data-x="c:${k}">捨てる</button></span></div>`).join('')
+  +c.gear.map((id,i)=>`<div class="row"><span>${ds(id)}</span><span><button data-e="${i}">装備する</button><button data-g="g:${i}">相棒に渡す</button><button data-x="g:${i}">捨てる</button></span></div>`).join('')
   +`</div><button data-c="close">閉じる</button>`);
 }
+const showInv_=()=>invView();
+function battleItems(){
+ const c=G.P[G.b.cur],ks=CONS.filter(k=>c.it[k]);
+ ovo(`<h2>道具</h2><p>${nm(c)}の持ち物（自分の持ち物のみ使えます）</p><div class="inv">`
+  +(ks.length?ks.map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<br><small style="margin:0;color:var(--dim)">${USE[k]}${k=='torch'?'（敵に炎のダメージ）':''}</small></span><button data-b="${k}">使う</button></div>`).join(''):'<div class="row">使える道具がない。</div>')
+  +`</div><button data-c="bclose">戻る</button>`);
+}
+const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
+ return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(c,i)}</b></div>`};
 function showParams(){
  if(G.mode!='explore'||G.mv)return;G.mode='menu';
- ovo(`<h2>パラメータ</h2><p>${G.job}　Lv${G.lv}（経験 ${G.exp} / ${15*G.lv}）</p><div class="inv">`+KN.map((n,i)=>{
-  const a=Math.min(10,G.base[i]),e=Math.min(10-a,G.eq[i]);
-  return `<div class="pr"><span>${n}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(i)}</b></div>`}).join('')
-  +`</div><p style="font-size:13px">灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p><button data-c="close">閉じる</button>`);
+ ovo(`<h2>パラメータ</h2>`+[G.P[G.fr],G.P[1-G.fr]].map(c=>`<div class="inv"><p style="margin:6px 0 2px">【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}（経験 ${c.exp} / ${15*c.lv}）</p>${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`).join('')
+  +`<p style="font-size:13px">灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p><button data-c="close">閉じる</button>`);
 }
 function closeInv(){$('#ov').style.display='none';G.mode='explore'}
-function equip(i){const id=G.gear[i],t=IT[id].t;G.gear[i]=G.slot[t];G.slot[t]=id;recalc();log(`${IT[id].n}を装備した。`);hud()}
-function discard(x){const[t,v]=x.split(':');
- if(t=='c'){G.it[v]--;log(`${IT[v].n}を捨てた。`)}else{const id=G.gear.splice(+v,1)[0];log(`${IT[id].n}を捨てた。`)}hud()}
+function equip(c,i){const id=c.gear[i],t=IT[id].t;c.gear[i]=c.slot[t];c.slot[t]=id;recalc(c);log(`${nm(c)}は${IT[id].n}を装備した。`);hud()}
+function discard(c,x){const[t,v]=x.split(':');
+ if(t=='c'){c.it[v]--;log(`${IT[v].n}を捨てた。`)}else{const id=c.gear.splice(+v,1)[0];log(`${IT[id].n}を捨てた。`)}hud()}
+function pass(c,x){const o=G.P[1-G.P.indexOf(c)],[t,v]=x.split(':');
+ if(t=='c'){c.it[v]--;o.it[v]++;log(`${IT[v].n}を${nm(o)}に渡した。`)}else{const id=c.gear.splice(+v,1)[0];o.gear.push(id);log(`${IT[id].n}を${nm(o)}に渡した。`)}hud()}
 function turn(to){G.tw={f:G.yaw,t:to,s:performance.now(),d:250}}
 function resetView(){let d=(0-G.yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;turn(G.yaw+d);G.pr={f:G.pitch,s:performance.now(),d:250}}
-function useTorch(){
- if((G.mode!='explore'&&G.mode!='menu')||G.over)return;
- if(G.steps>8)return log('松明はまだ十分に燃えている。');
- if(!G.it.torch)return log('松明が残っていない。');
- G.it.torch--;G.steps=TL;log('松明を灯した。壁が橙色に浮かび上がる。');hud();
- if(G.mode=='menu')showInv_();
-}
 /* ---- 戦闘 ---- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function startBattle(k){
  const foe={...FOES[G.en[k]]};held.clear();
- G.b={k,foe,hp:foe.hp,def:false,busy:false,alpha:1,fl:0,sh:0,dying:false};G.mode='battle';app.dataset.m='battle';
- log(`${foe.n}が闇から現れた！`);
+ G.b={k,foe,hp:foe.hp,def:[0,0],q:[],ord:[G.fr,1-G.fr],cur:-1,busy:false,alpha:1,fl:0,sh:0,dying:false};G.mode='battle';app.dataset.m='battle';
+ log(`${foe.n}が闇から現れた！`);nextChoose();
+}
+function nextChoose(){
+ const b=G.b,done=b.q.map(x=>x.i),nx=b.ord.find(i=>G.P[i].lp>0&&!done.includes(i));
+ if(nx===undefined){resolve();return}
+ b.cur=nx;log(`${nm(G.P[nx])}の行動を選んでください。`);hud();
 }
 function hitFoe(d,msg){const b=G.b;b.hp-=d;b.fl=.3;b.sh=.25;log(`${msg} ${d} のダメージ。`)}
-function playerAct(a){
- const b=G.b,f=b.foe;
- if(a=='atk'||a=='skill'){
-  if(a=='skill')G.sp-=20;
-  if(!torchOn&&Math.random()<.25)return log('闇に阻まれ、刃は空を切った。');
-  const d=ri(4,8)+eff(0);
-  if(a=='skill')hitFoe(Math.floor(d*1.8),`渾身の一撃が${f.n}を砕く。`);else hitFoe(d,`剣が${f.n}を斬る。`);
- }else if(a=='mag'){G.mp-=20;hitFoe(ri(6,10)+eff(1)*2,`火球が${f.n}を焼く。`)}
- else if(a=='def'){b.def=true;log('身を固めて備えた。')}
- else if(a=='torch'){G.it.torch--;G.steps=TL;log('松明を掲げた。炎が闇を払う。');hitFoe(ri(8,14),`炎が${f.n}を焼く。`)}
- else if(a=='run'){
-  if(Math.random()<Math.max(.15,Math.min(.9,.5+.08*(bs()-f.spd)))){
+function act(a,k){
+ const b=G.b;if(G.mode!='battle'||b.busy||G.over||b.dying||b.cur<0)return;
+ const c=G.P[b.cur];
+ if(a=='item'&&!k)return battleItems();
+ if(a=='item'&&!c.it[k])return log('その道具を持っていない。');
+ if(a=='skill'&&c.sp<20)return log('SPが足りない。');
+ if(a=='mag'&&c.mp<20)return log('MPが足りない。');
+ if(a=='swap'){G.fr=1-G.fr;log(`隊列を入れ替えた。前衛は${G.P[G.fr].job}。`)}
+ b.q.push({i:b.cur,cmd:a,k});nextChoose();
+}
+function playerAct(c,a){
+ const b=G.b,f=b.foe,i=G.P.indexOf(c),n=nm(c),cmd=a.cmd;
+ if(cmd=='atk'||cmd=='skill'){
+  if(cmd=='skill'){if(c.sp<20)return log(`${n}はSPが足りない。`);c.sp-=20}
+  if(!torchOn&&Math.random()<.25)return log(`闇に阻まれ、${n}の攻撃は空を切った。`);
+  let d=ri(4,8)+eff(c,0);if(cmd=='skill')d=Math.floor(d*1.8);
+  const hf=rear(c)&&!IT[c.slot.weapon].rng;if(hf)d=Math.floor(d/2);
+  hitFoe(d,`${n}の${cmd=='skill'?'渾身の一撃':'攻撃'}${hf?'（後衛のため半減）':''}が${f.n}に命中。`);
+ }else if(cmd=='mag'){
+  if(c.mp<20)return log(`${n}はMPが足りない。`);c.mp-=20;hitFoe(ri(6,10)+eff(c,1)*2,`${n}の火球が${f.n}を焼く。`);
+ }else if(cmd=='def'){b.def[i]=1;log(`${n}は身を固めた。`)}
+ else if(cmd=='item'){
+  if(a.k=='torch'){if(!c.it.torch)return;c.it.torch--;G.steps=TL;log(`${n}が松明を掲げた。炎が闇を払う。`);hitFoe(ri(8,14),`炎が${f.n}を焼く。`)}
+  else consume(c,a.k);
+ }else if(cmd=='run'){
+  if(Math.random()<Math.max(.15,Math.min(.9,.5+.08*(bs(c)-f.spd)))){
    log('闇に紛れて逃げ出した。');G.x=G.px=G.fx;G.y=G.py=G.fy;G.b=null;G.mode='explore';app.dataset.m='explore';return 'fled'}
-  log('逃げ切れなかった！');
+  log(`${n}は逃げ切れなかった！`);
  }
 }
 function foeTurn(){
- const b=G.b,f=b.foe,mg=f.k=='m'||(f.k=='x'&&Math.random()<.5);
- if(Math.random()<Math.max(.05,Math.min(.6,.05+.04*(bs()-f.spd))))return log(`${f.n}の攻撃を身をかわした。`);
- let d=Math.max(1,ri(...f.a)-eff(mg?3:2));if(b.def)d=Math.ceil(d/2);
- G.lp-=d;log(`${f.n}の${mg?'魔法':'一撃'}。${b.def?'身を固めて受け、':''}${d} のダメージ。`);
+ const b=G.b,f=b.foe,al=G.P.filter(c=>c.lp>0);
+ const c=al.length==1?al[0]:(Math.random()<.7?G.P[G.fr]:G.P[1-G.fr]),i=G.P.indexOf(c),n=nm(c),mg=f.k=='m'||(f.k=='x'&&Math.random()<.5);
+ if(Math.random()<Math.max(.05,Math.min(.6,.05+.04*(bs(c)-f.spd)))){log(`${f.n}の攻撃を${n}はかわした。`);return}
+ let d=Math.max(1,ri(...f.a)-eff(c,mg?3:2));if(b.def[i])d=Math.ceil(d/2);
+ c.lp=Math.max(0,c.lp-d);log(`${f.n}の${mg?'魔法':'一撃'}が${n}を襲う。${b.def[i]?'身を固めて受け、':''}${d} のダメージ。${c.lp<=0?n+'は倒れた！':''}`);
  cv.classList.remove('hit');void cv.offsetWidth;cv.classList.add('hit');
 }
-async function act(a){
- const b=G.b;if(G.mode!='battle'||b.busy||G.over||b.dying)return;
- if(a=='skill'&&G.sp<20)return log('SPが足りない。');
- if(a=='mag'&&G.mp<20)return log('MPが足りない。');
- if(a=='torch'&&!G.it.torch)return log('松明が残っていない。');
- b.busy=true;
- for(const w of bs()>=b.foe.spd?['p','f']:['f','p']){
-  if(w=='p'){
-   if(playerAct(a)=='fled'){hud();return}
+async function resolve(){
+ const b=G.b;b.busy=true;b.cur=-1;hud();
+ const acts=b.q.map(x=>({w:'p',i:x.i,cmd:x.cmd,k:x.k,s:bs(G.P[x.i])})).concat([{w:'f',s:b.foe.spd}]);
+ acts.sort((a,z)=>z.s-a.s||((a.w=='p'?0:1)-(z.w=='p'?0:1)));
+ for(const a of acts){
+  if(a.w=='p'){
+   const c=G.P[a.i];if(c.lp<=0)continue;
+   if(playerAct(c,a)=='fled'){hud();return}
    hud();
    if(b.hp<=0){b.dying=true;log(`${b.foe.n}は崩れ落ちた。`);gainExp(b.foe.exp);drop(b.foe);hud();
-    setTimeout(()=>{delete G.en[b.k];G.kills++;G.b=null;G.mode='explore';app.dataset.m='explore'},900);return}
+    setTimeout(()=>{delete G.en[b.k];G.kills++;G.b=null;G.mode='explore';app.dataset.m='explore';hud()},900);return}
   }else{
    foeTurn();hud();
-   if(G.lp<=0){G.over=true;end('力尽きた','LPが尽き、闇があなたを呑み込んだ。');return}
+   if(G.P.every(c=>c.lp<=0)){G.over=true;end('力尽きた','二人とも倒れ、闇があなたたちを呑み込んだ。');return}
   }
   await sleep(600);
  }
- b.def=false;b.busy=false;
+ b.q=[];b.def=[0,0];b.ord=[G.fr,1-G.fr];b.busy=false;nextChoose();
 }
 /* ---- ループ ---- */
 let last=performance.now();
@@ -414,8 +457,8 @@ addEventListener('keydown',e=>{
  if('wasd'.includes(k)&&k.length==1){held.add(k);e.preventDefault()}
  else if(k=='q'&&G.mode=='explore')turn(Math.round(G.yaw/Q)*Q-Q);
  else if(k=='e'&&G.mode=='explore')turn(Math.round(G.yaw/Q)*Q+Q);
- else if(k=='i')G.mode=='menu'?closeInv():showInv();else if(k=='p')G.mode=='menu'?closeInv():showParams();else if(k=='r')resetView();else if(k=='t')useTorch();
- else if('123456'.includes(k)&&k.length==1)act(['atk','skill','mag','def','torch','run'][k-1]);
+ else if(k=='x')swapF();else if(k=='i')G.mode=='menu'?closeInv():showInv();else if(k=='p')G.mode=='menu'?closeInv():showParams();else if(k=='r')resetView();else if(k=='t')useTorch();
+ else if('1234567'.includes(k)&&k.length==1)act(['atk','skill','mag','def','item','run','swap'][k-1]);
 });
 addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>held.clear());
@@ -430,13 +473,14 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
 document.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>useItem(b.dataset.i)));
-$('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u]');if(!b)return;const d=b.dataset;
- if(d.c!==undefined)d.c=='re'?init():d.c=='close'?closeInv():begin(+d.c);
- else if(d.u!==undefined)d.u=='torch'?useTorch():useItem(d.u);
- else{d.e!==undefined?equip(+d.e):discard(d.x);showInv_()}});
-const showInv_=()=>{G.mode='explore';showInv()};
-$('#bI').onclick=showInv;$('#bP').onclick=showParams;
-init();requestAnimationFrame(frame);
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-t],[data-b]');if(!b)return;const d=b.dataset,c=G.P[G.vi];
+ if(d.c!==undefined){if(d.c=='re')init();else if(d.c=='close')closeInv();else if(d.c=='bclose')$('#ov').style.display='none';else begin(+d.c)}
+ else if(d.b!==undefined){$('#ov').style.display='none';act('item',d.b)}
+ else if(d.t!==undefined){G.vi=+d.t;invView()}
+ else if(d.u!==undefined){d.u=='torch'?useTorch(c):useItem(c,d.u)}
+ else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}});
+$('#bI').onclick=showInv;$('#bP').onclick=showParams;$('#bF').onclick=swapF;
+mkPanels();init();requestAnimationFrame(frame);
 })();
 </script>
 </body>
