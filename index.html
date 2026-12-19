@@ -13,20 +13,21 @@ body{min-height:100vh;display:flex;justify-content:center;padding:12px}
 h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:center;color:#9d9686;text-indent:.4em}
 .fr{border:1px solid var(--ln);background:var(--p1);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px #25252a;padding:12px}
 #st{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px;font-size:14px}
-.gs,#pa{display:grid;gap:7px;align-content:start}
-#pj{color:var(--dim);font-size:13px;margin-bottom:7px}
+#wt:empty{display:none}#wt{grid-column:1/-1;color:#c85a4a;font-size:13px}
 .gold{color:#d4a63a;font-weight:400}
+.xp b,.xp i{}.xp i{background:linear-gradient(#8a6fd0,#3a2a70)}
+.bar.tc i{background:linear-gradient(#ffd27a,#d9822b)}
 .bar.wt i{background:linear-gradient(#f5a73a,#b8690f)}
 .bar.over i{background:#e8452c;animation:blink .8s steps(2,start) infinite}
 @keyframes blink{50%{opacity:.2}}
 #wt{min-height:0}
-.pr{display:grid;grid-template-columns:42px 1fr 30px;gap:8px;align-items:center}
+.pr{display:grid;grid-template-columns:56px 1fr 34px;gap:8px;align-items:center}
 .pr b{text-align:right;font-weight:400}
 .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
 .cells i{height:12px;border:1px solid #3a3a40}
 .cells i.b{background:#aaa8a0;border-color:#aaa8a0}
 .cells i.e{background:#d4a63a;border-color:#d4a63a}
-.g{display:grid;grid-template-columns:24px 1fr 76px;gap:8px;align-items:center}
+.g{display:grid;grid-template-columns:40px 1fr 92px;gap:8px;align-items:center}
 .g span:last-child{text-align:right;color:var(--dim)}
 .bar{position:relative;height:10px;background:#000;border:1px solid var(--ln)}
 .bar b,.bar i{position:absolute;left:0;top:0;bottom:0;transition:width .3s}
@@ -38,7 +39,6 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .inv{width:100%;max-width:560px;text-align:left;display:grid;gap:2px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--ln);padding:4px 0;font-size:14px;line-height:1.5}
 .row button{min-height:34px;padding:2px 10px}
-#tc{color:var(--dim)}#tc.on{color:var(--fl)}
 .stage{position:relative;padding:6px}
 #cv{display:block;width:100%;aspect-ratio:8/5;image-rendering:pixelated;background:#000;cursor:grab;touch-action:none}
 #cv:active{cursor:grabbing}
@@ -61,9 +61,13 @@ button small{color:var(--dim);margin-left:6px}
 button[disabled]{opacity:.4;cursor:default}
 #ex,#bt4{display:none}
 #app[data-m=explore] #ex{display:grid}#app[data-m=battle] #bt4{display:grid}
-#ex{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:center}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pad button:first-child{grid-column:2}
-.side{display:grid;gap:6px}
+#ex{grid-template-columns:auto 1fr;gap:28px;align-items:center;justify-content:center}
+.pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px);gap:6px;justify-content:center}
+.pad button{width:60px;height:60px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pad svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#vs{position:relative;grid-area:2/2;touch-action:none;cursor:grab;border-radius:50%;border:1px solid var(--ln);background:radial-gradient(#2a2a30,#0d0d0f)}
+#kn{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#6d6a62;border:1px solid #9d9686;pointer-events:none}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center}
 #bt4{grid-template-columns:repeat(3,1fr);gap:8px}
 #bt4 button{font-size:16px}
 .hint{color:var(--dim);font-size:13px;text-align:center}
@@ -74,14 +78,13 @@ button[disabled]{opacity:.4;cursor:default}
 <div id="app" data-m="explore">
 <h1>沈黙の地下墓所</h1>
 <div class="fr" id="st">
- <div class="gs">
-  <div class="g"><span>LP</span><div class="bar lp"><b id="lpm"></b><i id="lpf"></i></div><span id="lpt"></span></div>
-  <div class="g"><span>SP</span><div class="bar sp"><b id="spm"></b><i id="spf"></i></div><span id="spt"></span></div>
-  <div class="g"><span>MP</span><div class="bar mp"><b id="mpm"></b><i id="mpf"></i></div><span id="mpt"></span></div>
-  <div class="g"><span>荷重</span><div class="bar wt" id="wbar"><i id="wf"></i></div><span id="wtt"></span></div>
-  <div id="wt"></div><div id="tc"></div>
- </div>
- <div><div id="pj"></div><div id="pa"></div></div>
+ <div class="g"><span>LP</span><div class="bar lp"><b id="lpm"></b><i id="lpf"></i></div><span id="lpt"></span></div>
+ <div class="g"><span>SP</span><div class="bar sp"><b id="spm"></b><i id="spf"></i></div><span id="spt"></span></div>
+ <div class="g"><span>MP</span><div class="bar mp"><b id="mpm"></b><i id="mpf"></i></div><span id="mpt"></span></div>
+ <div class="g"><span>WT</span><div class="bar wt" id="wbar"><i id="wf"></i></div><span id="wtt"></span></div>
+ <div class="g"><span>EXP</span><div class="bar xp"><i id="xf"></i></div><span id="xt"></span></div>
+ <div class="g"><span>松明</span><div class="bar tc"><i id="tf"></i></div><span id="tt"></span></div>
+ <div id="wt"></div>
 </div>
 <div class="fr stage">
  <canvas id="cv" aria-label="迷宮の視界"></canvas><div class="vg"></div>
@@ -92,16 +95,19 @@ button[disabled]{opacity:.4;cursor:default}
 <div class="fr">
  <div id="ex">
   <div class="pad">
-   <button data-k="w">前進<small>W</small></button>
-   <button data-k="a">左へ<small>A</small></button><button data-k="s">後退<small>S</small></button><button data-k="d">右へ<small>D</small></button>
+   <button data-k="w" style="grid-area:1/2" aria-label="前進"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+   <button data-k="a" style="grid-area:2/1" aria-label="左へ"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+   <div id="vs" title="視点移動" aria-label="視点移動"><div id="kn"></div></div>
+   <button data-k="d" style="grid-area:2/3" aria-label="右へ"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+   <button data-k="s" style="grid-area:3/2" aria-label="後退"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
   </div>
-  <div class="side"><button id="bR">視点をリセット<small>R</small></button><button id="bI">持ち物<small>I</small></button></div>
+  <div class="side"><button id="bI">持ち物<small>I</small></button><button id="bP">パラメータ<small>P</small></button></div>
  </div>
  <div id="bt4">
   <button data-a="atk">攻撃<small>1</small></button><button data-a="skill">スキル SP20<small>2</small></button><button data-a="mag">魔法 MP20<small>3</small></button>
   <button data-a="def">防御<small>4</small></button><button data-a="torch">松明を使う<small>5</small></button><button data-a="run">逃走<small>6</small></button>
  </div>
- <p class="hint">ドラッグで周囲を見渡せます(上下は少しだけ)。Q/E で90度回転。</p>
+ <p class="hint">画面ドラッグや中央の丸ボタンで周囲を見渡せます(上下は少しだけ)。Q/E で90度回転。</p>
 </div>
 </div>
 <script>
@@ -175,13 +181,11 @@ const mb=n=>Object.values(G.slot).reduce((a,id)=>a+((IT[id].m||{})[n]||0),0),mx=
 const USE={torch:'25歩のあいだ視界を広げる',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復'};
 function hud(){
  for(const n of['lp','sp','mp']){const M=mx(n);$('#'+n+'f').style.width=Math.max(0,G[n])+'%';$('#'+n+'m').style.width=Math.min(100,M)+'%';$('#'+n+'t').innerHTML=`${Math.max(0,G[n])} / ${mb(n)>0?gold(M):M}`}
- const tc=$('#tc');tc.className=G.steps>0?'on':'';tc.textContent=G.steps>0?`松明 燃焼中 残り ${G.steps} 歩`:'松明 消灯中';
  if(G.job){const w=weight(),m=maxW(),wb=5+Math.floor(G.base[0]*(1+(G.lv-1)*.5))*2;
   $('#wf').style.width=Math.min(100,w/m*100)+'%';$('#wbar').className='bar wt'+(w>m?' over':'');
-  $('#wtt').innerHTML=`${w} / ${m>wb?gold(m):m}`;$('#wt').className=w>m?'over':'';$('#wt').textContent=w>m?'過積載：戦闘時の速力が半分、SP最大値の減少が悪化':''}
- $('#pj').textContent=G.job?`${G.job}　Lv${G.lv}（経験 ${G.exp}/${15*G.lv}）`:'';
- $('#pa').innerHTML=G.job?KN.map((n,i)=>{const a=Math.min(10,G.base[i]),e=Math.min(10-a,G.eq[i]);
-  return `<div class="pr"><span>${n}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(i)}</b></div>`}).join(''):'';
+  $('#wtt').innerHTML=`${w} / ${m>wb?gold(m):m}`;$('#wt').textContent=w>m?'過積載：戦闘時の速力が半分、SP最大値の減少が悪化':''}
+ const nd=15*G.lv;$('#xf').style.width=G.exp/nd*100+'%';$('#xt').textContent=`Lv${G.lv}　${G.exp} / ${nd}`;
+ $('#tf').style.width=G.steps/TL*100+'%';$('#tt').textContent=`${G.steps} / ${TL}`;
 }
 function gainExp(n){G.exp+=n;log(`経験値 ${n} を得た。`);while(G.exp>=15*G.lv){G.exp-=15*G.lv;G.lv++;log(`レベルが ${G.lv} に上がった！実効能力が高まる。`)}}
 function walk(){
@@ -314,6 +318,13 @@ function showInv(){
   +G.gear.map((id,i)=>`<div class="row"><span>${ds(id)}</span><span><button data-e="${i}">装備する</button> <button data-x="g:${i}">捨てる</button></span></div>`).join('')
   +`</div><button data-c="close">閉じる</button>`);
 }
+function showParams(){
+ if(G.mode!='explore'||G.mv)return;G.mode='menu';
+ ovo(`<h2>パラメータ</h2><p>${G.job}　Lv${G.lv}（経験 ${G.exp} / ${15*G.lv}）</p><div class="inv">`+KN.map((n,i)=>{
+  const a=Math.min(10,G.base[i]),e=Math.min(10-a,G.eq[i]);
+  return `<div class="pr"><span>${n}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(i)}</b></div>`}).join('')
+  +`</div><p style="font-size:13px">灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p><button data-c="close">閉じる</button>`);
+}
 function closeInv(){$('#ov').style.display='none';G.mode='explore'}
 function equip(i){const id=G.gear[i],t=IT[id].t;G.gear[i]=G.slot[t];G.slot[t]=id;recalc();log(`${IT[id].n}を装備した。`);hud()}
 function discard(x){const[t,v]=x.split(':');
@@ -383,6 +394,7 @@ let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(G.tw){const k=Math.min(1,(now-G.tw.s)/G.tw.d),e=1-Math.pow(1-k,3);G.yaw=G.tw.f+(G.tw.t-G.tw.f)*e;if(k>=1)G.tw=null}
+ if(vj){G.yaw+=vj.x*2.2*dt;G.pitch=Math.max(-PM,Math.min(PM,G.pitch-vj.y*45*dt))}
  if(G.pr){const k=Math.min(1,(now-G.pr.s)/G.pr.d);G.pitch=G.pr.f*Math.pow(1-k,3);if(k>=1)G.pr=null}
  if(G.mv){const k=Math.min(1,(now-G.mv.s)/200),e=k*k*(3-2*k);G.px=G.mv.fx+(G.mv.tx-G.mv.fx)*e;G.py=G.mv.fy+(G.mv.ty-G.mv.fy)*e;if(k>=1)arrive()}
  else if(G.mode=='explore'&&!G.over)for(const[k,r]of[['w',0],['d',1],['s',2],['a',3]])if(held.has(k)){move(r);break}
@@ -393,7 +405,7 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 /* ---- 入力 ---- */
-let drag=null;
+let drag=null,vj=null;
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];G.tw=null;G.pr=null;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag===null)return;G.yaw+=(e.clientX-drag[0])*.006;G.pitch=Math.max(-PM,Math.min(PM,G.pitch-(e.clientY-drag[1])*.3));drag=[e.clientX,e.clientY]});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=null));
@@ -402,11 +414,16 @@ addEventListener('keydown',e=>{
  if('wasd'.includes(k)&&k.length==1){held.add(k);e.preventDefault()}
  else if(k=='q'&&G.mode=='explore')turn(Math.round(G.yaw/Q)*Q-Q);
  else if(k=='e'&&G.mode=='explore')turn(Math.round(G.yaw/Q)*Q+Q);
- else if(k=='i')G.mode=='menu'?closeInv():showInv();else if(k=='r')resetView();else if(k=='t')useTorch();
+ else if(k=='i')G.mode=='menu'?closeInv():showInv();else if(k=='p')G.mode=='menu'?closeInv():showParams();else if(k=='r')resetView();else if(k=='t')useTorch();
  else if('123456'.includes(k)&&k.length==1)act(['atk','skill','mag','def','torch','run'][k-1]);
 });
 addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>held.clear());
+const vs=$('#vs'),kn=$('#kn');
+function vmove(e){const r=vs.getBoundingClientRect(),h=r.width/2;let x=(e.clientX-r.left-h)/h,y=(e.clientY-r.top-h)/h;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}vj={x,y};kn.style.transform=`translate(${x*h*.45}px,${y*h*.45}px)`}
+vs.addEventListener('pointerdown',e=>{G.tw=null;G.pr=null;vs.setPointerCapture(e.pointerId);vmove(e)});
+vs.addEventListener('pointermove',e=>{if(vj)vmove(e)});
+['pointerup','pointercancel'].forEach(n=>vs.addEventListener(n,()=>{vj=null;kn.style.transform=''}));
 document.querySelectorAll('[data-k]').forEach(b=>{
  const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();held.add(k)});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,()=>held.delete(k)));
@@ -418,7 +435,7 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-c],[data-e
  else if(d.u!==undefined)d.u=='torch'?useTorch():useItem(d.u);
  else{d.e!==undefined?equip(+d.e):discard(d.x);showInv_()}});
 const showInv_=()=>{G.mode='explore';showInv()};
-$('#bI').onclick=showInv;$('#bR').onclick=resetView;
+$('#bI').onclick=showInv;$('#bP').onclick=showParams;
 init();requestAnimationFrame(frame);
 })();
 </script>
