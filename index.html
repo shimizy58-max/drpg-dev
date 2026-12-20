@@ -37,6 +37,9 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .cells i.e{background:#d4a63a;border-color:#d4a63a}
 .g{display:grid;grid-template-columns:40px 1fr 92px;gap:8px;align-items:center}
 .g span:last-child{text-align:right;color:var(--dim)}.cw{color:#fff;font-weight:400}
+.pwin{width:100%;max-width:420px;text-align:left;display:grid;gap:10px}
+.phd{position:sticky;top:-20px;z-index:2;background:#000;padding:4px 0 8px;display:grid;gap:6px;border-bottom:1px solid var(--ln)}
+.phd h2{font-size:20px;text-align:center}.phd p{text-align:center}
 .bar{position:relative;height:10px;background:#000;border:1px solid var(--ln)}
 .bar b,.bar i{position:absolute;left:0;top:0;bottom:0;transition:width .3s}
 .lp b{background:#3a1212}.lp i{background:linear-gradient(#b02a2a,#5c1414)}
@@ -81,23 +84,24 @@ button[disabled]{opacity:.4;cursor:default}
 #sb button{min-height:42px;padding:6px 4px;font-size:13px}
 #sb .sw{padding:4px 8px;line-height:1.25;font-size:12px}
 #sb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#app[data-m=battle] #sb{display:none}
+#app[data-m=battle] #sb{visibility:hidden}
+#place{position:absolute;left:14px;top:14px;font-size:14px;line-height:1.5;color:var(--tx);background:rgba(0,0,0,.55);padding:2px 8px;pointer-events:none}
 #tdn{position:absolute;left:14px;bottom:14px;width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.6);pointer-events:none}
 #tdn svg{width:100%;height:100%}#tdn circle{fill:none;stroke-width:7}
 #tdn .b{stroke:#2a2a2f}#tdn .f{stroke:var(--fl);stroke-dasharray:163.4;stroke-dashoffset:163.4;transition:stroke-dashoffset .3s}
 #tdn b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:400;line-height:1.15}
 #tdn span{font-size:9px;color:var(--dim)}#tdn em{font-style:normal;font-size:16px}
-#bt4{grid-template-columns:repeat(4,1fr);gap:8px}
-#bt4 button{font-size:16px}
+#bt4{grid-template-columns:repeat(2,1fr);grid-auto-rows:42px;gap:8px;align-content:start}
+#bt4 button{font-size:13px;min-height:42px;padding:6px 4px}
 .hint{color:var(--dim);font-size:13px;text-align:center}
-@media(max-width:560px){.g{grid-template-columns:30px 1fr 66px;gap:4px;font-size:11px}.pn{padding:6px}#ex{gap:10px}#tdn{width:56px;height:56px}#tdn em{font-size:13px}#bt4{grid-template-columns:1fr 1fr}#mm{width:64px;height:64px}}
+@media(max-width:560px){.g{grid-template-columns:30px 1fr 66px;gap:4px;font-size:11px}.pn{padding:6px}#ex{gap:10px}#tdn{width:56px;height:56px}#tdn em{font-size:13px}#bt4{gap:8px}#mm{width:64px;height:64px}}
 </style>
 </head>
 <body>
 <div id="app" data-m="explore">
-<h1 id="place">沈黙の地下墓所　地下1階</h1>
 <div class="fr stage">
  <canvas id="cv" aria-label="迷宮の視界"></canvas><div class="vg"></div>
+ <div id="place">沈黙の地下墓所　地下1階</div>
  <canvas id="mm" width="100" height="100"></canvas>
  <div id="tdn" title="松明の残り歩数"><svg viewBox="0 0 64 64"><circle class="b" cx="32" cy="32" r="26"/><circle class="f" id="tdr" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/></svg><b><span>松明</span><em id="tdt"></em></b></div>
  <div id="ov"></div>
@@ -196,15 +200,12 @@ function begin(i){G.pick.push(i);if(G.pick.length<2)return pickClass();
  log(`${G.P[0].job}と${G.P[1].job}は墓所に踏み入った。湿った石の匂いがする。松明はまだ灯していない。`);hud()}
 function log(s){G.lg.push(s);$('#log').innerHTML=G.lg.slice(-6).map((t,i,a)=>`<p class="${i==a.length-1?'n':''}">${t}</p>`).join('')}
 const gr=(p,k,l,c)=>`<div class="g"><span>${l}</span><div class="bar ${c}" id="${p}${k}b"><b id="${p}${k}m"></b><i id="${p}${k}f"></i></div><span id="${p}${k}t"></span></div>`;
-function mkPanels(){$('#pnl').innerHTML=['f','r'].map(p=>`<div class="pn ${p}"><div class="ph"><b>${p=='f'?'【前衛】':'【後衛】'}</b><span id="${p}j"></span></div>${gr(p,'lp','LP','lp')}${gr(p,'sp','SP','sp')}${gr(p,'mp','MP','mp')}${gr(p,'wt','WT','wt')}${gr(p,'xp','EXP','xp')}<div class="wn" id="${p}w"></div></div>`).join('')}
+function mkPanels(){$('#pnl').innerHTML=['f','r'].map(p=>`<div class="pn ${p}"><div class="ph"><b>${p=='f'?'【前衛】':'【後衛】'}</b><span id="${p}j"></span></div>${gr(p,'lp','LP','lp')}${gr(p,'sp','SP','sp')}${gr(p,'mp','MP','mp')}<div class="wn" id="${p}w"></div></div>`).join('')}
 function hud(){
  [['f',G.P[G.fr]],['r',G.P[1-G.fr]]].forEach(([p,c])=>{
   if(!c)return;
   for(const n of['lp','sp','mp']){const M=mx(c,n);$('#'+p+n+'f').style.width=Math.max(0,c[n])+'%';$('#'+p+n+'m').style.width=Math.min(100,M)+'%';$('#'+p+n+'t').innerHTML=`<b class="cw">${Math.max(0,c[n])}</b> / ${mb(c,n)>0?gold(M):M}`}
-  const w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
-  $('#'+p+'wtb').className='bar wt'+(w>m?' over':'');$('#'+p+'wtf').style.width=Math.min(100,w/m*100)+'%';$('#'+p+'wtt').innerHTML=`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`;
-  $('#'+p+'w').textContent=w>m?'過積載：戦闘時の速力半減・SP最大値の減少が悪化':'';
-  $('#'+p+'xpf').style.width=c.exp/nd*100+'%';$('#'+p+'xpt').innerHTML=`<b class="cw">${c.exp}</b> / ${nd}`;
+  $('#'+p+'w').textContent=over(c)?'過積載：戦闘時の速力半減・SP最大値の減少が悪化':'';
   $('#'+p+'j').textContent=`${c.job} Lv${c.lv}`+(c.lp<=0?'（戦闘不能）':'');
   document.querySelector('.pn.'+p).classList.toggle('act',!!G.b&&G.b.cur===G.P.indexOf(c));
  });
@@ -388,9 +389,13 @@ function battleItems(){
 const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
  return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(c,i)}</b></div>`};
 function parView(){
- const c=G.P[G.vi];
- ovo(`<h2>パラメータ</h2><div class="inv"><p style="margin:6px 0 2px">【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}（経験 ${c.exp} / ${15*c.lv}）</p>${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`
-  +`<p style="font-size:13px">灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p><button data-c="close">閉じる</button>`);
+ const c=G.P[G.vi],w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
+ const g=(l,cls,pct,t)=>`<div class="g"><span>${l}</span><div class="bar ${cls}"><i style="width:${pct}%"></i></div><span>${t}</span></div>`;
+ ovo(`<div class="pwin"><div class="phd"><h2>パラメータ</h2><p>【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}</p>`
+  +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
+  +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`)
+  +`</div><div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`
+  +`<p style="font-size:13px">灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p><button data-c="close">閉じる</button></div>`);
 }
 function closeInv(){$('#ov').style.display='none';G.mode='explore'}
 function equip(c,i){const id=c.gear[i],t=IT[id].t;c.gear[i]=c.slot[t];c.slot[t]=id;recalc(c);log(`${nm(c)}は${IT[id].n}を装備した。`);hud()}
