@@ -15,7 +15,7 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 #st{display:grid;gap:8px;font-size:14px}
 #pnl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pn{border:1px solid var(--ln);padding:8px;display:grid;gap:3px;align-content:start;min-width:0}
-.pn.f{border-color:#7a2b2b}.pn.act{box-shadow:0 0 0 1px var(--fl)}
+.pn.act{box-shadow:0 0 0 1px var(--fl)}
 .ph{display:flex;justify-content:space-between;gap:6px;font-size:13px;flex-wrap:wrap}
 .ph b{color:#d4a63a;letter-spacing:.1em}.pn.r .ph b{color:#8d8a82}
 .wn:empty{display:none}.wn{color:#c85a4a;font-size:12px}
@@ -37,6 +37,13 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .cells i.e{background:#d4a63a;border-color:#d4a63a}
 .g{display:grid;grid-template-columns:40px 1fr 92px;gap:8px;align-items:center}
 .g span:last-child{text-align:right;color:var(--dim)}.cw{color:#fff;font-weight:400}
+#win{position:fixed;inset:0;display:none;background:rgba(0,0,0,.72);z-index:50;align-items:center;justify-content:center;padding:12px}
+.wbox{width:min(100%,640px);height:min(88vh,760px);background:var(--p1);border:1px solid var(--ln);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px #25252a;display:flex;flex-direction:column;padding:14px;text-align:left}
+.wh{display:grid;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--ln)}
+.wh h2{margin:0;font-weight:400;font-size:20px;letter-spacing:.3em;color:#a39c8a;text-align:center}
+.wh p{margin:0;color:var(--dim);text-align:center;line-height:1.6;font-size:14px}
+.wb{flex:1;overflow:auto;padding:8px 0}.wb .inv{max-width:none}
+.wf{padding-top:10px;border-top:1px solid var(--ln);display:flex;justify-content:flex-start}
 .pwin{width:100%;max-width:420px;text-align:left;display:grid;gap:10px}
 .phd{position:sticky;top:-20px;z-index:2;background:#000;padding:4px 0 8px;display:grid;gap:6px;border-bottom:1px solid var(--ln)}
 .phd h2{font-size:20px;text-align:center}.phd p{text-align:center}
@@ -51,7 +58,7 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--ln);padding:4px 0;font-size:14px;line-height:1.5}
 .row button{min-height:34px;padding:2px 10px}
 .stage{position:relative;padding:6px}
-#cv{display:block;width:100%;aspect-ratio:8/5;image-rendering:pixelated;background:#000;cursor:grab;touch-action:none}
+#cv{display:block;width:100%;aspect-ratio:10/7;image-rendering:pixelated;background:#000;cursor:grab;touch-action:none}
 #cv:active{cursor:grabbing}
 #cv.hit{animation:hit .3s}
 @keyframes hit{25%{transform:translateX(-7px);filter:brightness(1.6) sepia(1) hue-rotate(-40deg)}60%{transform:translateX(5px)}}
@@ -63,7 +70,7 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .cl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:520px}
 .cl button{text-align:left;line-height:1.6;padding:10px}.cl small{margin:0}
 .items{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#log{height:calc(3*1.5em + 18px);padding:9px 12px;overflow:hidden;font-size:14px;line-height:1.5;display:flex;flex-direction:column;justify-content:flex-end;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+#log{position:absolute;left:14px;bottom:14px;right:calc(var(--dn) + 28px);height:calc(3*1.5em + 12px);padding:6px 10px;overflow:hidden;font-size:14px;line-height:1.5;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.6);pointer-events:none}
 #log p{margin:0;color:var(--dim)}#log p.n{color:var(--tx)}
 button{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);box-shadow:inset 0 0 0 2px var(--p1);padding:12px 8px;cursor:pointer;min-height:48px;touch-action:manipulation;user-select:none}
 button:hover{border-color:#6a6558}button:active{background:#26262b}
@@ -86,15 +93,26 @@ button[disabled]{opacity:.4;cursor:default}
 #sb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #app[data-m=battle] #sb{visibility:hidden}
 #place{position:absolute;left:14px;top:14px;font-size:14px;line-height:1.5;color:var(--tx);background:rgba(0,0,0,.55);padding:2px 8px;pointer-events:none}
-#tdn{position:absolute;left:14px;bottom:14px;width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.6);pointer-events:none}
-#tdn svg{width:100%;height:100%}#tdn circle{fill:none;stroke-width:7}
-#tdn .b{stroke:#2a2a2f}#tdn .f{stroke:var(--fl);stroke-dasharray:163.4;stroke-dashoffset:163.4;transition:stroke-dashoffset .3s}
-#tdn b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:400;line-height:1.15}
-#tdn span{font-size:9px;color:var(--dim)}#tdn em{font-style:normal;font-size:16px}
+#app{--dn:clamp(38px,12vw,68px)}
+.dn{position:relative;width:var(--dn);height:var(--dn)}
+.dn svg{width:100%;height:100%}.dn circle{fill:none;stroke-width:7}
+.dn .b{stroke:#2a2a2f}
+.dn .m,.dn .f{stroke-dasharray:163.4;stroke-dashoffset:163.4;transition:stroke-dashoffset .3s}
+.dn .m.lp{stroke:#4a1a1a}.dn .f.lp{stroke:#d04040}
+.dn .m.sp{stroke:#1c4a2a}.dn .f.sp{stroke:#3aa856}
+.dn .m.mp{stroke:#1c2c5a}.dn .f.mp{stroke:#4a7ae0}
+.dn .f.tc{stroke:var(--fl)}
+.dn b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:400;line-height:1.1}
+.dn span{font-size:max(8px,calc(var(--dn)*.14));color:var(--dim)}
+.dn em{font-style:normal;color:#fff;font-size:max(11px,calc(var(--dn)*.26))}
+#tdn{position:absolute;right:14px;bottom:14px;border-radius:50%;background:rgba(0,0,0,.6);pointer-events:none}
+.dr{display:flex;justify-content:space-between;gap:2px}
+.dc{display:grid;justify-items:center;gap:1px}
+.dc small{margin:0;font-size:max(10px,calc(var(--dn)*.2));color:var(--dim)}
 #bt4{grid-template-columns:repeat(2,1fr);grid-auto-rows:42px;gap:8px;align-content:start}
 #bt4 button{font-size:13px;min-height:42px;padding:6px 4px}
 .hint{color:var(--dim);font-size:13px;text-align:center}
-@media(max-width:560px){.g{grid-template-columns:30px 1fr 66px;gap:4px;font-size:11px}.pn{padding:6px}#ex{gap:10px}#tdn{width:56px;height:56px}#tdn em{font-size:13px}#bt4{gap:8px}#mm{width:64px;height:64px}}
+@media(max-width:560px){.g{grid-template-columns:30px 1fr 66px;gap:4px;font-size:11px}.pn{padding:6px}#ex{gap:10px}#bt4{gap:8px}#mm{width:64px;height:64px}}
 </style>
 </head>
 <body>
@@ -102,11 +120,11 @@ button[disabled]{opacity:.4;cursor:default}
 <div class="fr stage">
  <canvas id="cv" aria-label="迷宮の視界"></canvas><div class="vg"></div>
  <div id="place">沈黙の地下墓所　地下1階</div>
+ <div id="log" aria-live="polite"></div>
  <canvas id="mm" width="100" height="100"></canvas>
- <div id="tdn" title="松明の残り歩数"><svg viewBox="0 0 64 64"><circle class="b" cx="32" cy="32" r="26"/><circle class="f" id="tdr" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/></svg><b><span>松明</span><em id="tdt"></em></b></div>
+ <div id="tdn" class="dn" title="松明の残り歩数"><svg viewBox="0 0 64 64"><circle class="b" cx="32" cy="32" r="26"/><circle class="f tc" id="tdr" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/></svg><b><span>松明</span><em id="tdt"></em></b></div>
  <div id="ov"></div>
 </div>
-<div class="fr" id="log" aria-live="polite"></div>
 <div class="fr" id="st">
  <div id="pnl"></div>
  <div id="sb"><div class="bg" data-pos="f"><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button></div><button id="bF" class="sw" aria-label="隊列交代" title="隊列交代 (X)">隊列<br>交代</button><div class="bg" data-pos="r"><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button></div></div>
@@ -129,11 +147,12 @@ button[disabled]{opacity:.4;cursor:default}
  <p class="hint">画面ドラッグや中央の丸ボタンで周囲を見渡せます(上下は少しだけ)。Q/E で90度回転。</p>
 </div>
 </div>
+<div id="win" role="dialog" aria-modal="true"><div class="wbox"><div class="wh" id="wh"></div><div class="wb" id="wb"></div><div class="wf"><button data-c="close">閉じる</button></div></div></div>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const MAP=["##########","#S.#....T#","#..#.###.#","##.#M#...#","#..#.#M###","#.##.#...#","#....###.#","#.####...#","#.M..T..E#","##########"];
-const PM=36,N=10,TS=64,W=400,H=250,FOV=.85,TL=25,Q=Math.PI/2,TAU=Math.PI*2;
+const PM=36,N=10,TS=64,W=400,H=280,FOV=.85,TL=25,Q=Math.PI/2,TAU=Math.PI*2;
 const FOES=[{n:'亡者',hp:30,a:[9,14],t:0,k:'m',spd:2,exp:12,drop:['water',.6]},{n:'骸骨兵',hp:40,a:[11,17],t:1,k:'p',spd:3,exp:16,drop:['cart',.7]},{n:'這い寄る眼',hp:52,a:[13,19],t:2,k:'x',spd:4,exp:22,drop:['stone',.7]}];
 const wall=(x,y)=>x<0||y<0||x>=N||y>=N||MAP[y][x]=='#';
 const app=$('#app'),cv=$('#cv'),ctx=cv.getContext('2d'),mm=$('#mm').getContext('2d');
@@ -200,11 +219,12 @@ function begin(i){G.pick.push(i);if(G.pick.length<2)return pickClass();
  log(`${G.P[0].job}と${G.P[1].job}は墓所に踏み入った。湿った石の匂いがする。松明はまだ灯していない。`);hud()}
 function log(s){G.lg.push(s);$('#log').innerHTML=G.lg.slice(-6).map((t,i,a)=>`<p class="${i==a.length-1?'n':''}">${t}</p>`).join('')}
 const gr=(p,k,l,c)=>`<div class="g"><span>${l}</span><div class="bar ${c}" id="${p}${k}b"><b id="${p}${k}m"></b><i id="${p}${k}f"></i></div><span id="${p}${k}t"></span></div>`;
-function mkPanels(){$('#pnl').innerHTML=['f','r'].map(p=>`<div class="pn ${p}"><div class="ph"><b>${p=='f'?'【前衛】':'【後衛】'}</b><span id="${p}j"></span></div>${gr(p,'lp','LP','lp')}${gr(p,'sp','SP','sp')}${gr(p,'mp','MP','mp')}<div class="wn" id="${p}w"></div></div>`).join('')}
+const dn=(p,k,l)=>`<div class="dc"><div class="dn"><svg viewBox="0 0 64 64"><circle class="b" cx="32" cy="32" r="26"/><circle class="m ${k}" id="${p}${k}m" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/><circle class="f ${k}" id="${p}${k}f" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/></svg><b><span>${l}</span><em id="${p}${k}c"></em></b></div><small id="${p}${k}x"></small></div>`;
+function mkPanels(){$('#pnl').innerHTML=['f','r'].map(p=>`<div class="pn ${p}"><div class="ph"><b>${p=='f'?'【前衛】':'【後衛】'}</b><span id="${p}j"></span></div><div class="dr">${dn(p,'lp','LP')}${dn(p,'sp','SP')}${dn(p,'mp','MP')}</div><div class="wn" id="${p}w"></div></div>`).join('')}
 function hud(){
  [['f',G.P[G.fr]],['r',G.P[1-G.fr]]].forEach(([p,c])=>{
   if(!c)return;
-  for(const n of['lp','sp','mp']){const M=mx(c,n);$('#'+p+n+'f').style.width=Math.max(0,c[n])+'%';$('#'+p+n+'m').style.width=Math.min(100,M)+'%';$('#'+p+n+'t').innerHTML=`<b class="cw">${Math.max(0,c[n])}</b> / ${mb(c,n)>0?gold(M):M}`}
+  for(const n of['lp','sp','mp']){const M=mx(c,n),cu=Math.max(0,c[n]);$('#'+p+n+'f').style.strokeDashoffset=163.4*(1-cu/100);$('#'+p+n+'m').style.strokeDashoffset=163.4*(1-Math.min(100,M)/100);$('#'+p+n+'c').textContent=cu;$('#'+p+n+'x').innerHTML='/ '+(mb(c,n)>0?gold(M):M)}
   $('#'+p+'w').textContent=over(c)?'過積載：戦闘時の速力半減・SP最大値の減少が悪化':'';
   $('#'+p+'j').textContent=`${c.job} Lv${c.lv}`+(c.lp<=0?'（戦闘不能）':'');
   document.querySelector('.pn.'+p).classList.toggle('act',!!G.b&&G.b.cur===G.P.indexOf(c));
@@ -370,14 +390,15 @@ function openMenu(kind,idx){
  if(G.mode!='explore'||G.mv||!G.P.length)return;
  G.vi=idx;G.vk=kind;G.mode='menu';kind=='par'?parView():invView();
 }
+function wopen(t,hd,b){const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#win').style.display='flex';bd.scrollTop=st}
 function invView(){
  const c=G.P[G.vi],w=weight(c),m=maxW(c),ln={weapon:'武器',armor:'防具',bag:'リュック'},eq=G.vk=='eq';
- ovo(`<h2>${eq?'装備':'持ち物'}</h2><p>${nm(c)}<br>荷重 ${w} / ${m}${w>m?'<br>過積載：戦闘時の速力が半分、SP最大値の減少が悪化':''}</p><div class="inv">`
+ wopen(eq?'装備':'持ち物',`<p>${nm(c)}<br>荷重 ${w} / ${m}${w>m?'<br>過積載：戦闘時の速力が半分、SP最大値の減少が悪化':''}</p>`,`<div class="inv">`
   +(eq?['weapon','armor','bag'].map(k=>`<div class="row"><span>【装備中】${ln[k]}：${ds(c.slot[k])}</span></div>`).join('')
    :CONS.filter(k=>c.it[k]).map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}（1つ重さ${IT[k].w}）<br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span><button data-u="${k}">使う</button><button data-g="c:${k}">相棒に渡す</button><button data-x="c:${k}">捨てる</button></span></div>`).join(''))
   +c.gear.map((id,i)=>`<div class="row"><span>${ds(id)}</span><span><button data-e="${i}">装備する</button><button data-g="g:${i}">相棒に渡す</button><button data-x="g:${i}">捨てる</button></span></div>`).join('')
   +(eq&&!c.gear.length?'<div class="row">入れ替えられる装備品がない。</div>':'')
-  +`</div><button data-c="close">閉じる</button>`);
+  +`</div>`);
 }
 const showInv_=()=>invView();
 function battleItems(){
@@ -391,13 +412,12 @@ const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
 function parView(){
  const c=G.P[G.vi],w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
  const g=(l,cls,pct,t)=>`<div class="g"><span>${l}</span><div class="bar ${cls}"><i style="width:${pct}%"></i></div><span>${t}</span></div>`;
- ovo(`<div class="pwin"><div class="phd"><h2>パラメータ</h2><p>【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}</p>`
+ wopen('パラメータ',`<p>【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}</p>`
   +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
-  +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`)
-  +`</div><div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`
-  +`<p style="font-size:13px">灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p><button data-c="close">閉じる</button></div>`);
+  +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),
+  `<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p>`);
 }
-function closeInv(){$('#ov').style.display='none';G.mode='explore'}
+function closeInv(){$('#ov').style.display='none';$('#win').style.display='none';G.mode='explore'}
 function equip(c,i){const id=c.gear[i],t=IT[id].t;c.gear[i]=c.slot[t];c.slot[t]=id;recalc(c);log(`${nm(c)}は${IT[id].n}を装備した。`);hud()}
 function discard(c,x){const[t,v]=x.split(':');
  if(t=='c'){c.it[v]--;log(`${IT[v].n}を捨てた。`)}else{const id=c.gear.splice(+v,1)[0];log(`${IT[id].n}を捨てた。`)}hud()}
@@ -500,7 +520,7 @@ addEventListener('keydown',e=>{
  if('wasd'.includes(k)&&k.length==1){held.add(k);e.preventDefault()}
  else if(k=='q'&&G.mode=='explore')turn(Math.round(G.yaw/Q)*Q-Q);
  else if(k=='e'&&G.mode=='explore')turn(Math.round(G.yaw/Q)*Q+Q);
- else if(k=='x')swapF();else if(k=='i')G.mode=='menu'?closeInv():openMenu('inv',G.fr);else if(k=='p')G.mode=='menu'?closeInv():openMenu('par',G.fr);else if(k=='r')resetView();else if(k=='t')useTorch();
+ else if(k=='escape'&&G.mode=='menu')closeInv();else if(k=='x')swapF();else if(k=='i')G.mode=='menu'?closeInv():openMenu('inv',G.fr);else if(k=='p')G.mode=='menu'?closeInv():openMenu('par',G.fr);else if(k=='r')resetView();else if(k=='t')useTorch();
  else if('1234567'.includes(k)&&k.length==1)act(['atk','skill','mag','def','item','run','swap'][k-1]);
 });
 addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
@@ -516,13 +536,13 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
 document.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>useItem(b.dataset.i)));
-$('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
+const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
  if(d.c!==undefined){if(d.c=='re')init();else if(d.c=='close')closeInv();else if(d.c=='bclose')$('#ov').style.display='none';else if(d.c=='back')back();else if(d.c=='lo')saveView(1);else begin(+d.c)}
  else if(d.sv!==undefined)saveSlot(+d.sv);
  else if(d.ld!==undefined)loadSlot(+d.ld);
  else if(d.b!==undefined){$('#ov').style.display='none';act('item',d.b)}
  else if(d.u!==undefined){d.u=='torch'?useTorch(c):useItem(c,d.u)}
- else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}});
+ else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#bF').onclick=swapF;$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useTorch();
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openMenu(b.dataset.v,b.closest('[data-pos]').dataset.pos=='f'?G.fr:1-G.fr));
 mkPanels();init();requestAnimationFrame(frame);
