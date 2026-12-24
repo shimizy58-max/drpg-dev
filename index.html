@@ -54,7 +54,7 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .ib{min-width:40px}
 .ei{width:18px;height:18px;stroke:var(--fl);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:4px}
 .so.on{border-color:var(--fl);color:var(--fl)}
-.wh .g,.wb .pr,.wp .pr{font-size:15px;grid-template-columns:72px 1fr 92px}
+.wh .g,.wb .g,.wb .pr,.wp .pr{font-size:15px;grid-template-columns:72px 1fr 92px}
 .cells.c5{grid-template-columns:repeat(5,1fr)}
 .sx{display:flex;gap:4px;min-height:16px;flex-wrap:wrap}
 .sc{display:inline-flex;align-items:center;gap:2px;font-size:11px;padding:0 5px;border:1px solid;border-radius:8px;line-height:14px}
@@ -107,8 +107,12 @@ button[disabled]{opacity:.4;cursor:default}
 .pad svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #vs{position:relative;grid-area:2/2;touch-action:none;cursor:grab;border-radius:50%;border:1px solid var(--ln);background:radial-gradient(#2a2a30,#0d0d0f)}
 #kn{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#6d6a62;border:1px solid #9d9686;pointer-events:none}
-.side{display:grid;grid-template-rows:repeat(4,1fr);gap:8px;height:calc(3*var(--pb) + 12px);min-width:96px}
-.side button{min-height:0;padding:0 6px}
+.side{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:8px;height:calc(3*var(--pb) + 12px);min-width:112px}
+.side button{min-height:0;padding:0 4px;font-size:13px}.side button:last-child{grid-column:1/-1}.side button small:not(#bTn){display:none}
+.zk{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin-bottom:6px}
+.cells i.u{border-style:dashed;border-color:#4a4a52}
+.sc.kk{color:#d4a63a;border-color:#7a6020;margin-left:6px}
+#es .zb{pointer-events:auto;min-height:0;padding:0 8px;font-size:11px;margin-left:6px;line-height:18px}
 .lc{display:flex;align-items:center;gap:12px}
 .rnd{width:var(--pb);height:var(--pb);min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .rnd svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -147,7 +151,7 @@ button[disabled]{opacity:.4;cursor:default}
 <div class="fr stage">
  <canvas id="cv" aria-label="迷宮の視界"></canvas><div class="vg"></div>
  <div id="es"></div>
- <div id="place">沈黙の地下墓所　地下1階</div>
+ <div id="place">沈黙の地下墓所　地下1階<span id="gd"></span></div>
  <div id="log" aria-live="polite"></div>
  <canvas id="mm" width="100" height="100"></canvas>
  <div id="tdn" class="dn" title="灯火の残り歩数"><svg viewBox="0 0 64 64"><circle class="b" cx="32" cy="32" r="26"/><circle class="f tc" id="tdr" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/></svg><b><em id="tdt"></em></b></div>
@@ -166,7 +170,7 @@ button[disabled]{opacity:.4;cursor:default}
    <button data-k="d" style="grid-area:2/3" aria-label="右へ"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
    <button data-k="s" style="grid-area:3/2" aria-label="後退"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
   </div><button id="bF" class="rnd" aria-label="隊列交代" title="隊列交代 (X)"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button></div>
-  <div class="side"><button id="bX">探索<small>F</small></button><button id="bS">セーブ</button><button id="bT">灯火<small id="bTn"></small></button><button id="bM">マップ<small>M</small></button></div>
+  <div class="side"><button id="bX">探索<small>F</small></button><button id="bS">セーブ</button><button id="bT">灯火<small id="bTn"></small></button><button id="bM">マップ<small>M</small></button><button id="bZ">図鑑<small>Z</small></button></div>
  </div>
  <div id="bt4">
   <button data-a="atk">攻撃<small>1</small></button><button data-a="def">防御<small>2</small></button>
@@ -182,9 +186,9 @@ const $=s=>document.querySelector(s),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1
 const MAP=["####################", "#S....#T..#..M#...##", "#####.###.#.#.#.#.##", "#...#...#.#.#...#E##", "#.#.###.#.#.#####.##", "#T#.#...#.#...#...##", "###.#.###.###.#.#.##", "#...#M#.#.....#.#T##", "#.###.#.#.#####.####", "#.....#.#.#...#...##", "#.#.###.#.#.#M###.##", "#M#.....#.#.#.#...##", "#.###.###M#.#.#.#.##", "#...#.......#.#.#.##", "###M#.#######.#.#.##", "#...#...#.......#M##", "#.#####M#.#######.##", "#M........#T......##", "####################", "####################"];
 const PM=54,N=20,TS=64,W=400,FOV=.85,TL=25,LAMP=50,Q=Math.PI/2,TAU=Math.PI*2;
 const FOES=[
- {n:'亡者',hp:30,a:[9,14],t:0,k:'m',spd:2,exp:12,drop:['water',.6],r:[4,1,5,5,1],ps:'poison'},
- {n:'骸骨兵',hp:40,a:[11,17],t:1,k:'p',spd:3,exp:16,drop:['cart',.7],r:[3,2,5,5,2],ps:'bleed'},
- {n:'這い寄る眼',hp:52,a:[13,19],t:2,k:'x',spd:4,exp:22,drop:['stone',.7],r:[2,3,2,2,3],ps:'burn',pow:6}];
+ {n:'亡者',hp:30,a:[9,14],t:0,k:'m',spd:2,exp:12,drop:[['water',.6],['rem0',.8]],r:[4,1,5,5,1],ps:'poison',p:[1,4,2,4,2],rp:5},
+ {n:'骸骨兵',hp:40,a:[11,17],t:1,k:'p',spd:3,exp:16,drop:[['cart',.7],['rem1',.8]],r:[3,2,5,5,2],ps:'bleed',p:[4,1,4,1,3],rp:5},
+ {n:'這い寄る眼',hp:52,a:[13,19],t:2,k:'x',spd:4,exp:22,drop:[['stone',.7],['rem2',.8]],r:[2,3,2,2,3],ps:'burn',pow:6,p:[3,3,2,3,4],rp:10}];
 const scan=()=>{const en={},ch={};let t=0;MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='M')en[x+','+y]=(x+y)<14?0:(x+y)<26?1:2;if(c=='T')ch[x+','+y]=t++%4}));return{en,ch}};
 const wall=(x,y)=>x<0||y<0||x>=N||y>=N||MAP[y][x]=='#';
 const app=$('#app'),cv=$('#cv'),ctx=cv.getContext('2d'),mm=$('#mm').getContext('2d');
@@ -224,9 +228,14 @@ const IT={
  oldmail:{n:'古びた鎧',w:5,t:'armor',b:[0,0,3,0,0]},
  rag:{n:'ボロ布の袋',w:1,t:'bag',cap:5,sp:0},pack:{n:'旅人の革リュック',w:2,t:'bag',cap:12,sp:0},
  cart:{n:'行商人の大背負い籠',w:4,t:'bag',cap:22,sp:1}};
-const CONS=['oil','food','water','stone','herb','gem'];
+Object.assign(IT,{rem0:{n:'亡者の残骸',w:1,cat:'val'},rem1:{n:'骸骨兵の残骸',w:1,cat:'val'},rem2:{n:'這い寄る眼の残骸',w:1,cat:'val'}});
+const PR={oil:25,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,pack:150,cart:320};
+for(const k in PR)IT[k].p=PR[k];
+const SHOP=['food','water','oil','stone','herb','sword','staff','bow','hstaff','mail','robe','leather','vest','pack','cart'],sp=id=>Math.floor(IT[id].p/2);
+const CONS=['oil','food','water','stone','herb','gem','rem0','rem1','rem2'];
 const NIL={n:'なし',w:0,b:[0,0,0,0,0],cap:0,sp:0},I=id=>IT[id]||NIL;
 const USE={oil:'灯火に油を補充する（25歩分、灯火は最大50歩分）',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復',herb:'LPを40回復する（倒れていても戻れる）',gem:'使い道のない貴重品'};
+USE.rem0=USE.rem1=USE.rem2='研究所に渡すか、売却できる素材';
 const JOBS=[
  {n:'戦士',s:[5,1,4,2,2],w:['sword','mail'],d:'剣と鎧で押し切る'},
  {n:'魔術師',s:[1,5,2,4,2],w:['staff','robe'],d:'強力な魔法を操る'},
@@ -239,7 +248,7 @@ const maxW=c=>5+eff(c,0)*2+I(c.slot.bag).cap,over=c=>weight(c)>maxW(c),bs=c=>ove
 const recalc=c=>{c.eq=[0,1,2,3,4].map(i=>Math.min(5,['weapon','armor'].reduce((a,k)=>a+I(c.slot[k]).b[i],0)))};
 const mb=(c,n)=>Object.values(c.slot).reduce((a,id)=>a+((I(id).m||{})[n]||0),0),mx=(c,n)=>c[n+'m']+mb(c,n),gold=t=>`<b class="gold">${t}</b>`;
 const rear=c=>c!==G.P[G.fr],nm=c=>(rear(c)?'後衛':'前衛')+'の'+c.job;
-const mk=ji=>{const j=JOBS[ji],c={job:j.n,base:[...j.s],slot:{weapon:j.w[0],armor:j.w[1],bag:'rag'},gear:[],it:{oil:2,food:1,water:1,stone:1,herb:1,gem:0},
+const mk=ji=>{const j=JOBS[ji],c={job:j.n,base:[...j.s],slot:{weapon:j.w[0],armor:j.w[1],bag:'rag'},gear:[],it:Object.fromEntries(CONS.map(k=>[k,{oil:2,food:1,water:1,stone:1,herb:1}[k]||0])),
  lp:100,lpm:100,sp:100,spm:100,mp:100,mpm:100,lv:1,exp:0,eq:[0,0,0,0,0],res:[2,2,2,2,2],st:{}};recalc(c);return c};
 function init(){
  G=base();
@@ -274,7 +283,10 @@ function hud(){
   if(c.lp<=0)c.st={};$('#'+p+'sx').innerHTML=chips(c);
   document.querySelector('.pn.'+p).classList.toggle('act',!!G.b&&G.b.cur===G.P.indexOf(c));
  });
- const es=$('#es');if(G.b){const b=G.b;es.style.display='block';es.innerHTML=`<div>${b.foe.n}</div><div class="bar lp"><i style="width:${Math.max(0,b.hp/b.foe.hp*100)}%"></i></div><div class="sx">${chips(b)}</div>`}else es.style.display='none';
+ $('#gd').textContent='　'+G.gold+'G';
+ const es=$('#es');if(G.b){const b=G.b,rs=G.rs[b.foe.t];es.style.display='block';
+  es.innerHTML=`<div>${b.foe.n}${rs>=100?'<span class="sc kk"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .8-5.3 4.7 1.6 7.5L12 18.3 5.7 22l1.6-7.5L2 9.8 9 9z"/></svg>特効</span>':''}<button class="zb" data-zb="1">図鑑</button></div>`
+   +(rs>=50?`<div class="bar lp"><i style="width:${Math.max(0,b.hp/b.foe.hp*100)}%"></i></div>`:'')+`<div class="sx">${chips(b)}</div>`}else es.style.display='none';
  $('#tdr').style.strokeDashoffset=163.4*(1-G.steps/LAMP);$('#tdt').textContent=G.steps;$('#bTn').textContent='×'+G.P.reduce((a,c)=>a+c.it.oil,0);
 }
 function gainExp(n){log(`経験値 ${n} を得た。`);G.P.forEach(c=>{if(c.lp<=0)return;c.exp+=n;while(c.exp>=15*c.lv){c.exp-=15*c.lv;c.lv++;log(`${nm(c)}はレベル ${c.lv} に上がった！`)}})}
@@ -302,9 +314,9 @@ function useOil(c){
 }
 const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
 const base=()=>({x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,vk:'inv',sort:{inv:'',eq:''},pick:[],walk:0,steps:0,mode:'pick',
- en:scan().en,ch:scan().ch,vis:{'1,1':1},gr:{},b:null,over:false,lg:[],kills:0});
+ en:scan().en,ch:scan().ch,vis:{'1,1':1},gr:{},gold:50,rs:{0:0,1:0,2:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
 /* ---- セーブ・ロード ---- */
-const SK=['x','y','yaw','pitch','P','fr','walk','steps','en','ch','vis','kills','gr'];
+const SK=['x','y','yaw','pitch','P','fr','walk','steps','en','ch','vis','kills','gr','gold','rs','seen'];
 const rd=n=>{try{return JSON.parse(localStorage.getItem('drpg-save-'+n))}catch(e){return null}};
 function saveOpen(){if(G.mode!='explore'||G.mv)return;G.mode='menu';saveView(0)}
 function saveView(lo){
@@ -327,7 +339,7 @@ function loadSlot(n){
  rebuildFlags();
  $('#ov').style.display='none';$('#win').style.display='none';app.dataset.m='explore';$('#log').innerHTML='';log(`スロット${n}をロードした。`);hud();
 }
-function rebuildFlags(){flags=new Uint8Array(N*N);MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='E')flags[y*N+x]=2}));for(const k in G.ch){const[x,y]=k.split(',');flags[y*N+ +x]=1}for(const k in G.gr){const[x,y]=k.split(',');if(!flags[y*N+ +x])flags[y*N+ +x]=3}}
+function rebuildFlags(){flags=new Uint8Array(N*N);MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='E')flags[y*N+x]=2;if(c=='S')flags[y*N+x]=4}));for(const k in G.ch){const[x,y]=k.split(',');flags[y*N+ +x]=1}for(const k in G.gr){const[x,y]=k.split(',');if(!flags[y*N+ +x])flags[y*N+ +x]=3}}
 function slidePanels(){
  const a=document.querySelector('.pn.f'),b=document.querySelector('.pn.r'),d=b.getBoundingClientRect().left-a.getBoundingClientRect().left;
  a.style.setProperty('--d',d+'px');b.style.setProperty('--d',-d+'px');
@@ -351,6 +363,7 @@ function render(px,py,yaw,pitch){
     const f=flags[(fy|0)*N+(fx|0)];
     if(f){const u=fx%1,v=fy%1;
      if(f==1&&u>.28&&u<.72&&v>.3&&v<.7){const e=u<.33||u>.67||v<.35||v>.65;r=(e?150:84)*mr;g=(e?110:52)*mg;b=(e?42:24)*mb}
+     else if(f==4){const mm_=Math.hypot(u-.5,v-.5);if(mm_<.3&&mm_>.18){r=60*mr;g=140*mg;b=170*mb}}
      else if(f==3){if(u>.38&&u<.62&&v>.38&&v<.62){r=170*mr;g=170*mg;b=140*mb}}
      else if(f==2){const m=Math.max(Math.abs(u-.5),Math.abs(v-.5));if(m<.4){r=g=b=(((m*10)|0)&1?14:3)*L}}}
    }
@@ -379,33 +392,37 @@ function render(px,py,yaw,pitch){
  }
  ctx.putImageData(img,0,0);
 }
+function foeArt(g,f,t){
+ g.lineWidth=1.5;g.strokeStyle='#2c2c33';
+ const eye=(x,y,rx,ry)=>{g.fillStyle='#d42b2b';g.shadowColor='#f33';g.shadowBlur=10;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.shadowBlur=0};
+ if(f.t==0){
+  g.fillStyle='#09090b';g.beginPath();g.moveTo(0,-100);g.bezierCurveTo(55,-85,62,0,74,76);
+  g.lineTo(44,64);g.lineTo(22,84);g.lineTo(0,66);g.lineTo(-22,84);g.lineTo(-44,64);g.lineTo(-74,76);
+  g.bezierCurveTo(-62,0,-55,-85,0,-100);g.fill();g.stroke();
+  g.fillStyle='#000';g.beginPath();g.ellipse(0,-58,24,30,0,0,7);g.fill();eye(-9,-60,4,2.5);eye(9,-60,4,2.5);
+ }else if(f.t==1){
+  g.fillStyle='#17171a';g.fillRect(-34,-8,68,70);g.strokeRect(-34,-8,68,70);
+  for(let i=0;i<4;i++){g.beginPath();g.moveTo(-30,4+i*15);g.lineTo(30,4+i*15);g.stroke()}
+  g.fillStyle='#8d8878';g.beginPath();g.ellipse(0,-48,34,38,0,0,7);g.fill();g.fillRect(-20,-18,40,18);
+  g.fillStyle='#050505';g.beginPath();g.ellipse(-13,-50,9,11,0,0,7);g.ellipse(13,-50,9,11,0,0,7);g.fill();
+  g.beginPath();g.moveTo(0,-40);g.lineTo(-4,-28);g.lineTo(4,-28);g.fill();eye(-13,-50,3,3);eye(13,-50,3,3);
+  g.strokeStyle='#050505';for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*5,-18);g.lineTo(i*5,-4);g.stroke()}
+ }else{
+  g.strokeStyle='#1d1522';g.lineWidth=7;
+  for(let i=0;i<7;i++){const a=-70+i*23;g.beginPath();g.moveTo(a*.5,20);g.quadraticCurveTo(a*1.2,60+Math.sin(t*3+i)*8,a*1.5+Math.sin(t*2+i)*10,88);g.stroke()}
+  g.lineWidth=1.5;g.strokeStyle='#2c2c33';g.fillStyle='#120d16';g.beginPath();g.arc(0,-30,52,0,7);g.fill();g.stroke();
+  g.fillStyle='#bdb590';g.beginPath();g.ellipse(0,-30,34,22,0,0,7);g.fill();
+  g.fillStyle='#8c1b1b';g.beginPath();g.ellipse(0,-30,9,20,0,0,7);g.fill();
+  g.fillStyle='#000';g.beginPath();g.ellipse(0,-30,3,18,0,0,7);g.fill();
+ }
+}
 function drawFoe(t){
  const b=G.b,f=b.foe;ctx.save();
  ctx.translate(W/2+(b.sh>0?(Math.random()-.5)*10:0),H*.56+G.pitch+Math.sin(t*2)*3);ctx.scale(H/280,H/280);
  const gl=ctx.createRadialGradient(0,-30,4,0,-30,100);gl.addColorStop(0,'rgba(140,20,20,.28)');gl.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=gl;ctx.fillRect(-110,-140,220,220);
  ctx.globalAlpha=b.alpha*(torchOn?1:.75);ctx.lineWidth=1.5;ctx.strokeStyle='#2c2c33';
- const eye=(x,y,rx,ry)=>{ctx.fillStyle='#d42b2b';ctx.shadowColor='#f33';ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();ctx.shadowBlur=0};
- if(f.t==0){
-  ctx.fillStyle='#09090b';ctx.beginPath();ctx.moveTo(0,-100);ctx.bezierCurveTo(55,-85,62,0,74,76);
-  ctx.lineTo(44,64);ctx.lineTo(22,84);ctx.lineTo(0,66);ctx.lineTo(-22,84);ctx.lineTo(-44,64);ctx.lineTo(-74,76);
-  ctx.bezierCurveTo(-62,0,-55,-85,0,-100);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,-58,24,30,0,0,7);ctx.fill();eye(-9,-60,4,2.5);eye(9,-60,4,2.5);
- }else if(f.t==1){
-  ctx.fillStyle='#17171a';ctx.fillRect(-34,-8,68,70);ctx.strokeRect(-34,-8,68,70);
-  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-30,4+i*15);ctx.lineTo(30,4+i*15);ctx.stroke()}
-  ctx.fillStyle='#8d8878';ctx.beginPath();ctx.ellipse(0,-48,34,38,0,0,7);ctx.fill();ctx.fillRect(-20,-18,40,18);
-  ctx.fillStyle='#050505';ctx.beginPath();ctx.ellipse(-13,-50,9,11,0,0,7);ctx.ellipse(13,-50,9,11,0,0,7);ctx.fill();
-  ctx.beginPath();ctx.moveTo(0,-40);ctx.lineTo(-4,-28);ctx.lineTo(4,-28);ctx.fill();eye(-13,-50,3,3);eye(13,-50,3,3);
-  ctx.strokeStyle='#050505';for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*5,-18);ctx.lineTo(i*5,-4);ctx.stroke()}
- }else{
-  ctx.strokeStyle='#1d1522';ctx.lineWidth=7;
-  for(let i=0;i<7;i++){const a=-70+i*23;ctx.beginPath();ctx.moveTo(a*.5,20);ctx.quadraticCurveTo(a*1.2,60+Math.sin(t*3+i)*8,a*1.5+Math.sin(t*2+i)*10,88);ctx.stroke()}
-  ctx.lineWidth=1.5;ctx.strokeStyle='#2c2c33';ctx.fillStyle='#120d16';ctx.beginPath();ctx.arc(0,-30,52,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#bdb590';ctx.beginPath();ctx.ellipse(0,-30,34,22,0,0,7);ctx.fill();
-  ctx.fillStyle='#8c1b1b';ctx.beginPath();ctx.ellipse(0,-30,9,20,0,0,7);ctx.fill();
-  ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,-30,3,18,0,0,7);ctx.fill();
- }
+ foeArt(ctx,f,t);
  ctx.restore();
  if(b.fl>0){ctx.fillStyle=`rgba(200,60,30,${b.fl})`;ctx.fillRect(0,0,W,H)}
 }
@@ -435,14 +452,17 @@ function arrive(){
  if(G.en[k]!==undefined)return startBattle(k);
  if(k in G.ch)log('足元に宝箱がある。「探索」ボタンで開けられる。');
  else if(G.gr[k])log('足元に何かが落ちている。「探索」ボタンで拾える。');
+ if(MAP[G.y][G.x]=='S')log('拠点だ。「探索」でショップと研究所を利用できる。');
  if(MAP[G.y][G.x]=='E'){G.over=true;end('階段を降りた','闇の底へ続く道が開けた。 撃破 '+G.kills+' 体 ／ '+G.P.map(c=>c.job+' Lv'+c.lv).join('・'))}
 }
 function gain(c,id){if(IT[id].t)c.gear.push(id);else c.it[id]++}
 function drop(f,k){
- if(f.drop&&Math.random()<f.drop[1]){const id=f.drop[0];(G.gr[k]=G.gr[k]||[]).push(id);const[x,y]=k.split(',');if(!flags[y*N+ +x])flags[y*N+ +x]=3;log(`${f.n}は${IT[id].n}を落とした。「探索」で拾える。`)}
+ for(const[id,pr]of f.drop){if(Math.random()<pr){(G.gr[k]=G.gr[k]||[]).push(id);log(`${f.n}は${IT[id].n}を落とした。「探索」で拾える。`)}}
+ if(G.gr[k]){const[x,y]=k.split(',');if(!flags[y*N+ +x])flags[y*N+ +x]=3}
 }
 function explore(){
  if(G.mode!='explore'||G.mv||G.over)return;
+ if(MAP[G.y][G.x]=='S'){baseView();return}
  const k=G.x+','+G.y;let did=0;
  if(k in G.ch){chest(k);did=1}
  if(G.gr[k]){const c=G.P[G.fr],l=G.gr[k];l.forEach(id=>gain(c,id));log(`${l.map(id=>IT[id].n).join('・')}を拾った。${nm(c)}が受け取った。`);delete G.gr[k];
@@ -466,9 +486,9 @@ function openMenu(kind,idx){
  G.vi=idx;G.vk=kind;G.mode='menu';kind=='par'?parView():kind=='map'?mapView():invView();
 }
 const IC={use:'<path d="M8 5v14l11-7z"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
- pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>'};
-const LB={use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す'};
-const ib=(a,v,k)=>`<button class="ib" ${a}="${v}" aria-label="${LB[k]}" title="${LB[k]}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
+ pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M3 5h3l2 10h10l2-7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',sell:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10a2.5 1.8 0 0 1 5 0c0 2-5 1.5-5 3.6a2.5 1.8 0 0 0 5 0"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>'};
+const LB={use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す',buy:'購入',sell:'売却',give:'研究に渡す'};
+const ib=(a,v,k,d)=>`<button class="ib" ${a}="${v}"${d?' disabled':''} aria-label="${LB[k]}" title="${LB[k]}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const ico=k=>`<svg class="ei" viewBox="0 0 24 24">${IC[k]}</svg>`;
 const legend=ks=>`<p class="lg">${ks.map(k=>`<span><svg viewBox="0 0 24 24">${IC[k]}</svg>${LB[k]}</span>`).join('')}</p>`;
 function wopen(t,hd,b,ft,pr){const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
@@ -504,6 +524,50 @@ function battleItems(){
 const rrow=(c,i)=>{const v=c.res[i];return `<div class="pr"><span>${RN[i]}</span><span class="cells c5">${'<i class="b"></i>'.repeat(v)+'<i></i>'.repeat(5-v)}</span><b>${v} ${RL[v]}</b></div>`};
 const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
  return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(c,i)}</b></div>`};
+/* ---- 拠点 ---- */
+function baseView(){G.mode='menu';wopen('拠点',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="cl"><button data-f="shop">ショップ</button><button data-f="lab">研究所</button></div>`)}
+function shopView(){
+ const c=G.P[G.vi],buy=G.stab!='sell';
+ const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><div class="tabs">${G.P.map((x,i)=>`<button data-sw="${i}"${i==G.vi?' class="on"':''}>${nm(x)}</button>`).join('')}</div>`+wtg(c);
+ const dm=t=>`<small style="margin:0;color:var(--dim)">${t}</small>`,pr=t=>`<small style="margin:0;color:var(--fl)">${t}</small>`;
+ let body;
+ if(buy)body=SHOP.map(id=>{const t=IT[id];return `<div class="row"><span>${t.t?ds(id):t.n+'<br>'+dm(USE[id])}<br>${pr(t.p+'G')}</span>${ib('data-bu',id,'buy',G.gold<t.p)}</div>`}).join('');
+ else body=CONS.filter(k=>c.it[k]).map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<br>${pr('売値 '+sp(k)+'G')}</span>${ib('data-se','c:'+k,'sell')}</div>`).join('')
+  +c.gear.map((id,i)=>`<div class="row"><span>${ds(id)}<br>${pr('売値 '+sp(id)+'G')}</span>${ib('data-se','g:'+i,'sell')}</div>`).join('')||'<div class="row">売れる物がない。</div>';
+ wopen('ショップ',hd,`<div class="inv">${body}</div>`,`<button data-c="close">閉じる</button><button data-f="base">戻る</button><button class="so${buy?' on':''}" data-ft="buy">購入</button><button class="so${buy?'':' on'}" data-ft="sell">売却</button>`);
+}
+function buyItem(id){const t=IT[id],c=G.P[G.vi];if(G.gold<t.p)return log('所持金が足りない。');G.gold-=t.p;gain(c,id);log(`${t.n}を購入した。（${t.p}G）${nm(c)}が受け取った。`);hud()}
+function sellItem(x){const c=G.P[G.vi],[t,v]=x.split(':');let id;if(t=='c'){id=v;c.it[id]--}else id=c.gear.splice(+v,1)[0];G.gold+=sp(id);log(`${IT[id].n}を売った。（+${sp(id)}G）`);hud()}
+function labView(){
+ const rows=FOES.map((f,i)=>{const n=G.P.reduce((a,c)=>a+c[('it')]['rem'+i],0),rs=G.rs[i],ok=G.seen[i]||n>0;
+  return `<div class="row"><span style="flex:1">${ok?f.n:'？？？'}　研究 <b class="cw">${rs}</b>%<div class="bar xp" style="margin:4px 8px 4px 0"><i style="width:${rs}%"></i></div><small style="margin:0;color:var(--dim)">${ok?`残骸 ${n}個／1個につき +${f.rp}%${rs>=100?'（研究完了：売却のみ）':''}`:'未遭遇'}</small></span><span>${ib('data-lb',i,'give',rs>=100||!n)}${ib('data-ls',i,'sell',!n)}</span></div>`}).join('');
+ wopen('研究所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`+legend(['give','sell']),`<div class="inv">${rows}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">研究が進むと、その敵に与えるダメージが最大1.5倍になります。50%で敵のLPゲージ、100%で特効アイコンが戦闘画面に出ます。</p>`,`<button data-c="close">閉じる</button><button data-f="base">戻る</button>`);
+}
+const holder=i=>G.P.find(c=>c.it['rem'+i]>0);
+function labGive(i){const c=holder(i);if(!c||G.rs[i]>=100)return;c.it['rem'+i]--;G.rs[i]=Math.min(100,G.rs[i]+FOES[i].rp);log(`${IT['rem'+i].n}を研究所に渡した。${FOES[i].n}の研究が ${G.rs[i]}% になった。`);hud()}
+function labSell(i){const c=holder(i);if(!c)return;c.it['rem'+i]--;G.gold+=sp('rem'+i);log(`${IT['rem'+i].n}を売った。（+${sp('rem'+i)}G）`);hud()}
+/* ---- 魔物図鑑 ---- */
+function openCodex(){
+ if(G.mode=='explore'){if(G.mv)return;G.mode='menu';G.zin=0}else if(G.mode=='battle')G.zin=1;else return;
+ zkList();
+}
+const zcl=()=>`<button data-c="${G.zin?'bclose':'close'}">閉じる</button>`;
+function zkList(){
+ wopen('魔物図鑑','<p>遭遇した魔物を選ぶと詳細を表示します</p>',`<div class="inv">${FOES.map((f,i)=>`<button class="zk" data-z="${i}"${G.seen[i]?'':' disabled'}><span>${G.seen[i]?f.n:'？？？'}</span><small style="margin:0;color:var(--dim)">研究 ${G.rs[i]}%</small></button>`).join('')}</div>`,zcl());
+}
+function zkDetail(i){
+ const f=FOES[i],rs=G.rs[i];
+ const row=(l,cells,t)=>`<div class="pr"><span>${l}</span><span class="cells">${cells}</span><b>${t}</b></div>`;
+ let body=`<canvas id="zkc" width="200" height="200" style="display:block;margin:0 auto 8px;background:radial-gradient(#1a1a1e,#050506);border:1px solid var(--ln)"></canvas><div class="inv">`
+  +f.p.map((v,k)=>row(KN[k],'<i class="b"></i>'.repeat(v)+'<i></i>'.repeat(10-v),v)).join('')
+  +(rs>=50?gg('最大LP','lp',Math.min(100,f.hp),`<b class="cw">${f.hp}</b>`):gg('最大LP','lp',0,'？？？'))
+  +RN.map((n,k)=>(k<2?rs>=25:rs>=50)?`<div class="pr"><span>${n}</span><span class="cells c5">${'<i class="b"></i>'.repeat(f.r[k])+'<i></i>'.repeat(5-f.r[k])}</span><b>${f.r[k]} ${RL[f.r[k]]}</b></div>`:`<div class="pr"><span>${n}</span><span class="cells c5">${'<i class="u"></i>'.repeat(5)}</span><b>？</b></div>`).join('')
+  +gg('研究進捗','xp',rs,`<b class="cw">${rs}</b>%`)
+  +`</div><p style="font-size:13px;color:var(--dim);margin:8px 0 0">与えるダメージ ×${(1+rs/200).toFixed(2)}　／　耐性は研究25%で物理・魔法、50%で状態異常と最大LPが分かります</p>`;
+ wopen('魔物図鑑',`<p>${f.n}</p>`,body,zcl()+'<button data-zl="1">一覧</button>');
+ const cx=$('#zkc').getContext('2d');cx.save();const gl=cx.createRadialGradient(100,90,4,100,90,100);gl.addColorStop(0,'rgba(140,20,20,.28)');gl.addColorStop(1,'rgba(0,0,0,0)');
+ cx.fillStyle=gl;cx.fillRect(0,0,200,200);cx.translate(100,108);cx.scale(.85,.85);foeArt(cx,f,0);cx.restore();
+}
 function mapView(){
  wopen('マップ','<p>地下1階　探索済みの範囲</p>','<canvas id="mapc" width="320" height="320" style="width:100%;max-width:440px;display:block;margin:0 auto;border:1px solid var(--ln);image-rendering:pixelated"></canvas><p style="text-align:center;color:var(--dim);font-size:13px;margin:8px 0 0">橙の矢印＝現在地　金の三角＝階段</p>');
  const x=$('#mapc').getContext('2d'),z=16;x.fillStyle='#000';x.fillRect(0,0,320,320);
@@ -536,8 +600,8 @@ function resetView(){let d=(0-G.yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TA
 /* ---- 戦闘 ---- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function startBattle(k){
- const foe={...FOES[G.en[k]]};held.clear();
- G.b={k,foe,hp:foe.hp,st:{},def:[0,0],q:[],ord:[G.fr,1-G.fr],cur:-1,busy:false,alpha:1,fl:0,sh:0,dying:false};G.mode='battle';app.dataset.m='battle';
+ const foe={...FOES[G.en[k]]};held.clear();G.seen[foe.t]=1;
+ G.b={k,foe,hp:foe.hp,st:{},rm:1+G.rs[foe.t]/100*.5,def:[0,0],q:[],ord:[G.fr,1-G.fr],cur:-1,busy:false,alpha:1,fl:0,sh:0,dying:false};G.mode='battle';app.dataset.m='battle';
  log(`${foe.n}が闇から現れた！`);nextChoose();
 }
 function nextChoose(){
@@ -557,7 +621,7 @@ function act(a,k){
  $('#win').style.display='none';b.q.push({i:b.cur,cmd:a,k});nextChoose();
 }
 const WCN={sword:'剣',bow:'弓',staff:'杖'},SKN={sword:'渾身の斬撃',bow:'毒矢',staff:'瘴気弾'},SKS={sword:'bleed',bow:'poison',staff:'poison'};
-const wcat=c=>I(c.slot.weapon).wc||'sword',FW=b=>({get lp(){return b.hp},set lp(v){b.hp=v},st:b.st});
+const wcat=c=>I(c.slot.weapon).wc||'sword',FW=b=>({get lp(){return b.hp},set lp(v){b.hp=v},st:b.st,rm:b.rm});
 function addSt(o,k,res,pow,base){
  if(!(Math.random()<RC[res]*base))return false;
  const s=o.st[k]||(o.st[k]={t:0,s:0,pow:0});s.t=3;s.s=Math.min(3,s.s+1);s.pow=Math.max(s.pow||0,pow||0);return true;
@@ -568,7 +632,7 @@ function strikeFoe(P,M,msg){
  const b=G.b,f=b.foe,bm=b.st.burn?1.25:1,a=P*RM[f.r[0]]*bm,m=M*RM[f.r[1]]*bm;
  if(a+m<=0){log(`${msg} しかし${f.n}には効かなかった。`);return}
  const wk=(P>0&&f.r[0]==1)||(M>0&&f.r[1]==1);
- hitFoe(Math.max(1,Math.floor(a+m)),msg+(wk?' 弱点を突いた！':''));
+ hitFoe(Math.max(1,Math.floor((a+m)*b.rm)),msg+(wk?' 弱点を突いた！':''));
 }
 function playerAct(c,a){
  const b=G.b,f=b.foe,i=G.P.indexOf(c),n=nm(c),cmd=a.cmd;
@@ -611,12 +675,12 @@ function foeTurn(){
 }
 function bleedAct(o,n,res){
  const s=o.st.bleed;if(!s||o.lp<=0)return;const mu=RM[res[3]];
- let d=Math.floor(Math.max(2,Math.floor(o.lp*.06*s.s))*mu);if(mu>0&&d<1)d=1;if(d<=0)return;
+ let d=Math.floor(Math.max(2,Math.floor(o.lp*.06*s.s))*mu*(o.rm||1));if(mu>0&&d<1)d=1;if(d<=0)return;
  o.lp=Math.max(0,o.lp-d);log(`${n}は出血で ${d} のダメージ。${o.lp<=0?'倒れた！':''}`);
 }
 function slipEnd(o,n,max,res){
  for(const k of['poison','burn']){const s=o.st[k];if(!s||o.lp<=0)continue;
-  let d=k=='poison'?Math.floor(max*.08*s.s):Math.floor((2+(s.pow||0)*.6)*s.s);const mu=RM[res[RI[k]]];d=Math.floor(d*mu);if(mu>0&&d<1)d=1;if(d<=0)continue;
+  let d=k=='poison'?Math.floor(max*.08*s.s):Math.floor((2+(s.pow||0)*.6)*s.s);const mu=RM[res[RI[k]]];d=Math.floor(d*mu*(o.rm||1));if(mu>0&&d<1)d=1;if(d<=0)continue;
   o.lp=Math.max(0,o.lp-d);log(`${n}は${STN[k]}で ${d} のダメージ。${o.lp<=0?'倒れた！':''}`)}
 }
 const slipDec=o=>{for(const k of Object.keys(o.st))if(--o.st[k].t<=0)delete o.st[k]};
@@ -676,7 +740,7 @@ addEventListener('keydown',e=>{
  if('wasd'.includes(k)&&k.length==1){held.add(k);e.preventDefault()}
  else if(k=='q'&&G.mode=='explore')turn(Math.round(G.yaw/Q)*Q-Q);
  else if(k=='e'&&G.mode=='explore')turn(Math.round(G.yaw/Q)*Q+Q);
- else if(k=='escape'&&G.mode=='menu')closeInv();else if(k=='escape'&&G.mode=='battle')$('#win').style.display='none';else if(k=='f')explore();else if(k=='m')G.mode=='menu'?closeInv():openMenu('map',G.fr);else if(k=='x')swapF();else if(k=='i')G.mode=='menu'?closeInv():openMenu('inv',G.fr);else if(k=='p')G.mode=='menu'?closeInv():openMenu('par',G.fr);else if(k=='r')resetView();else if(k=='t')useOil();
+ else if(k=='escape'&&G.mode=='menu')closeInv();else if(k=='escape'&&G.mode=='battle')$('#win').style.display='none';else if(k=='f')explore();else if(k=='z'){if(G.mode=='menu')closeInv();else if(G.mode=='battle'&&$('#win').style.display=='flex')$('#win').style.display='none';else openCodex()}else if(k=='m')G.mode=='menu'?closeInv():openMenu('map',G.fr);else if(k=='x')swapF();else if(k=='i')G.mode=='menu'?closeInv():openMenu('inv',G.fr);else if(k=='p')G.mode=='menu'?closeInv():openMenu('par',G.fr);else if(k=='r')resetView();else if(k=='t')useOil();
  else if('1234567'.includes(k)&&k.length==1)act(['atk','def','skill','mag','item','run','swap'][k-1]);
 });
 addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
@@ -692,16 +756,25 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
 document.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>useItem(b.dataset.i)));
-const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld],[data-o],[data-so]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
+const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld],[data-o],[data-so],[data-f],[data-bu],[data-se],[data-ft],[data-sw],[data-lb],[data-ls],[data-z],[data-zl]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
  if(d.c!==undefined){if(d.c=='re')init();else if(d.c=='close')closeInv();else if(d.c=='bclose')$('#win').style.display='none';else if(d.c=='back')back();else if(d.c=='lo')saveView(1);else begin(+d.c)}
  else if(d.sv!==undefined)saveSlot(+d.sv);
  else if(d.ld!==undefined)loadSlot(+d.ld);
  else if(d.b!==undefined){$('#win').style.display='none';act('item',d.b)}
  else if(d.u!==undefined){d.u=='oil'?useOil(c):useItem(c,d.u)}
+ else if(d.f!==undefined){d.f=='shop'?shopView():d.f=='lab'?labView():baseView()}
+ else if(d.bu!==undefined){buyItem(d.bu);shopView()}
+ else if(d.se!==undefined){sellItem(d.se);shopView()}
+ else if(d.ft!==undefined){G.stab=d.ft;shopView()}
+ else if(d.sw!==undefined){G.vi=+d.sw;shopView()}
+ else if(d.lb!==undefined){labGive(+d.lb);labView()}
+ else if(d.ls!==undefined){labSell(+d.ls);labView()}
+ else if(d.z!==undefined)zkDetail(+d.z);
+ else if(d.zl!==undefined)zkList();
  else if(d.o!==undefined){unequip(c,d.o);invView()}
  else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=G.sort[v]==k?'':k;invView()}
  else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
-$('#bF').onclick=swapF;$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;
+$('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openMenu(b.dataset.v,b.closest('[data-pos]').dataset.pos=='f'?G.fr:1-G.fr));
 mkPanels();init();requestAnimationFrame(frame);
 })();
