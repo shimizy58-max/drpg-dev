@@ -114,6 +114,7 @@ button[disabled]{opacity:.4;cursor:default}
 .cf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--fl)}
 .cf button{min-height:36px;padding:2px 14px}
 .cn{min-width:44px;text-align:center;color:#fff}
+.sc.ht{color:#c8b8e8;border-color:#5a4a78}
 .sc.kk{color:#d4a63a;border-color:#7a6020;margin-left:6px}
 #es .zb{pointer-events:auto;min-height:0;padding:0 8px;font-size:11px;margin-left:6px;line-height:18px}
 .lc{display:flex;align-items:center;gap:12px}
@@ -162,7 +163,7 @@ button[disabled]{opacity:.4;cursor:default}
 </div>
 <div class="fr" id="st">
  <div id="pnl"></div>
- <div id="sb"><div class="bg" data-pos="f"><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button><button data-v="ps" aria-label="パッシブスキル" title="パッシブスキル"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button></div><div class="bg" data-pos="r"><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button><button data-v="ps" aria-label="パッシブスキル" title="パッシブスキル"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button></div></div>
+ <div id="sb"><div class="bg" data-pos="f"><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button><button data-v="sk" aria-label="スキル" title="スキル"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button></div><div class="bg" data-pos="r"><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button><button data-v="sk" aria-label="スキル" title="スキル"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button></div></div>
 </div>
 <div class="ctl">
  <div id="ex">
@@ -177,7 +178,7 @@ button[disabled]{opacity:.4;cursor:default}
  </div>
  <div id="bt4">
   <button data-a="atk">攻撃<small>1</small></button><button data-a="def">防御<small>2</small></button>
-  <button data-a="skill">スキル SP20<small>3</small></button><button data-a="mag">魔法 MP20<small>4</small></button>
+  <button data-a="skill">戦技<small>3</small></button><button data-a="mag">魔法<small>4</small></button>
   <button data-a="item">道具<small>5</small></button><button data-a="run">逃走<small>6</small></button><button data-a="swap">隊列交代<small>7</small></button>
  </div>
 </div>
@@ -241,18 +242,35 @@ const PS=[
  {id:'iron',n:'頑強',d:'受けるダメージが10%減る',p:250},{id:'antidote',n:'毒消しの心得',d:'猛毒耐性が1段階上がる',p:170},
  {id:'hemo',n:'止血の心得',d:'出血耐性が1段階上がる',p:170},{id:'flame',n:'耐火の心得',d:'炎上耐性が1段階上がる',p:170},
  {id:'thrift',n:'節約術',d:'スキルと魔法の消費が5減る',p:220}],PSI=Object.fromEntries(PS.map(p=>[p.id,p]));
+const AS=[
+ {id:'smash',n:'強撃',t:'w',c:20,tg:'e',d:'威力が2倍の攻撃',p:150},
+ {id:'bleedA',n:'出血付与',t:'w',c:15,tg:'e',d:'攻撃して出血を与える',p:160},
+ {id:'taunt',n:'挑発',t:'w',c:10,tg:'s',d:'3ターン、敵に狙われやすくなる',p:120},
+ {id:'hide',n:'潜伏',t:'w',c:10,tg:'s',d:'3ターン、敵に狙われにくくなる',p:120},
+ {id:'pdown',n:'物理耐性低下',t:'w',c:15,tg:'e',d:'敵の物理耐性を3ターン1段階下げる',p:180},
+ {id:'pup',n:'物理耐性上昇',t:'w',c:15,tg:'a',d:'味方の物理耐性を3ターン1段階上げる',p:180},
+ {id:'bleedC',n:'出血解除',t:'w',c:10,tg:'a',d:'味方の出血を治す',p:100},
+ {id:'fire',n:'炎上付与',t:'m',c:20,tg:'e',d:'火球で攻撃し、炎上を与える',p:150},
+ {id:'poisonA',n:'猛毒付与',t:'m',c:15,tg:'e',d:'魔弾で攻撃し、猛毒を与える',p:160},
+ {id:'mdown',n:'魔法耐性低下',t:'m',c:15,tg:'e',d:'敵の魔法耐性を3ターン1段階下げる',p:180},
+ {id:'mup',n:'魔法耐性上昇',t:'m',c:15,tg:'a',d:'味方の魔法耐性を3ターン1段階上げる',p:180},
+ {id:'poisonC',n:'猛毒解除',t:'m',c:10,tg:'a',d:'味方の猛毒を治す',p:100},
+ {id:'fireC',n:'炎上解除',t:'m',c:10,tg:'a',d:'味方の炎上を治す',p:100},
+ {id:'heal',n:'LP回復',t:'m',c:20,tg:'a',d:'味方のLPを回復する（戦闘不能は不可）',p:140},
+ {id:'revive',n:'蘇生',t:'m',c:40,tg:'k',d:'戦闘不能の味方をLP30%で復活させる',p:400}],ASI=Object.fromEntries(AS.map(a=>[a.id,a]));
 const CONS=['oil','food','water','stone','herb','gem','rem0','rem1','rem2'];
 const NIL={n:'なし',w:0,b:[0,0,0,0,0],cap:0,sp:0},I=id=>IT[id]||NIL;
-const USE={oil:'灯火に油を補充する（25歩分、灯火は最大50歩分）',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復',herb:'LPを40回復する（倒れていても戻れる）',gem:'使い道のない貴重品'};
+const USE={oil:'灯火に油を補充する（25歩分、灯火は最大50歩分）',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復',herb:'LPを40回復する（戦闘不能は回復できない）',gem:'使い道のない貴重品'};
 USE.rem0=USE.rem1=USE.rem2='研究所に渡すか、売却できる素材';
 const JOBS=[
- {n:'戦士',s:[5,1,4,2,2],w:['sword','mail'],d:'剣と鎧で押し切る'},
- {n:'魔術師',s:[1,5,2,4,2],w:['staff','robe'],d:'強力な魔法を操る'},
- {n:'盗賊',s:[3,1,2,2,5],w:['bow','leather'],d:'弓と素早さで後衛からも戦う'},
- {n:'僧侶',s:[2,4,3,4,1],w:['hstaff','vest'],d:'魔力と気力で耐え抜く'}];
+ {n:'戦士',s:[5,1,4,2,2],w:['sword','mail'],d:'剣と鎧で押し切る',as:['smash']},
+ {n:'魔術師',s:[1,5,2,4,2],w:['staff','robe'],d:'強力な魔法を操る',as:['fire']},
+ {n:'盗賊',s:[3,1,2,2,5],w:['bow','leather'],d:'弓と素早さで後衛からも戦う',as:['smash']},
+ {n:'僧侶',s:[2,4,3,4,1],w:['hstaff','vest'],d:'魔力と気力で耐え抜く',as:['heal']}];
 let G,flags,R=2.3,torchOn=false,TR=.6,TG=.68,TB=.85;const held=new Set();
 const has=(c,id)=>(c.ps||[]).includes(id),cost=(c)=>has(c,'thrift')?15:20;
-const resv=(c,i)=>Math.min(5,c.res[i]+(((i==2&&has(c,'antidote'))||(i==3&&has(c,'hemo'))||(i==4&&has(c,'flame')))?1:0));
+const resv=(c,i)=>Math.max(1,Math.min(5,c.res[i]+(((i==2&&has(c,'antidote'))||(i==3&&has(c,'hemo'))||(i==4&&has(c,'flame')))?1:0)+(c.mods&&c.mods[i]?c.mods[i].v:0)));
+const acost=(c,a)=>Math.max(5,a.c-(has(c,'thrift')?5:0)),FR=b=>[0,1,2,3,4].map(i=>Math.max(1,Math.min(5,b.foe.r[i]+(b.mods&&b.mods[i]?b.mods[i].v:0)))),modDec=o=>{for(const k of Object.keys(o.mods||{}))if(--o.mods[k].t<=0)delete o.mods[k]};
 const eff=(c,i)=>Math.max(0,Math.floor((c.base[i]+c.eq[i])*(1+(c.lv-1)*.5))-(i==4?I(c.slot.bag).sp:0));
 const weight=c=>CONS.reduce((a,k)=>a+c.it[k]*IT[k].w,0)+c.gear.reduce((a,id)=>a+IT[id].w,0)+Object.entries(c.slot).reduce((a,[k,id])=>a+(k=='armor'&&has(c,'gear')?Math.ceil(I(id).w/2):I(id).w),0);
 const maxW=c=>5+eff(c,0)*2+I(c.slot.bag).cap+(has(c,'brawn')?10:0),over=c=>weight(c)>maxW(c),bs=c=>over(c)?Math.floor(eff(c,4)/2):eff(c,4);
@@ -260,7 +278,7 @@ const recalc=c=>{c.eq=[0,1,2,3,4].map(i=>Math.min(5,['weapon','armor'].reduce((a
 const mb=(c,n)=>Object.values(c.slot).reduce((a,id)=>a+((I(id).m||{})[n]||0),0),mx=(c,n)=>c[n+'m']+mb(c,n),gold=t=>`<b class="gold">${t}</b>`;
 const rear=c=>c!==G.P[G.fr],nm=c=>(rear(c)?'後衛':'前衛')+'の'+c.job;
 const mk=ji=>{const j=JOBS[ji],c={job:j.n,base:[...j.s],slot:{weapon:j.w[0],armor:j.w[1],bag:'rag'},gear:[],it:Object.fromEntries(CONS.map(k=>[k,{oil:2,food:1,water:1,stone:1,herb:1}[k]||0])),
- lp:100,lpm:100,sp:100,spm:100,mp:100,mpm:100,lv:1,exp:0,eq:[0,0,0,0,0],res:[2,2,2,2,2],st:{},ps:[]};recalc(c);return c};
+ lp:100,lpm:100,sp:100,spm:100,mp:100,mpm:100,lv:1,exp:0,eq:[0,0,0,0,0],res:[2,2,2,2,2],st:{},ps:[],as:[...j.as],sl:[...j.as],ht:null,mods:{}};recalc(c);return c};
 function init(){
  G=base();
  rebuildFlags();
@@ -284,7 +302,7 @@ function mkPanels(){$('#pnl').innerHTML=['f','r'].map(p=>`<div class="pn ${p}"><
 const STN={poison:'猛毒',bleed:'出血',burn:'炎上'},STS={poison:'毒',bleed:'血',burn:'炎'},RI={poison:2,bleed:3,burn:4};
 const SI={poison:'<circle cx="9" cy="14" r="5"/><circle cx="17" cy="8" r="3.2"/><circle cx="17" cy="18" r="2.4"/>',bleed:'<path d="M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z"/>',burn:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 0 2 1 3 2 3 0-3-1-5 1-9z"/>'};
 const RM=[0,1.5,1,.7,.3,0],RC=[0,1,.6,.3,.1,0],RN=['物理耐性','魔法耐性','猛毒耐性','出血耐性','炎上耐性'],RL=['','弱点','普通','軽減','激減','無効'];
-const chips=o=>Object.keys(o.st||{}).map(k=>{const t=o.st[k];return `<span class="sc ${k}" title="${STN[k]} 残り${t.t}ターン"><svg viewBox="0 0 24 24">${SI[k]}</svg>${STS[k]}×${t.s}</span>`}).join('');
+const chips=o=>Object.keys(o.st||{}).map(k=>{const t=o.st[k];return `<span class="sc ${k}" title="${STN[k]} 残り${t.t}ターン"><svg viewBox="0 0 24 24">${SI[k]}</svg>${STS[k]}×${t.s}</span>`}).join('')+(o.ht?`<span class="sc ht">${o.ht.k=='up'?'挑発':'潜伏'}</span>`:'')+Object.keys(o.mods||{}).map(k=>`<span class="sc ht">${['物耐','魔耐'][k]}${o.mods[k].v>0?'↑':'↓'}</span>`).join('');
 function hud(){
  [['f',G.P[G.fr]],['r',G.P[1-G.fr]]].forEach(([p,c])=>{
   if(!c)return;
@@ -302,11 +320,12 @@ function hud(){
 }
 function gainExp(n){log(`経験値 ${n} を得た。`);G.P.forEach(c=>{if(c.lp<=0)return;c.exp+=n;while(c.exp>=15*c.lv){c.exp-=15*c.lv;c.lv++;log(`${nm(c)}はレベル ${c.lv} に上がった！`)}})}
 function walk(){
- G.walk++;G.P.forEach(c=>{const a=['lp','sp','mp'];a.forEach(n=>c[n]=Math.min(c[n]+2,mx(c,n)));
+ G.walk++;G.P.forEach(c=>{const a=['lp','sp','mp'];a.forEach(n=>{if(n=='lp'&&c.lp<=0)return;c[n]=Math.min(c[n]+2,mx(c,n))});
   if(G.walk%5==0){c.lpm=Math.max(10,c.lpm-1);c.mpm=Math.max(10,c.mpm-1);c.spm=Math.max(10,c.spm-(over(c)?3:1));a.forEach(n=>c[n]=Math.min(c[n],mx(c,n)))}});
 }
 function consume(c,k){
  if(k=='herb'){const M=mx(c,'lp');if(!c.it.herb){log('薬草を持っていない。');return 0}
+  if(c.lp<=0){log(`${nm(c)}は倒れている。薬草では回復できない。蘇生が必要だ。`);return 0}
   if(c.lp>=M){log(`${nm(c)}のLPは満タンだ。`);return 0}
   const n=Math.min(M,c.lp+40);c.it.herb--;log(`${nm(c)}は薬草を使った。LPが ${n-c.lp} 回復した。`);c.lp=n;hud();return 1}
  const t={food:['lpm','LP'],water:['spm','SP'],stone:['mpm','MP']}[k];
@@ -323,7 +342,7 @@ function useOil(c){
  c.it.oil--;G.steps=Math.min(LAMP,G.steps+TL);log(`${nm(c)}が灯火に油を補充した。橙色の光が壁を照らす。`);hud();
  if(G.mode=='menu')showInv_();
 }
-const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
+const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=c.sl||[...c.as];c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
 const base=()=>({x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,vk:'inv',sort:{inv:'',eq:''},pick:[],walk:0,steps:0,mode:'pick',
  en:scan().en,ch:scan().ch,vis:{'1,1':1},gr:{},gold:50,rs:{0:0,1:0,2:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
 /* ---- セーブ・ロード ---- */
@@ -513,11 +532,11 @@ function chest(k){
 const ds=id=>{const t=IT[id];return `${t.n}（重さ${t.w}${t.cap?`／積載+${t.cap}`:''}${t.sp?`／速力-${t.sp}`:''}${t.wc?'／'+({sword:'剣',bow:'弓',staff:'杖'})[t.wc]:''}${t.b?'／'+t.b.map((v,i)=>v?KN[i]+'+'+v:'').filter(Boolean).join(' '):''}）`};
 function openMenu(kind,idx){
  if(G.mode!='explore'||G.mv||!G.P.length)return;
- G.vi=idx;G.vk=kind;G.mode='menu';kind=='par'?parView():kind=='map'?mapView():kind=='ps'?psView():invView();
+ G.vi=idx;G.vk=kind;G.mode='menu';kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
 }
 const IC={use:'<path d="M8 5v14l11-7z"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
- pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M3 5h3l2 10h10l2-7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',sell:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10a2.5 1.8 0 0 1 5 0c0 2-5 1.5-5 3.6a2.5 1.8 0 0 0 5 0"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',ps:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
-const LB={use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す',buy:'購入',sell:'売却',give:'研究に渡す',learn:'習得'};
+ pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M3 5h3l2 10h10l2-7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',sell:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10a2.5 1.8 0 0 1 5 0c0 2-5 1.5-5 3.6a2.5 1.8 0 0 0 5 0"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',heal:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',ps:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
+const LB={use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す',buy:'購入',sell:'売却',give:'研究に渡す',learn:'習得',heal:'蘇生'};
 const ib=(a,v,k,d)=>`<button class="ib" ${a}="${v}"${d?' disabled':''} aria-label="${LB[k]}" title="${LB[k]}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const ico=k=>`<svg class="ei" viewBox="0 0 24 24">${IC[k]}</svg>`;
 const legend=ks=>`<p class="lg">${ks.map(k=>`<span><svg viewBox="0 0 24 24">${IC[k]}</svg>${LB[k]}</span>`).join('')}</p>`;
@@ -556,7 +575,8 @@ const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
  return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(c,i)}</b></div>`};
 /* ---- 拠点 ---- */
 const cfBar=v=>G.cf&&G.cf.v==v?`<div class="cf"><span>${G.cf.m}</span><span><button data-ok="1">承認</button><button data-no="1">キャンセル</button></span></div>`:'';
-function baseView(){G.mode='menu';wopen('拠点',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="cl"><button data-f="shop">ショップ</button><button data-f="lab">研究所</button><button data-f="dojo">修練場</button></div>`)}
+const VW={shop:()=>shopView(),lab:()=>labView(),dojo:()=>dojoView(),wdojo:()=>skDojo('w'),mdojo:()=>skDojo('m'),clinic:()=>clinicView()};
+function baseView(){G.mode='menu';wopen('拠点',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="cl"><button data-f="shop">ショップ</button><button data-f="lab">研究所</button><button data-f="dojo">修練場</button><button data-f="wdojo">戦技道場</button><button data-f="mdojo">魔法道場</button><button data-f="clinic">救護所</button></div>`)}
 function shopView(){
  G.where='shop';const c=G.P[G.vi],buy=G.stab!='sell';
  const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><div class="tabs">${G.P.map((x,i)=>`<button data-sw="${i}"${i==G.vi?' class="on"':''}>${nm(x)}</button>`).join('')}</div>`+wtg(c);
@@ -598,17 +618,44 @@ function zkDetail(i){
  const cx=$('#zkc').getContext('2d');cx.save();const gl=cx.createRadialGradient(100,90,4,100,90,100);gl.addColorStop(0,'rgba(140,20,20,.28)');gl.addColorStop(1,'rgba(0,0,0,0)');
  cx.fillStyle=gl;cx.fillRect(0,0,200,200);cx.translate(100,108);cx.scale(.85,.85);foeArt(cx,f,0);cx.restore();
 }
-function psView(){
- const c=G.P[G.vi];
- wopen('パッシブスキル',`<p>${nm(c)}</p><p>習得 <b class="cw">${c.ps.length}</b> / 5　（修練場で習得できます）</p>`,
-  `<div class="inv">${[0,1,2,3,4].map(i=>{const p=PSI[c.ps[i]];return p?`<div class="row"><span>${ico('ps')}<b>${p.n}</b><br><small style="margin:0;color:var(--dim)">${p.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div>`);
+function skView(){
+ const c=G.P[G.vi],ft=G.sort.sk||'',wc=wcat(c);
+ const row=(a,on)=>`<div class="row"><span>${on?ico('eq'):''}<b>${a.n}</b>　<small style="margin:0;color:var(--fl)">${a.t=='w'?'戦技':'魔法'}／${a.t=='w'?'SP':'MP'}${acost(c,a)}</small><br><small style="margin:0;color:var(--dim)">${a.d}</small></span><span>${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=5)}</span></div>`;
+ const slots=[0,1,2,3,4].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row"><span style="color:var(--dim)">（空きスロット）</span></div>`).join('');
+ const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
+ wopen('スキル',`<p>${nm(c)}</p><p>セット中 <b class="cw">${c.sl.length}</b> / 5　（武器：${WCN[wc]}）</p><p>戦技は剣か弓、魔法は弓か杖を装備しているときに使えます。</p>`+legend(['eq','unq']),
+  `<div class="inv">${slots}<p style="margin:10px 0 4px;color:#a39c8a">習得済み（未セット）</p>${rest||'<div class="row" style="color:var(--dim)">なし（戦技道場・魔法道場で購入できます）</div>'}</div>`,
+  `<button data-c="close">閉じる</button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`);
 }
+function skPick(a){
+ const b=G.b,c=G.P[b.cur],t=a=='skill'?'w':'m';G.pk=a;
+ const rows=c.sl.filter(id=>ASI[id].t==t).map(id=>{const s=ASI[id];let btn,err='';
+  if(s.tg=='a'||s.tg=='k')btn=G.P.map((x,i)=>{const e=skCan(c,s,i);if(!err&&e&&i==b.cur)err=e;return `<button data-sk="${id}:${i}"${e?' disabled':''}>${rear(x)?'後衛':'前衛'}${i==b.cur?'（自分）':''}</button>`}).join('');
+  else{const tg=s.tg=='s'?b.cur:undefined;err=skCan(c,s,tg);btn=ib('data-sk',tg===undefined?id:id+':'+tg,'use',!!err)}
+  return `<div class="row"><span><b>${s.n}</b>　<small style="margin:0;color:var(--fl)">${t=='w'?'SP':'MP'}${acost(c,s)}</small><br><small style="margin:0;color:var(--dim)">${s.d}</small>${err&&s.tg!='a'&&s.tg!='k'?`<br><small style="margin:0;color:#c85a4a">${err}</small>`:''}</span><span>${btn}</span></div>`}).join('');
+ wopen(t=='w'?'戦技':'魔法',`<p>${nm(c)}（武器：${WCN[wcat(c)]}）</p>`,`<div class="inv">${rows||'<div class="row" style="color:var(--dim)">セットされている技がない。（探索中に「スキル」ボタンでセットできる）</div>'}</div>`,'<button data-c="bclose">戻る</button>');
+}
+function psView(){}
 function dojoView(){
  G.where='dojo';const c=G.P[G.vi],full=c.ps.length>=5;
  const hd=`<p>所持金 <b class="cw">${G.gold}G</b>　習得 <b class="cw">${c.ps.length}</b> / 5</p><div class="tabs">${G.P.map((x,i)=>`<button data-sw="${i}"${i==G.vi?' class="on"':''}>${nm(x)}</button>`).join('')}</div><p>習得したパッシブスキルは解除できません。</p>`;
  const body=PS.map(p=>{const got=c.ps.includes(p.id);return `<div class="row"><span>${p.n}${got?'（習得済み）':''}<br><small style="margin:0;color:var(--dim)">${p.d}</small><br><small style="margin:0;color:var(--fl)">${p.p}G</small></span>${ib('data-pl',p.id,'learn',got||full||G.gold<p.p)}</div>`}).join('');
  wopen('修練場',hd,`<div class="inv">${body}</div>`,`<button data-c="close">閉じる</button><button data-f="base">戻る</button>`,cfBar('dojo'));
 }
+function skDojo(t){
+ G.where=t=='w'?'wdojo':'mdojo';const c=G.P[G.vi];
+ const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><div class="tabs">${G.P.map((x,i)=>`<button data-sw="${i}"${i==G.vi?' class="on"':''}>${nm(x)}</button>`).join('')}</div><p>購入した技は、探索中に「スキル」ボタンでスロットにセットして使います。</p>`;
+ const body=AS.filter(a=>a.t==t).map(a=>{const got=c.as.includes(a.id);return `<div class="row"><span>${a.n}${got?'（習得済み）':''}<small style="margin:0 0 0 8px;color:var(--fl)">${t=='w'?'SP':'MP'}${acost(c,a)}</small><br><small style="margin:0;color:var(--dim)">${a.d}</small><br><small style="margin:0;color:var(--fl)">${a.p}G</small></span>${ib('data-pa',a.id,'learn',got||G.gold<a.p)}</div>`}).join('');
+ wopen(t=='w'?'戦技道場':'魔法道場',hd,`<div class="inv">${body}</div>`,`<button data-c="close">閉じる</button><button data-f="base">戻る</button>`,cfBar(G.where));
+}
+function learnAs(id){const c=G.P[G.vi],a=ASI[id];if(c.as.includes(id)||G.gold<a.p)return;G.gold-=a.p;c.as.push(id);if(c.sl.length<5)c.sl.push(id);log(`${nm(c)}は「${a.n}」を習得した！${c.sl.includes(id)?'（スロットにセット）':'（スロットが一杯なので未セット）'}`);hud()}
+const rvPrice=c=>60+c.lv*20;
+function clinicView(){
+ G.where='clinic';
+ const rows=G.P.map((c,i)=>`<div class="row"><span>${nm(c)}　${c.lp<=0?'<b style="color:#c85a4a">戦闘不能</b>':'LP '+c.lp}<br><small style="margin:0;color:var(--fl)">蘇生 ${rvPrice(c)}G</small></span>${ib('data-rv',i,'heal',c.lp>0||G.gold<rvPrice(c))}</div>`).join('');
+ wopen('救護所',`<p>所持金 <b class="cw">${G.gold}G</b></p><p>戦闘不能の仲間を、お金で蘇生します（LP50%で復活）。</p>`,`<div class="inv">${rows}</div>`,`<button data-c="close">閉じる</button><button data-f="base">戻る</button>`,cfBar('clinic'));
+}
+function reviveAt(i){const c=G.P[i],pr=rvPrice(c);if(c.lp>0||G.gold<pr)return;G.gold-=pr;c.lp=Math.max(1,Math.floor(mx(c,'lp')*.5));c.st={};log(`${nm(c)}を蘇生させた。（-${pr}G）`);hud()}
 function learnPs(id){const c=G.P[G.vi],p=PSI[id];if(c.ps.length>=5||c.ps.includes(id)||G.gold<p.p)return;G.gold-=p.p;c.ps.push(id);log(`${nm(c)}は「${p.n}」を習得した！`);hud()}
 function mapView(){
  wopen('マップ','<p>地下1階　探索済みの範囲</p>','<canvas id="mapc" width="320" height="320" style="width:100%;max-width:440px;display:block;margin:0 auto;border:1px solid var(--ln);image-rendering:pixelated"></canvas><p style="text-align:center;color:var(--dim);font-size:13px;margin:8px 0 0">橙の矢印＝現在地　金の三角＝階段</p>');
@@ -628,7 +675,7 @@ function parView(){
  wopen('パラメータ',`<p>【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}</p>`+rs
   +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
   +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),
-  `<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p>`);
+  `<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div><div class="inv"><p style="margin:12px 0 4px;color:#a39c8a">パッシブスキル　<b class="cw">${c.ps.length}</b> / 5</p>${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p>`);
 }
 function closeInv(){G.cf=null;$('#ov').style.display='none';$('#win').style.display='none';G.mode='explore'}
 function unequip(c,k){const id=c.slot[k];if(!id)return;c.gear.push(id);c.slot[k]=null;recalc(c);log(`${nm(c)}は${IT[id].n}を外した。`);hud()}
@@ -643,7 +690,7 @@ function resetView(){let d=(0-G.yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TA
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function startBattle(k){
  const foe={...FOES[G.en[k]]};held.clear();G.seen[foe.t]=1;
- G.b={k,foe,hp:foe.hp,st:{},rm:1+G.rs[foe.t]/100*.5,def:[0,0],q:[],ord:[G.fr,1-G.fr],cur:-1,busy:false,alpha:1,fl:0,sh:0,dying:false};G.mode='battle';app.dataset.m='battle';
+ G.b={k,foe,hp:foe.hp,st:{},mods:{},rm:1+G.rs[foe.t]/100*.5,def:[0,0],q:[],ord:[G.fr,1-G.fr],cur:-1,busy:false,alpha:1,fl:0,sh:0,dying:false};G.mode='battle';app.dataset.m='battle';
  log(`${foe.n}が闇から現れた！`);nextChoose();
 }
 function nextChoose(){
@@ -652,15 +699,15 @@ function nextChoose(){
  b.cur=nx;log(`${nm(G.P[nx])}の行動を選んでください。`);hud();
 }
 function hitFoe(d,msg){const b=G.b;b.hp-=d;b.fl=.3;b.sh=.25;log(`${msg} ${d} のダメージ。`)}
-function act(a,k){
+function act(a,k,tg){
  const b=G.b;if(G.mode!='battle'||b.busy||G.over||b.dying||b.cur<0)return;
  const c=G.P[b.cur];
  if(a=='item'&&!k)return battleItems();
  if(a=='item'&&!c.it[k])return log('その道具を持っていない。');
- if(a=='skill'&&c.sp<cost(c))return log('SPが足りない。');
- if(a=='mag'&&c.mp<cost(c))return log('MPが足りない。');
+ if((a=='skill'||a=='mag')&&!k)return skPick(a);
+ if(a=='skill'||a=='mag'){const e=skCan(c,ASI[k],tg);if(e)return log(e)}
  if(a=='swap'){G.fr=1-G.fr;log(`隊列を入れ替えた。前衛は${G.P[G.fr].job}。`);slidePanels()}
- $('#win').style.display='none';b.q.push({i:b.cur,cmd:a,k});nextChoose();
+ $('#win').style.display='none';b.q.push({i:b.cur,cmd:a,k,tg});nextChoose();
 }
 const WCN={sword:'剣',bow:'弓',staff:'杖'},SKN={sword:'渾身の斬撃',bow:'毒矢',staff:'瘴気弾'},SKS={sword:'bleed',bow:'poison',staff:'poison'};
 const wcat=c=>I(c.slot.weapon).wc||'sword',FW=b=>({get lp(){return b.hp},set lp(v){b.hp=v},st:b.st,rm:b.rm});
@@ -668,31 +715,57 @@ function addSt(o,k,res,pow,base){
  if(!(Math.random()<RC[res]*base))return false;
  const s=o.st[k]||(o.st[k]={t:0,s:0,pow:0});s.t=3;s.s=Math.min(3,s.s+1);s.pow=Math.max(s.pow||0,pow||0);return true;
 }
-function inflictFoe(k,pow){const b=G.b,f=b.foe;
- if(addSt(b,k,f.r[RI[k]],pow,1))log(`${f.n}は${STN[k]}状態になった！（×${b.st[k].s}）`);else log(`${f.n}には${STN[k]}が効かなかった。`)}
+function inflictFoe(k,pow){const b=G.b,f=b.foe,r=FR(b)[RI[k]];
+ if(addSt(b,k,r,pow,1))log(`${f.n}は${STN[k]}状態になった！（×${b.st[k].s}）`);else log(`${f.n}には${STN[k]}が効かなかった。`)}
 function strikeFoe(P,M,msg){
- const b=G.b,f=b.foe,bm=b.st.burn?1.25:1,a=P*RM[f.r[0]]*bm,m=M*RM[f.r[1]]*bm;
+ const b=G.b,f=b.foe,r=FR(b),bm=b.st.burn?1.25:1,a=P*RM[r[0]]*bm,m=M*RM[r[1]]*bm;
  if(a+m<=0){log(`${msg} しかし${f.n}には効かなかった。`);return}
- const wk=(P>0&&f.r[0]==1)||(M>0&&f.r[1]==1);
+ const wk=(P>0&&r[0]==1)||(M>0&&r[1]==1);
  hitFoe(Math.max(1,Math.floor((a+m)*b.rm)),msg+(wk?' 弱点を突いた！':''));
+}
+function atkParts(c,mult){
+ const wc=wcat(c),hf=rear(c)&&wc=='sword';let base,P=0,M=0;
+ if(wc=='sword'){base=ri(4,8)+eff(c,0);P=base}
+ else if(wc=='staff'){base=ri(4,8)+eff(c,1);M=base}
+ else{base=ri(4,8)+Math.floor((eff(c,0)+eff(c,1))/2);P=base*.5;M=base*.5}
+ const k=mult*(hf?.5:1);return{P:P*k,M:M*k,hf,wc};
+}
+function skCan(c,s,tg){
+ const wc=wcat(c);
+ if(s.t=='w'&&!(wc=='sword'||wc=='bow'))return '戦技は剣か弓を装備していないと使えない。';
+ if(s.t=='m'&&!(wc=='bow'||wc=='staff'))return '魔法は弓か杖を装備していないと使えない。';
+ if(c[s.t=='w'?'sp':'mp']<acost(c,s))return (s.t=='w'?'SP':'MP')+'が足りない。';
+ if(s.tg=='a'||s.tg=='k'||s.tg=='s'){const T=G.P[tg];if(!T)return '対象を選べない。';
+  if(s.tg=='k'){if(T.lp>0)return '戦闘不能の味方がいない。'}else if(T.lp<=0)return '対象が戦闘不能だ。'}
+ return '';
+}
+function useAS(c,s,tg){
+ const b=G.b,f=b.foe,n=nm(c),e=skCan(c,s,tg);
+ if(e)return log(`${n}の「${s.n}」は使えなかった。${e}`);
+ c[s.t=='w'?'sp':'mp']-=acost(c,s);
+ const T=tg===undefined?null:G.P[tg];
+ const phys=()=>{if(!torchOn&&!has(c,'night')&&Math.random()<.25){log(`闇に阻まれ、${n}の「${s.n}」は空を切った。`);return 0}return 1};
+ switch(s.id){
+  case 'smash':{if(!phys())return;const q=atkParts(c,2);strikeFoe(q.P,q.M,`${n}の強撃${q.hf?'（後衛のため半減）':''}が${f.n}に炸裂。`);break}
+  case 'bleedA':{if(!phys())return;const q=atkParts(c,1);strikeFoe(q.P,q.M,`${n}の一撃${q.hf?'（後衛のため半減）':''}が${f.n}を切り裂く。`);if(b.hp>0)inflictFoe('bleed',0);break}
+  case 'fire':strikeFoe(0,ri(6,10)+eff(c,1)*2,`${n}の火球が${f.n}を焼く。`);if(b.hp>0)inflictFoe('burn',eff(c,1));break;
+  case 'poisonA':strikeFoe(0,(ri(6,10)+eff(c,1)*2)*.7,`${n}の魔弾が${f.n}を貫く。`);if(b.hp>0)inflictFoe('poison',eff(c,1));break;
+  case 'pdown':case 'mdown':{const k=s.id=='pdown'?0:1;b.mods[k]={v:-1,t:3};log(`${n}は${f.n}の${RN[k]}を下げた！（3ターン）`);break}
+  case 'pup':case 'mup':{const k=s.id=='pup'?0:1;T.mods[k]={v:1,t:3};log(`${n}は${nm(T)}の${RN[k]}を上げた！（3ターン）`);break}
+  case 'taunt':c.ht={k:'up',t:3};log(`${n}は敵を挑発した！`);break;
+  case 'hide':c.ht={k:'down',t:3};log(`${n}は気配を消した。`);break;
+  case 'bleedC':case 'poisonC':case 'fireC':{const k={bleedC:'bleed',poisonC:'poison',fireC:'burn'}[s.id];if(T.st[k]){delete T.st[k];log(`${nm(T)}の${STN[k]}が治った。`)}else log(`${nm(T)}に${STN[k]}は掛かっていない。`);break}
+  case 'heal':{const v=Math.min(mx(T,'lp'),T.lp+20+eff(c,1)*3);log(`${n}は${nm(T)}のLPを ${v-T.lp} 回復した。`);T.lp=v;break}
+  case 'revive':{T.lp=Math.max(1,Math.floor(mx(T,'lp')*.3));T.st={};log(`${n}は${nm(T)}を蘇生させた！`);break}
+ }
 }
 function playerAct(c,a){
  const b=G.b,f=b.foe,i=G.P.indexOf(c),n=nm(c),cmd=a.cmd;
- if(cmd=='atk'||cmd=='skill'){
-  if(cmd=='skill'){if(c.sp<cost(c))return log(`${n}はSPが足りない。`);c.sp-=cost(c)}
+ if(cmd=='atk'){
   if(!torchOn&&!has(c,'night')&&Math.random()<.25)return log(`闇に阻まれ、${n}の攻撃は空を切った。`);
-  const wc=wcat(c),sk=cmd=='skill',hf=rear(c)&&wc=='sword',k=(sk?(wc=='sword'?1.8:1.6):1)*(hf?.5:1);
-  let base,P=0,M=0;
-  if(wc=='sword'){base=ri(4,8)+eff(c,0);P=base}
-  else if(wc=='staff'){base=ri(4,8)+eff(c,1);M=base}
-  else{base=ri(4,8)+Math.floor((eff(c,0)+eff(c,1))/2);P=base*.5;M=base*.5}
-  strikeFoe(P*k,M*k,`${n}の${sk?SKN[wc]:WCN[wc]+'の攻撃'}${hf?'（後衛のため半減）':''}が${f.n}に命中。`);
-  if(sk&&b.hp>0)inflictFoe(SKS[wc],wc=='sword'?0:eff(c,1));
- }else if(cmd=='mag'){
-  if(c.mp<cost(c))return log(`${n}はMPが足りない。`);c.mp-=cost(c);
-  strikeFoe(0,ri(6,10)+eff(c,1)*2,`${n}の火球が${f.n}を焼く。`);
-  if(b.hp>0)inflictFoe('burn',eff(c,1));
- }else if(cmd=='def'){b.def[i]=1;log(`${n}は身を固めた。`)}
+  const q=atkParts(c,1);strikeFoe(q.P,q.M,`${n}の${WCN[q.wc]}の攻撃${q.hf?'（後衛のため半減）':''}が${f.n}に命中。`);
+ }else if(cmd=='skill'||cmd=='mag')return useAS(c,ASI[a.k],a.tg);
+ else if(cmd=='def'){b.def[i]=1;log(`${n}は身を固めた。`)}
  else if(cmd=='item'){
   if(a.k=='oil'){if(!c.it.oil)return;c.it.oil--;G.steps=Math.min(LAMP,G.steps+TL);log(`${n}が灯火に油を補充した。`)}
   else consume(c,a.k);
@@ -702,9 +775,14 @@ function playerAct(c,a){
   log(`${n}は逃げ切れなかった！`);
  }
 }
+function pickT(al){
+ if(al.length==1)return al[0];
+ const hw=x=>(rear(x)?3:7)*(x.ht?(x.ht.k=='up'?3:.15):1),t=al.reduce((s,x)=>s+hw(x),0);
+ let r=Math.random()*t;for(const x of al){r-=hw(x);if(r<=0)return x}return al[0];
+}
 function foeTurn(){
  const b=G.b,f=b.foe,al=G.P.filter(c=>c.lp>0);
- const c=al.length==1?al[0]:(Math.random()<.7?G.P[G.fr]:G.P[1-G.fr]),i=G.P.indexOf(c),n=nm(c),mg=f.k=='m'||(f.k=='x'&&Math.random()<.5);
+ const c=pickT(al),i=G.P.indexOf(c),n=nm(c),mg=f.k=='m'||(f.k=='x'&&Math.random()<.5);
  if(Math.random()<Math.max(.05,Math.min(.7,.05+.04*(bs(c)-f.spd)+(has(c,'acro')?.1:0)))){log(`${f.n}の攻撃を${n}はかわした。`);return}
  const rv=RM[resv(c,mg?1:0)],mu=rv*(c.st.burn?1.25:1);
  let d=Math.floor(Math.max(1,ri(...f.a)-eff(c,mg?3:2))*mu);if(mu>0&&d<1)d=1;
@@ -729,24 +807,24 @@ function slipEnd(o,n,max,res){
 const slipDec=o=>{for(const k of Object.keys(o.st))if(--o.st[k].t<=0)delete o.st[k]};
 function roundEnd(){
  const b=G.b,f=b.foe,w=FW(b);
- G.P.forEach(c=>{if(c.lp>0)slipEnd(c,nm(c),mx(c,'lp'),[0,1,2,3,4].map(i=>resv(c,i)))});slipEnd(w,f.n,f.hp,f.r);
- G.P.forEach(slipDec);slipDec(w);
+ G.P.forEach(c=>{if(c.lp>0)slipEnd(c,nm(c),mx(c,'lp'),[0,1,2,3,4].map(i=>resv(c,i)))});slipEnd(w,f.n,f.hp,FR(b));
+ G.P.forEach(slipDec);slipDec(w);G.P.forEach(c=>{modDec(c);if(c.ht&&--c.ht.t<=0)c.ht=null});modDec(b);
 }
 function winB(){
- const b=G.b;b.dying=true;log(`${b.foe.n}は崩れ落ちた。`);gainExp(b.foe.exp);drop(b.foe,b.k);G.P.forEach(c=>c.st={});hud();
+ const b=G.b;b.dying=true;log(`${b.foe.n}は崩れ落ちた。`);gainExp(b.foe.exp);drop(b.foe,b.k);G.P.forEach(c=>{c.st={};c.ht=null;c.mods={}});hud();
  setTimeout(()=>{delete G.en[b.k];G.kills++;G.b=null;G.mode='explore';app.dataset.m='explore';hud()},900);
 }
 function loseB(){G.over=true;end('力尽きた','二人とも倒れ、闇があなたたちを呑み込んだ。')}
 async function resolve(){
  const b=G.b;b.busy=true;b.cur=-1;hud();
- const acts=b.q.map(x=>({w:'p',i:x.i,cmd:x.cmd,k:x.k,s:bs(G.P[x.i])})).concat([{w:'f',s:b.foe.spd}]);
+ const acts=b.q.map(x=>({w:'p',i:x.i,cmd:x.cmd,k:x.k,tg:x.tg,s:bs(G.P[x.i])})).concat([{w:'f',s:b.foe.spd}]);
  acts.sort((a,z)=>z.s-a.s||((a.w=='p'?0:1)-(z.w=='p'?0:1)));
  for(const a of acts){
   if(a.w=='p'){
    const c=G.P[a.i];if(c.lp<=0)continue;
-   if(playerAct(c,a)=='fled'){G.P.forEach(x=>x.st={});hud();return}
+   if(playerAct(c,a)=='fled'){G.P.forEach(x=>{x.st={};x.ht=null;x.mods={}});hud();return}
    bleedAct(c,nm(c),[0,1,2,3,4].map(i=>resv(c,i)));
-  }else{foeTurn();bleedAct(FW(b),b.foe.n,b.foe.r)}
+  }else{foeTurn();bleedAct(FW(b),b.foe.n,FR(b))}
   hud();
   if(b.hp<=0){winB();return}
   if(G.P.every(c=>c.lp<=0)){loseB();return}
@@ -799,25 +877,30 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
 document.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>useItem(b.dataset.i)));
-const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld],[data-o],[data-so],[data-f],[data-bu],[data-se],[data-ft],[data-sw],[data-lb],[data-pl],[data-ok],[data-no],[data-z],[data-zl]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
+const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld],[data-o],[data-so],[data-f],[data-bu],[data-se],[data-ft],[data-sw],[data-lb],[data-pl],[data-pa],[data-rv],[data-sa],[data-sd],[data-sk],[data-ok],[data-no],[data-z],[data-zl]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
  if(d.c!==undefined){if(d.c=='re')init();else if(d.c=='close')closeInv();else if(d.c=='bclose')$('#win').style.display='none';else if(d.c=='back')back();else if(d.c=='lo')saveView(1);else begin(+d.c)}
  else if(d.sv!==undefined)saveSlot(+d.sv);
  else if(d.ld!==undefined)loadSlot(+d.ld);
  else if(d.b!==undefined){$('#win').style.display='none';act('item',d.b)}
  else if(d.u!==undefined){d.u=='oil'?useOil(c):useItem(c,d.u)}
- else if(d.f!==undefined){G.cf=null;d.f=='shop'?shopView():d.f=='lab'?labView():d.f=='dojo'?dojoView():baseView()}
+ else if(d.f!==undefined){G.cf=null;d.f=='shop'?shopView():VW[d.f]?VW[d.f]():baseView()}
  else if(d.bu!==undefined){G.cf={v:'shop',k:'buy',a:d.bu,m:`${IT[d.bu].n}を ${IT[d.bu].p}G で購入しますか？`};shopView()}
  else if(d.se!==undefined){const[t,v]=d.se.split(':'),id=t=='c'?v:c.gear[+v];G.cf={v:'shop',k:'sell',a:d.se,m:`${IT[id].n}を ${sp(id)}G で売却しますか？`};shopView()}
  else if(d.ft!==undefined){G.cf=null;G.stab=d.ft;shopView()}
- else if(d.sw!==undefined){G.cf=null;G.vi=+d.sw;G.where=='dojo'?dojoView():shopView()}
+ else if(d.sw!==undefined){G.cf=null;G.vi=+d.sw;(VW[G.where]||VW.shop)()}
  else if(d.lb!==undefined){const i=+d.lb;G.cf={v:'lab',k:'give',a:i,m:`${IT['rem'+i].n}を1個、研究所に渡しますか？（${FOES[i].n}の研究 +${FOES[i].rp}%）`};labView()}
  else if(d.pl!==undefined){const p=PSI[d.pl];G.cf={v:'dojo',k:'learn',a:d.pl,m:`${nm(G.P[G.vi])}が「${p.n}」を ${p.p}G で習得しますか？（習得すると解除できません）`};dojoView()}
- else if(d.ok!==undefined){const f=G.cf;G.cf=null;if(f){if(f.k=='buy'){buyItem(f.a);shopView()}else if(f.k=='sell'){sellItem(f.a);shopView()}else if(f.k=='learn'){learnPs(f.a);dojoView()}else{labGive(f.a);labView()}}}
- else if(d.no!==undefined){const v=G.cf&&G.cf.v;G.cf=null;v=='lab'?labView():v=='dojo'?dojoView():shopView()}
+ else if(d.pa!==undefined){const a=ASI[d.pa];G.cf={v:G.where,k:'learnA',a:d.pa,m:`${nm(G.P[G.vi])}が「${a.n}」を ${a.p}G で購入しますか？`};VW[G.where]()}
+ else if(d.rv!==undefined){const c2=G.P[+d.rv];G.cf={v:'clinic',k:'revive',a:+d.rv,m:`${nm(c2)}を ${rvPrice(c2)}G で蘇生しますか？`};clinicView()}
+ else if(d.sa!==undefined){if(c.sl.length<5&&c.as.includes(d.sa)&&!c.sl.includes(d.sa))c.sl.push(d.sa);skView()}
+ else if(d.sd!==undefined){c.sl=c.sl.filter(x=>x!=d.sd);skView()}
+ else if(d.sk!==undefined){const[id,tg]=d.sk.split(':');$('#win').style.display='none';act(G.pk,id,tg===undefined?undefined:+tg)}
+ else if(d.ok!==undefined){const f=G.cf;G.cf=null;if(f){if(f.k=='buy')buyItem(f.a);else if(f.k=='sell')sellItem(f.a);else if(f.k=='learn')learnPs(f.a);else if(f.k=='learnA')learnAs(f.a);else if(f.k=='revive')reviveAt(f.a);else labGive(f.a);VW[f.v]()}}
+ else if(d.no!==undefined){const v=G.cf&&G.cf.v;G.cf=null;(VW[v]||VW.shop)()}
  else if(d.z!==undefined)zkDetail(+d.z);
  else if(d.zl!==undefined)zkList();
  else if(d.o!==undefined){unequip(c,d.o);invView()}
- else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=G.sort[v]==k?'':k;invView()}
+ else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=G.sort[v]==k?'':k;v=='sk'?skView():invView()}
  else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openMenu(b.dataset.v,b.closest('[data-pos]').dataset.pos=='f'?G.fr:1-G.fr));
