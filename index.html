@@ -257,13 +257,15 @@ html,body,#app *:not(em),#win *:not(em){font-size:16px!important}
 <script>
 (()=>{
 const $=s=>document.querySelector(s),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const MAP=["####################", "#S....#T..#..M#...##", "#####.###.#.#.#.#.##", "#...#...#.#.#...#E##", "#.#.###.#.#.#####.##", "#T#.#...#.#...#...##", "###.#.###.###.#.#.##", "#...#M#.#.....#.#T##", "#.###.#.#.#####.####", "#.....#.#.#...#...##", "#.#.###.#.#.#M###.##", "#M#.....#.#.#.#...##", "#.###.###M#.#.#.#.##", "#...#.......#.#.#.##", "###M#.#######.#.#.##", "#...#...#.......#M##", "#.#####M#.#######.##", "#M........#T......##", "####################", "####################"];
+const MAP=["####################", "#S....#T..#...#...##", "#####.###.#.#.#.#.##", "#...#...#.#.#...#E##", "#.#.###.#.#.#####.##", "#T#.#...#.#...#...##", "###.#.###.###.#.#.##", "#...#.#.#.....#.#T##", "#.###.#.#.#####.####", "#.....#.#.#...#...##", "#.#.###.#.#.#.###.##", "#.#.....#.#.#.#...##", "#.###.###.#.#.#.#.##", "#...#.......#.#.#.##", "###.#.#######.#.#.##", "#...#...#.......#.##", "#.#####.#.#######.##", "#.........#T......##", "####################", "####################"];
 const PM=54,N=20,TS=64,W=400,FOV=.85,TL=25,LAMP=50,Q=Math.PI/2,TAU=Math.PI*2;
 const FOES=[
  {n:'亡者',hp:30,a:[9,14],t:0,k:'m',spd:2,exp:12,drop:[['water',.6],['rem0',.8]],r:[4,1,5,5,1],ps:'poison',p:[1,4,2,4,2],rp:5},
  {n:'骸骨兵',hp:40,a:[11,17],t:1,k:'p',spd:3,exp:16,drop:[['cart',.7],['rem1',.8]],r:[3,2,5,5,2],ps:'bleed',p:[4,1,4,1,3],rp:5},
  {n:'這い寄る眼',hp:52,a:[13,19],t:2,k:'x',spd:4,exp:22,drop:[['stone',.7],['rem2',.8]],r:[2,3,2,2,3],ps:'burn',pow:6,p:[3,3,2,3,4],rp:10}];
-const scan=()=>{const en={},ch={};let t=0;MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='M')en[x+','+y]=(x+y)<14?0:(x+y)<26?1:2;if(c=='T')ch[x+','+y]=t++%4}));return{en,ch}};
+const scan=()=>{const ch={};let t=0;MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='T')ch[x+','+y]=t++%4}));return{ch}};
+// ランダムエンカウント: 戦闘後ENC_SAFE歩は出ない。以降は1歩ごとにENC_RATEの確率。敵の種類は場所で決まる
+const ENC_SAFE=4,ENC_RATE=.12,foeAt=(x,y)=>x+y<14?0:x+y<26?1:2;
 const wall=(x,y)=>x<0||y<0||x>=N||y>=N||MAP[y][x]=='#';
 const app=$('#app'),cv=$('#cv'),ctx=cv.getContext('2d'),mm=$('#mm').getContext('2d');
 let H=280,img,buf,zb=new Float32Array(W);
@@ -424,9 +426,9 @@ function useOil(c){
 }
 const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=c.sl||[...c.as];c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);Object.keys(BOX).forEach(k=>c.it[k]=Math.min(BMAX,c.it[k]));c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
 const base=()=>({x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,vk:'inv',sort:{inv:'',eq:''},pick:[],walk:0,steps:0,mode:'pick',
- en:scan().en,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
+ safe:ENC_SAFE,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
 /* ---- セーブ・ロード ---- */
-const SK=['x','y','yaw','pitch','P','fr','walk','steps','en','ch','vis','kills','gr','gold','rs','seen'];
+const SK=['x','y','yaw','pitch','P','fr','walk','steps','safe','ch','vis','kills','gr','gold','rs','seen'];
 const rd=n=>{try{return JSON.parse(localStorage.getItem('drpg-save-'+n))}catch(e){return null}};
 function saveOpen(){if(G.mode!='explore'||G.mv)return;G.mode='menu';saveView(0)}
 function saveView(lo){
@@ -578,7 +580,8 @@ function arrive(){
  if(G.steps>0){G.steps--;if(!G.steps)log('灯火の油が尽きた。闇が迫ってくる。')}
  walk();hud();
  const k=G.x+','+G.y;
- if(G.en[k]!==undefined)return startBattle(k);
+ const t=MAP[G.y][G.x];
+ if(t!='S'&&t!='E'){if(G.safe>0)G.safe--;else if(Math.random()<ENC_RATE)return startBattle(k)}
  if(k in G.ch)log('足元に宝箱がある。「探索」ボタンで開けられる。');
  else if(G.gr[k])log('足元に何かが落ちている。「探索」ボタンで拾える。');
  if(MAP[G.y][G.x]=='S')log('拠点だ。「探索」で武具屋・道具屋・研究所などを利用できる。');
@@ -798,7 +801,7 @@ function resetView(){let d=(0-G.yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TA
 /* ---- 戦闘 ---- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function startBattle(k){
- const foe={...FOES[G.en[k]]};held.clear();G.seen[foe.t]=1;
+ const foe={...FOES[foeAt(G.x,G.y)]};G.safe=ENC_SAFE;held.clear();G.seen[foe.t]=1;
  G.b={k,foe,hp:foe.hp,st:{},mods:{},rm:1+G.rs[foe.t]/100*.5,def:[0,0],q:[],ord:[G.fr,1-G.fr],cur:-1,busy:false,alpha:1,fl:0,sh:0,dying:false};G.mode='battle';app.dataset.m='battle';
  log(`${foe.n}が闇から現れた！`);nextChoose();lockCmd(700);
 }
@@ -928,7 +931,7 @@ function roundEnd(){
 }
 function winB(){
  const b=G.b;b.dying=true;log(`${b.foe.n}は崩れ落ちた。`);gainExp(b.foe.exp);drop(b.foe,b.k);G.P.forEach(c=>{c.st={};c.ht=null;c.mods={}});hud();
- setTimeout(()=>{delete G.en[b.k];G.kills++;G.b=null;G.mode='explore';app.dataset.m='explore';hud()},900);
+ setTimeout(()=>{G.kills++;G.b=null;G.mode='explore';app.dataset.m='explore';hud()},900);
 }
 function loseB(){G.over=true;end('力尽きた','二人とも倒れ、闇があなたたちを呑み込んだ。')}
 async function resolve(){
