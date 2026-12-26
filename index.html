@@ -202,6 +202,12 @@ html,body,#app *:not(em),#win *:not(em){font-size:16px!important}
 .wh .bar,.wb .bar{height:12px}
 /* パラメータウィンドウの行間をLPなどの行と揃える */
 #wb .inv:has(>.pr .c5){display:grid;row-gap:6px;align-content:start}
+/* パラメータウィンドウ: 名称欄は50px、グループの間に罫線 */
+#win:has(.c5) .wh .g,#win:has(.c5) .wb .pr{grid-template-columns:50px 1fr 92px}
+#win:has(.c5) .pr>span:first-child,#win:has(.c5) .wh .g>span:first-child{white-space:nowrap}
+#wb .inv .pr:has(.c5):nth-child(6){border-top:1px solid var(--ln);padding-top:6px}
+#wb .inv:has(>.pr .c5){border-bottom:1px solid var(--ln);padding-bottom:6px}
+#wb .inv:has(>.pr .c5)+.inv>p{margin-top:6px!important}
 </style>
 </head>
 <body>
