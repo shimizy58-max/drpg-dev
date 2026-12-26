@@ -196,6 +196,12 @@ html,body,#app *:not(em),#win *:not(em){font-size:16px!important}
 .row[data-pv]{cursor:pointer;padding-left:6px;padding-right:6px}.row.sel{background:#222228;box-shadow:inset 3px 0 0 #fff}
 .wh .g.pw{grid-template-columns:72px 1fr auto}
 .wh .pr em,.wh .g.pw em{font-style:normal}
+/* ステータス欄のアイコンを上下中央に */
+.pn .bg button{display:flex;align-items:center;justify-content:center;padding:0}
+/* ウィンドウ内のゲージの高さをメモリに合わせる */
+.wh .bar,.wb .bar{height:12px}
+/* パラメータウィンドウの行間をLPなどの行と揃える */
+#wb .inv:has(>.pr .c5){display:grid;row-gap:6px;align-content:start}
 </style>
 </head>
 <body>
