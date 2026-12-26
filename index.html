@@ -6,13 +6,13 @@
 <title>DRPG 沈黙の地下墓所</title>
 <style>
 @font-face{font-family:'KurobaraCinderella';src:url('fonts/kurobara-cinderella.ttf') format('truetype');font-display:swap}
-:root{--bg:#050506;--p1:#0d0d0f;--p2:#1a1a1e;--ln:#3a3a40;--tx:#b8b2a2;--dim:#6d6a62;--bl:#8c2323;--fl:#e0932f}
+:root{--bg:#050506;--p1:#0d0d0f;--p2:#1a1a1e;--ln:#3a3a40;--tx:#bbb;--dim:#bbb;--bl:#8c2323;--fl:#e0932f}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"KurobaraCinderella","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Times New Roman",serif;font-synthesis:none}
 body{min-height:100vh;display:flex;justify-content:center;padding:12px}
 #app{width:min(100%,860px);display:flex;flex-direction:column;gap:10px;height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:560px}
 #st,.ctl{flex:none}
-h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:center;color:#9d9686;text-indent:.4em}
+h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:center;color:#bbb;text-indent:.4em}
 .fr{border:1px solid var(--ln);background:var(--p1);padding:12px}
 #st{display:grid;gap:0;font-size:14px;border:0;background:none;padding:4px 0}
 #pnl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -23,7 +23,7 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 @keyframes pslide{from{transform:translateX(var(--d))}to{transform:translateX(0)}}
 .pn.act{box-shadow:0 0 0 1px var(--fl)}
 .ph{display:flex;justify-content:space-between;gap:6px;font-size:13px;flex-wrap:wrap}
-.ph b{color:#d4a63a;letter-spacing:.1em}.pn.r .ph b{color:#8d8a82}
+.ph b{color:#d4a63a;letter-spacing:.1em}.pn.r .ph b{color:#bbb}
 .wn:empty{display:none}.wn{color:#c85a4a;font-size:12px}
 .tabs{display:flex;gap:8px}.tabs button.on{border-color:var(--fl)}
 .row span:last-child{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -42,12 +42,12 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .cells i.b{background:#aaa8a0;border-color:#aaa8a0}
 .cells i.e{background:#d4a63a;border-color:#d4a63a}
 .g{display:grid;grid-template-columns:40px 1fr 92px;gap:8px;align-items:center}
-.g span:last-child{text-align:right;color:var(--dim)}.cw{color:#fff;font-weight:400}
+.g span:last-child{text-align:right;color:var(--dim)}.cw{color:#bbb;font-weight:400}
 .ctl{padding:4px 12px}
 #win{position:fixed;inset:0;display:none;background:rgba(0,0,0,.72);z-index:50;align-items:center;justify-content:center;padding:12px}
 .wbox{width:min(100%,640px);height:min(88vh,760px);background:var(--p1);border:1px solid var(--ln);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px #25252a;display:flex;flex-direction:column;padding:14px;text-align:left}
 .wh{display:grid;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--ln)}
-.wh h2{margin:0;font-weight:400;font-size:20px;letter-spacing:.3em;color:#a39c8a;text-align:center}
+.wh h2{margin:0;font-weight:400;font-size:20px;letter-spacing:.3em;color:#bbb;text-align:center}
 .wh p{margin:0;color:var(--dim);text-align:center;line-height:1.6;font-size:14px}
 .wb{flex:1;overflow:auto;padding:8px 0}.wb .inv{max-width:none}
 .wp:empty,.wf:empty{display:none}.wp{border-top:1px solid var(--ln);padding-top:8px}
@@ -88,13 +88,13 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .vg{position:absolute;inset:6px;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
 #mm{position:absolute;right:14px;top:14px;width:84px;height:84px;background:rgba(0,0,0,.65);border:1px solid var(--ln);image-rendering:pixelated}
 #ov{position:absolute;inset:6px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.88);text-align:center;padding:20px;overflow:auto}
-#ov h2{margin:0;font-weight:400;font-size:26px;letter-spacing:.3em;color:#a39c8a}
+#ov h2{margin:0;font-weight:400;font-size:26px;letter-spacing:.3em;color:#bbb}
 #ov p{margin:0;color:var(--dim);line-height:1.8}
 .cl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:520px}
 .cl button{text-align:left;line-height:1.6;padding:10px}.cl small{margin:0}
 .items{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #log{position:absolute;left:14px;bottom:14px;right:calc(var(--dn) + 28px);height:calc(3*1.5em);padding:0;overflow:hidden;font-size:14px;line-height:1.5;display:flex;flex-direction:column;justify-content:flex-end;text-shadow:0 0 3px #000,0 0 6px #000,1px 1px 2px #000;pointer-events:none}
-#log p{margin:0;color:#9a968b}#log p.n{color:#e6e0d0}
+#log p{margin:0;color:#bbb}#log p.n{color:#bbb}
 button{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);box-shadow:inset 0 0 0 2px var(--p1);padding:12px 8px;cursor:pointer;min-height:48px;touch-action:manipulation;user-select:none}
 button:hover{border-color:#6a6558}button:active{background:#26262b}
 button:focus-visible{outline:2px solid var(--fl);outline-offset:2px}
@@ -114,7 +114,7 @@ button[disabled]{opacity:.4;cursor:default}
 .cells i.u{border-style:dashed;border-color:#4a4a52}
 .cf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--fl)}
 .cf button{min-height:36px;padding:2px 14px}
-.cn{min-width:44px;text-align:center;color:#fff}
+.cn{min-width:44px;text-align:center;color:#bbb}
 .sc.ht{color:#c8b8e8;border-color:#5a4a78}
 .nin{font:inherit;color:var(--tx);background:#000;border:1px solid var(--ln);padding:8px;width:100%}
 .sc.kk{color:#d4a63a;border-color:#7a6020;margin-left:6px}
@@ -140,7 +140,7 @@ button[disabled]{opacity:.4;cursor:default}
 .dn .f.tc{stroke:var(--fl)}
 .dn b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:400;line-height:1.1}
 .dn span{font-size:max(8px,calc(var(--dn)*.14));color:var(--dim)}
-.dn em{font-style:normal;color:#fff;font-size:max(12px,calc(var(--dn)*.3))}
+.dn em{font-style:normal;color:#bbb;font-size:max(12px,calc(var(--dn)*.3))}
 #tdn{position:absolute;right:14px;bottom:14px;border-radius:50%;background:rgba(0,0,0,.6);pointer-events:none}
 .dr{display:flex;justify-content:space-between;gap:2px}
 .dc{display:grid;justify-items:center;gap:1px}
@@ -166,13 +166,18 @@ html{overflow-x:hidden}
 #bt4.lk button{opacity:.45}
 .pn.f .ph b{color:#fff}
 .pn.back{cursor:pointer}
-/* タップ・クリックできるボタンは白地に黒文字 */
-#app button,#win button{background:#fff;color:#000;border-color:#b8b8b8;box-shadow:none}
-#app button:hover,#win button:hover{border-color:#6a6558}
-#app button:active,#win button:active{background:#cfcfcf}
-#app button small:not(#bTn),#win button small{color:#555}
+/* ボタン: 角R6px、背景#333、文字#bbb */
+#app button,#win button{background:#333;color:#bbb;border-color:#555;border-radius:6px;box-shadow:none}
+#app button:hover,#win button:hover{border-color:#777}
+#app button:active,#win button:active{background:#444}
+#app button small:not(#bTn),#win button small{color:#bbb}
 #app button.on,#win button.on{border:3px solid var(--fl)}
-#vs{background:#fff;border-color:#b8b8b8}#kn{background:#222;border-color:#000}
+#vs{background:#333;border-color:#555;border-radius:6px}#kn{background:#bbb;border-color:#bbb}
+/* 文字サイズはドーナツの数値(em)以外すべて16px */
+html,body,#app *:not(em),#win *:not(em){font-size:16px!important}
+#bTn{min-width:22px;height:22px;line-height:22px;border-radius:11px}
+.side{min-width:148px}
+@media(max-width:360px){#ex{gap:6px}.ctl{padding:4px 0}.side{min-width:140px;gap:6px}}
 </style>
 </head>
 <body>
@@ -665,7 +670,7 @@ function skView(){
  const slots=[0,1,2,3,4].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row"><span style="color:var(--dim)">（空きスロット）</span></div>`).join('');
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
  wopen('スキル',`<p>${nm(c)}</p><p>セット中 <b class="cw">${c.sl.length}</b> / 5　（武器：${WCN[wc]}）</p><p>戦技は剣か弓、魔法は弓か杖を装備しているときに使えます。</p>`+legend(['eq','unq']),
-  `<div class="inv">${slots}<p style="margin:10px 0 4px;color:#a39c8a">習得済み（未セット）</p>${rest||'<div class="row" style="color:var(--dim)">なし（戦技道場・魔法道場で購入できます）</div>'}</div>`,
+  `<div class="inv">${slots}<p style="margin:10px 0 4px;color:#bbb">習得済み（未セット）</p>${rest||'<div class="row" style="color:var(--dim)">なし（戦技道場・魔法道場で購入できます）</div>'}</div>`,
   `<button data-c="close">閉じる</button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`);
 }
 function skPick(a){
@@ -723,7 +728,7 @@ function parView(){
  wopen(c.name,`<p>【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}</p>`+rs
   +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
   +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),
-  `<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div><div class="inv"><p style="margin:12px 0 4px;color:#a39c8a">パッシブスキル　<b class="cw">${c.ps.length}</b> / 5</p>${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p>`);
+  `<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div><div class="inv"><p style="margin:12px 0 4px;color:#bbb">パッシブスキル　<b class="cw">${c.ps.length}</b> / 5</p>${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p>`);
 }
 function closeInv(){G.cf=null;$('#ov').style.display='none';$('#win').style.display='none';G.mode='explore'}
 function unequip(c,k){const id=c.slot[k];if(!id)return;c.gear.push(id);c.slot[k]=null;recalc(c);log(`${nm(c)}は${IT[id].n}を外した。`);hud()}
