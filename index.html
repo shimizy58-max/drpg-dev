@@ -16,9 +16,9 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .fr{border:1px solid var(--ln);background:var(--p1);padding:12px}
 #st{display:grid;gap:0;font-size:14px;border:0;background:none;padding:4px 0}
 #pnl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pn{padding:4px 8px;display:grid;gap:3px;align-content:start;min-width:0}
+.pn{border:1px solid var(--ln);padding:8px;display:grid;gap:3px;align-content:start;min-width:0}
 .pn.hit{animation:pflash .5s}
-@keyframes pflash{0%,40%{background:rgba(210,60,50,.55)}100%{background:transparent}}
+@keyframes pflash{0%,40%{background:rgba(210,60,50,.55);border-color:#e04a3a}100%{background:transparent}}
 .pn.sl{animation:pslide .35s ease;position:relative;z-index:1}
 @keyframes pslide{from{transform:translateX(var(--d))}to{transform:translateX(0)}}
 .pn.act{box-shadow:0 0 0 1px var(--fl)}
@@ -150,6 +150,12 @@ button[disabled]{opacity:.4;cursor:default}
 #bt4 button{font-size:13px;min-height:0;padding:6px 4px}
 .hint{color:var(--dim);font-size:13px;text-align:center}
 @media(max-width:560px){.g{grid-template-columns:30px 1fr 66px;gap:4px;font-size:11px}.pn{padding:6px}#ex{gap:10px}#bt4{gap:8px}#mm{width:64px;height:64px}}
+.stage{border:0;padding:0;margin:-12px calc(50% - 50vw) 0;width:100vw}
+#cv{inset:0;width:100%;height:100%;object-fit:cover}.vg,#ov{inset:0}
+html{overflow-x:hidden}
+#bT{position:relative}
+#bTn{position:absolute;top:-6px;right:-6px;margin:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d93a32;color:#fff;font-size:12px;line-height:20px;text-align:center;pointer-events:none}
+#bTn.z{background:#4a4a52}
 </style>
 </head>
 <body>
@@ -323,7 +329,7 @@ function hud(){
  const es=$('#es');if(G.b){const b=G.b,rs=G.rs[b.foe.t];es.style.display='block';
   es.innerHTML=`<div>${b.foe.n}${rs>=100?'<span class="sc kk"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .8-5.3 4.7 1.6 7.5L12 18.3 5.7 22l1.6-7.5L2 9.8 9 9z"/></svg>特効</span>':''}<button class="zb" data-zb="1">図鑑</button></div>`
    +(rs>=50?`<div class="bar lp"><i style="width:${Math.max(0,b.hp/b.foe.hp*100)}%"></i></div>`:'')+`<div class="sx">${chips(b)}</div>`}else es.style.display='none';
- $('#tdr').style.strokeDashoffset=163.4*(1-G.steps/LAMP);$('#tdt').textContent=G.steps;$('#bTn').textContent='×'+G.P.reduce((a,c)=>a+c.it.oil,0);
+ $('#tdr').style.strokeDashoffset=163.4*(1-G.steps/LAMP);$('#tdt').textContent=G.steps;const oil=G.P.reduce((a,c)=>a+c.it.oil,0);$('#bTn').textContent=oil;$('#bTn').classList.toggle('z',!oil);
 }
 function gainExp(n){log(`経験値 ${n} を得た。`);G.P.forEach(c=>{if(c.lp<=0)return;c.exp+=n;while(c.exp>=15*c.lv){c.exp-=15*c.lv;c.lv++;log(`${nm(c)}はレベル ${c.lv} に上がった！`)}})}
 function walk(){
