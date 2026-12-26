@@ -193,6 +193,9 @@ html,body,#app *:not(em),#win *:not(em){font-size:16px!important}
 #win .wf:has(>.xb~.xb)>button:not(.xb){flex-basis:calc((100% - 100px - 40px)/4)}
 #win .wf>button.on{border-color:#fff;color:#fff}
 #app button.on,#win button.on{border-color:#fff;color:#fff}
+.row[data-pv]{cursor:pointer;padding-left:6px;padding-right:6px}.row.sel{background:#222228;box-shadow:inset 3px 0 0 #fff}
+.wh .g.pw{grid-template-columns:72px 1fr auto}
+.wh .pr em,.wh .g.pw em{font-style:normal}
 </style>
 </head>
 <body>
@@ -556,7 +559,7 @@ function arrive(){
  if(G.en[k]!==undefined)return startBattle(k);
  if(k in G.ch)log('足元に宝箱がある。「探索」ボタンで開けられる。');
  else if(G.gr[k])log('足元に何かが落ちている。「探索」ボタンで拾える。');
- if(MAP[G.y][G.x]=='S')log('拠点だ。「探索」でショップと研究所を利用できる。');
+ if(MAP[G.y][G.x]=='S')log('拠点だ。「探索」で武具屋・道具屋・研究所などを利用できる。');
  if(MAP[G.y][G.x]=='E'){G.over=true;end('階段を降りた','闇の底へ続く道が開けた。 撃破 '+G.kills+' 体 ／ '+G.P.map(c=>c.name+' Lv'+c.lv).join('・'))}
 }
 function gain(c,id){if(IT[id].t)c.gear.push(id);else c.it[id]++}
@@ -637,24 +640,38 @@ const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
  return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(c,i)}</b></div>`};
 /* ---- 拠点 ---- */
 const cfBar=v=>G.cf&&G.cf.v==v?`<div class="cf"><span>${G.cf.m}</span><span><button data-ok="1">承認</button><button data-no="1">キャンセル</button></span></div>`:'';
-const VW={agency:()=>agencyView(),shop:()=>shopView(),lab:()=>labView(),dojo:()=>dojoView(),wdojo:()=>skDojo('w'),mdojo:()=>skDojo('m'),clinic:()=>clinicView()};
-function baseView(){G.mode='menu';wopen('拠点',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="cl"><button data-f="shop">ショップ</button><button data-f="lab">研究所</button><button data-f="dojo">修練場</button><button data-f="wdojo">戦技道場</button><button data-f="mdojo">魔法道場</button><button data-f="clinic">救護所</button><button data-f="agency">職業斡旋所</button></div>`)}
-function shopView(){
- G.where='shop';const c=G.P[G.vi],buy=G.stab!='sell';
- const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><div class="tabs">${G.P.map((x,i)=>`<button data-sw="${i}"${i==G.vi?' class="on"':''}>${nm(x)}</button>`).join('')}</div>`+wtg(c);
+const VW={agency:()=>agencyView(),arms:()=>shopView('arms'),tools:()=>shopView('tools'),lab:()=>labView(),dojo:()=>dojoView(),wdojo:()=>skDojo('w'),mdojo:()=>skDojo('m'),clinic:()=>clinicView()};
+function baseView(){G.mode='menu';wopen('拠点',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="cl"><button data-f="arms">武具屋</button><button data-f="tools">道具屋</button><button data-f="lab">研究所</button><button data-f="dojo">修練場</button><button data-f="wdojo">戦技道場</button><button data-f="mdojo">魔法道場</button><button data-f="clinic">救護所</button><button data-f="agency">職業斡旋所</button></div>`)}
+const isArm=id=>['weapon','armor'].includes(IT[id].t);
+// 選択中の装備を身につけた場合の値を、一時的に着せ替えて計算する
+function tryOn(c,id){
+ const f=()=>({p:[0,1,2,3,4].map(k=>eff(c,k)),w:weight(c),m:maxW(c),eq:[...c.eq]}),now=f();if(!id)return{now,aft:now};
+ const t=IT[id].t,old=c.slot[t];c.slot[t]=id;if(old)c.gear.push(old);recalc(c);const aft=f();
+ c.slot[t]=old;if(old)c.gear.pop();recalc(c);return{now,aft};
+}
+const chg=(a,b,rev)=>a==b?`${a}`:`${a}→<em style="color:${(b>a)!=!!rev?'#d4a63a':'#e06060'}">${b}</em>`;
+function armsStat(c,id){
+ const{now,aft}=tryOn(c,id);
+ const wt=`<div class="g pw"><span>WT</span><div class="bar wt${aft.w>aft.m?' over':''}"><i style="width:${Math.min(100,aft.w/aft.m*100)}%"></i></div><span>${chg(now.w,aft.w,1)} / ${chg(now.m,aft.m)}</span></div>`;
+ return wt+`<div class="bx">${[0,1,2,3,4].map(i=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,aft.eq[i]);
+  return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b>${chg(now.p[i],aft.p[i])}</b></div>`}).join('')}</div>`;
+}
+function shopView(kind){
+ G.where=kind;const arms=kind=='arms',c=G.P[G.vi],buy=G.stab!='sell',sel=buy&&arms?G.sel:null;
+ const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><div class="tabs">${G.P.map((x,i)=>`<button data-sw="${i}"${i==G.vi?' class="on"':''}>${nm(x)}</button>`).join('')}</div>`+(arms?armsStat(c,sel):wtg(c)+boxes(c));
  const dm=t=>`<small style="margin:0;color:var(--dim)">${t}</small>`,pr=t=>`<small style="margin:0;color:var(--fl)">${t}</small>`;
  let body;
- if(buy)body=SHOP.map(id=>{const t=IT[id];return `<div class="row"><span>${t.t?ds(id):t.n+'<br>'+dm(USE[id])}<br>${pr(t.p+'G')}${BOX[id]?dm(`　${BOX[id]} ${c.it[id]}/${BMAX}`):''}</span>${ib('data-bu',id,'buy',G.gold<t.p||full(c,id))}</div>`}).join('');
- else body=CONS.filter(k=>c.it[k]).map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<br>${pr('売値 '+sp(k)+'G')}</span>${ib('data-se','c:'+k,'sell')}</div>`).join('')
-  +c.gear.map((id,i)=>`<div class="row"><span>${ds(id)}<br>${pr('売値 '+sp(id)+'G')}</span>${ib('data-se','g:'+i,'sell')}</div>`).join('')||'<div class="row">売れる物がない。</div>';
- wopen('ショップ',hd,`<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="so${buy?' on':''}" data-ft="buy">購入</button><button class="so${buy?'':' on'}" data-ft="sell">売却</button>`,cfBar('shop'));
+ if(buy)body=SHOP.filter(id=>isArm(id)==arms).map(id=>{const t=IT[id];return `<div class="row${sel==id?' sel':''}"${arms?` data-pv="${id}"`:''}><span>${t.t?ds(id):t.n+'<br>'+dm(USE[id])}<br>${pr(t.p+'G')}${BOX[id]?dm(`　${BOX[id]} ${c.it[id]}/${BMAX}`):''}</span>${ib('data-bu',id,'buy',G.gold<t.p||full(c,id))}</div>`}).join('');
+ else body=(arms?'':CONS.filter(k=>c.it[k]).map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<br>${pr('売値 '+sp(k)+'G')}</span>${ib('data-se','c:'+k,'sell')}</div>`).join(''))
+  +c.gear.map((id,i)=>isArm(id)==arms?`<div class="row"><span>${ds(id)}<br>${pr('売値 '+sp(id)+'G')}</span>${ib('data-se','g:'+i,'sell')}</div>`:'').join('')||'<div class="row">売れる物がない。</div>';
+ wopen(arms?'武具屋':'道具屋',hd,`<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="so${buy?' on':''}" data-ft="buy">購入</button><button class="so${buy?'':' on'}" data-ft="sell">売却</button>`,cfBar(kind));
 }
-function buyItem(id){const t=IT[id],c=G.P[G.vi];if(full(c,id))return log(`${BOX[id]}はいっぱいだ。`);if(G.gold<t.p)return log('所持金が足りない。');G.gold-=t.p;gain(c,id);log(`${t.n}を購入した。（${t.p}G）${nm(c)}が受け取った。`);hud()}
+function buyItem(id){G.sel=null;const t=IT[id],c=G.P[G.vi];if(full(c,id))return log(`${BOX[id]}はいっぱいだ。`);if(G.gold<t.p)return log('所持金が足りない。');G.gold-=t.p;gain(c,id);log(`${t.n}を購入した。（${t.p}G）${nm(c)}が受け取った。`);hud()}
 function sellItem(x){const c=G.P[G.vi],[t,v]=x.split(':');let id;if(t=='c'){id=v;c.it[id]--}else id=c.gear.splice(+v,1)[0];G.gold+=sp(id);log(`${IT[id].n}を売った。（+${sp(id)}G）`);hud()}
 function labView(){
  const rows=FOES.map((f,i)=>{const n=G.P.reduce((a,c)=>a+c.it['rem'+i],0),rs=G.rs[i],ok=G.seen[i]||n>0;
-  return `<div class="row"><span style="flex:1">${ok?f.n:'？？？'}　研究 <b class="cw">${rs}</b>%<div class="bar xp" style="margin:4px 8px 4px 0"><i style="width:${rs}%"></i></div><small style="margin:0;color:var(--dim)">${ok?`1個につき +${f.rp}%${rs>=100?'（研究完了：残骸はショップで売却）':''}`:'未遭遇'}</small></span><span class="cn">×${n}</span><span>${ib('data-lb',i,'give',rs>=100||!n)}</span></div>`}).join('');
- wopen('研究所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`+legend(['give']),`<div class="inv">${rows}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">残骸を渡すと、その敵の研究が進みます（最大100%）。研究が進むと、その敵に与えるダメージが最大1.5倍になります。50%で敵のLPゲージ、100%で特効アイコンが戦闘画面に出ます。残骸の売却は、ショップの売却で行います。</p>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('lab'));
+  return `<div class="row"><span style="flex:1">${ok?f.n:'？？？'}　研究 <b class="cw">${rs}</b>%<div class="bar xp" style="margin:4px 8px 4px 0"><i style="width:${rs}%"></i></div><small style="margin:0;color:var(--dim)">${ok?`1個につき +${f.rp}%${rs>=100?'（研究完了：残骸は道具屋で売却）':''}`:'未遭遇'}</small></span><span class="cn">×${n}</span><span>${ib('data-lb',i,'give',rs>=100||!n)}</span></div>`}).join('');
+ wopen('研究所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`+legend(['give']),`<div class="inv">${rows}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">残骸を渡すと、その敵の研究が進みます（最大100%）。研究が進むと、その敵に与えるダメージが最大1.5倍になります。50%で敵のLPゲージ、100%で特効アイコンが戦闘画面に出ます。残骸の売却は、道具屋の売却で行います。</p>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('lab'));
 }
 const holder=i=>G.P.find(c=>c.it['rem'+i]>0);
 function labGive(i){const c=holder(i);if(!c||G.rs[i]>=100)return;c.it['rem'+i]--;G.rs[i]=Math.min(100,G.rs[i]+FOES[i].rp);log(`${IT['rem'+i].n}を研究所に渡した。${FOES[i].n}の研究が ${G.rs[i]}% になった。`);hud()}
@@ -956,17 +973,18 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
 document.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>useItem(b.dataset.i)));
-const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld],[data-o],[data-so],[data-f],[data-bu],[data-se],[data-ft],[data-sw],[data-lb],[data-pl],[data-pa],[data-jb],[data-rv],[data-sa],[data-sd],[data-sk],[data-ok],[data-no],[data-z],[data-zl]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
+const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld],[data-o],[data-so],[data-f],[data-bu],[data-se],[data-ft],[data-sw],[data-lb],[data-pl],[data-pa],[data-jb],[data-rv],[data-sa],[data-sd],[data-sk],[data-ok],[data-no],[data-z],[data-zl],[data-pv]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
  if(d.c!==undefined){if(d.c=='re')init();else if(d.c=='close')closeInv();else if(d.c=='bclose')$('#win').style.display='none';else if(d.c=='back')back();else if(d.c=='lo')saveView(1);else if(d.c=='go')startGame()}
  else if(d.sv!==undefined)saveSlot(+d.sv);
  else if(d.ld!==undefined)loadSlot(+d.ld);
  else if(d.b!==undefined){$('#win').style.display='none';act('item',d.b)}
  else if(d.u!==undefined){d.u=='oil'?useOil(c):useItem(c,d.u)}
- else if(d.f!==undefined){G.cf=null;d.f=='shop'?shopView():VW[d.f]?VW[d.f]():baseView()}
- else if(d.bu!==undefined){G.cf={v:'shop',k:'buy',a:d.bu,m:`${IT[d.bu].n}を ${IT[d.bu].p}G で購入しますか？`};shopView()}
- else if(d.se!==undefined){const[t,v]=d.se.split(':'),id=t=='c'?v:c.gear[+v];G.cf={v:'shop',k:'sell',a:d.se,m:`${IT[id].n}を ${sp(id)}G で売却しますか？`};shopView()}
- else if(d.ft!==undefined){G.cf=null;G.stab=d.ft;shopView()}
- else if(d.sw!==undefined){G.cf=null;G.vi=+d.sw;(VW[G.where]||VW.shop)()}
+ else if(d.pv!==undefined){G.sel=d.pv;if(G.cf&&G.cf.a!=d.pv)G.cf=null;shopView('arms')}
+  else if(d.f!==undefined){G.cf=null;G.sel=null;G.stab='buy';VW[d.f]?VW[d.f]():baseView()}
+ else if(d.bu!==undefined){if(isArm(d.bu))G.sel=d.bu;G.cf={v:G.where,k:'buy',a:d.bu,m:`${IT[d.bu].n}を ${IT[d.bu].p}G で購入しますか？`};VW[G.where]()}
+ else if(d.se!==undefined){const[t,v]=d.se.split(':'),id=t=='c'?v:c.gear[+v];G.cf={v:G.where,k:'sell',a:d.se,m:`${IT[id].n}を ${sp(id)}G で売却しますか？`};VW[G.where]()}
+ else if(d.ft!==undefined){G.cf=null;G.sel=null;G.stab=d.ft;VW[G.where]()}
+ else if(d.sw!==undefined){G.cf=null;G.sel=null;G.vi=+d.sw;(VW[G.where]||VW.tools)()}
  else if(d.lb!==undefined){const i=+d.lb;G.cf={v:'lab',k:'give',a:i,m:`${IT['rem'+i].n}を1個、研究所に渡しますか？（${FOES[i].n}の研究 +${FOES[i].rp}%）`};labView()}
  else if(d.pl!==undefined){const p=PSI[d.pl];G.cf={v:'dojo',k:'learn',a:d.pl,m:`${nm(G.P[G.vi])}が「${p.n}」を ${p.p}G で習得しますか？（習得すると解除できません）`};dojoView()}
  else if(d.pa!==undefined){const a=ASI[d.pa];G.cf={v:G.where,k:'learnA',a:d.pa,m:`${nm(G.P[G.vi])}が「${a.n}」を ${a.p}G で購入しますか？`};VW[G.where]()}
@@ -976,7 +994,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.sd!==undefined){c.sl=c.sl.filter(x=>x!=d.sd);skView()}
  else if(d.sk!==undefined){const[id,tg]=d.sk.split(':');$('#win').style.display='none';act(G.pk,id,tg===undefined?undefined:+tg)}
  else if(d.ok!==undefined){const f=G.cf;G.cf=null;if(f){if(f.k=='buy')buyItem(f.a);else if(f.k=='sell')sellItem(f.a);else if(f.k=='learn')learnPs(f.a);else if(f.k=='learnA')learnAs(f.a);else if(f.k=='revive')reviveAt(f.a);else if(f.k=='job')changeJob(f.a);else labGive(f.a);VW[f.v]()}}
- else if(d.no!==undefined){const v=G.cf&&G.cf.v;G.cf=null;(VW[v]||VW.shop)()}
+ else if(d.no!==undefined){const v=G.cf&&G.cf.v;G.cf=null;G.sel=null;(VW[v]||VW.tools)()}
  else if(d.z!==undefined)zkDetail(+d.z);
  else if(d.zl!==undefined)zkList();
  else if(d.o!==undefined){unequip(c,d.o);invView()}
