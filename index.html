@@ -208,6 +208,14 @@ html,body,#app *:not(em),#win *:not(em){font-size:16px!important}
 #wb .inv .pr:has(.c5):nth-child(6){border-top:1px solid var(--ln);padding-top:6px}
 #wb .inv:has(>.pr .c5){border-bottom:1px solid var(--ln);padding-bottom:6px}
 #wb .inv:has(>.pr .c5)+.inv>p{margin-top:6px!important}
+/* ゲージとメモリは全ウィンドウ共通: 名称50px、行間6px、グループ間に罫線 */
+#win .wh .g,#win .wb .g,#win .wb .pr,#win .wp .pr,#win .bx .pr{grid-template-columns:50px 1fr 92px}
+#win .wh .g.pw{grid-template-columns:50px 1fr auto}
+#win .pr>span:first-child,#win .g>span:first-child{white-space:nowrap}
+#win .bx{gap:6px}
+#win .wh .g+.bx{border-top:1px solid var(--ln);padding-top:6px}
+#win .wb .inv:has(>.pr),#win .wp .inv:has(>.pr){display:grid;row-gap:6px;align-content:start}
+#win .wp{padding-bottom:6px}
 </style>
 </head>
 <body>
