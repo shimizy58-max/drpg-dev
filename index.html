@@ -166,6 +166,13 @@ html{overflow-x:hidden}
 #bt4.lk button{opacity:.45}
 .pn.f .ph b{color:#fff}
 .pn.back{cursor:pointer}
+/* タップ・クリックできるボタンは白地に黒文字 */
+#app button,#win button{background:#fff;color:#000;border-color:#b8b8b8;box-shadow:none}
+#app button:hover,#win button:hover{border-color:#6a6558}
+#app button:active,#win button:active{background:#cfcfcf}
+#app button small:not(#bTn),#win button small{color:#555}
+#app button.on,#win button.on{border:3px solid var(--fl)}
+#vs{background:#fff;border-color:#b8b8b8}#kn{background:#222;border-color:#000}
 </style>
 </head>
 <body>
@@ -217,7 +224,7 @@ const app=$('#app'),cv=$('#cv'),ctx=cv.getContext('2d'),mm=$('#mm').getContext('
 let H=280,img,buf,zb=new Float32Array(W);
 let VH=H;
 function fit(){const stg=cv.parentElement,st=$('#st');
- app.style.setProperty('--under',Math.max(0,st.getBoundingClientRect().bottom-stg.getBoundingClientRect().bottom)+'px');
+ const sr=st.getBoundingClientRect();app.style.setProperty('--under',Math.max(0,sr.top-stg.getBoundingClientRect().bottom+sr.height/3)+'px');
  const r=cv.getBoundingClientRect(),nh=r.width>0?Math.max(200,Math.min(900,Math.round(W*r.height/r.width))):H;
  VH=r.height>0?Math.round(nh*Math.min(1,stg.clientHeight/r.height)):nh;
  if(nh===H&&img)return;H=nh;cv.width=W;cv.height=H;img=ctx.createImageData(W,H);buf=new Uint32Array(img.data.buffer)}
