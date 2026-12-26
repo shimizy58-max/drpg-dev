@@ -14,11 +14,11 @@ body{min-height:100vh;display:flex;justify-content:center;padding:12px}
 #st,.ctl{flex:none}
 h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:center;color:#9d9686;text-indent:.4em}
 .fr{border:1px solid var(--ln);background:var(--p1);padding:12px}
-#st{display:grid;gap:0;font-size:14px}
+#st{display:grid;gap:0;font-size:14px;border:0;background:none;padding:4px 0}
 #pnl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pn{border:1px solid var(--ln);padding:8px;display:grid;gap:3px;align-content:start;min-width:0}
+.pn{padding:4px 8px;display:grid;gap:3px;align-content:start;min-width:0}
 .pn.hit{animation:pflash .5s}
-@keyframes pflash{0%,40%{background:rgba(210,60,50,.55);border-color:#e04a3a}100%{background:transparent}}
+@keyframes pflash{0%,40%{background:rgba(210,60,50,.55)}100%{background:transparent}}
 .pn.sl{animation:pslide .35s ease;position:relative;z-index:1}
 @keyframes pslide{from{transform:translateX(var(--d))}to{transform:translateX(0)}}
 .pn.act{box-shadow:0 0 0 1px var(--fl)}
@@ -55,6 +55,7 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 .ei{width:18px;height:18px;stroke:var(--fl);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:4px}
 .so.on{border-color:var(--fl);color:var(--fl)}
 .wh .g,.wb .g,.wb .pr,.wp .pr{font-size:15px;grid-template-columns:72px 1fr 92px}
+.bx{display:grid;gap:3px}.bx .pr{grid-template-columns:72px 1fr 92px;font-size:14px}.bx .pr b{color:var(--dim)}
 .cells.c5{grid-template-columns:repeat(5,1fr)}
 .sx{display:flex;gap:4px;min-height:16px;flex-wrap:wrap}
 .sc{display:inline-flex;align-items:center;gap:2px;font-size:11px;padding:0 5px;border:1px solid;border-radius:8px;line-height:14px}
@@ -108,7 +109,7 @@ button[disabled]{opacity:.4;cursor:default}
 #vs{position:relative;grid-area:2/2;touch-action:none;cursor:grab;border-radius:50%;border:1px solid var(--ln);background:radial-gradient(#2a2a30,#0d0d0f)}
 #kn{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#6d6a62;border:1px solid #9d9686;pointer-events:none}
 .side{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:8px;height:calc(3*var(--pb) + 12px);min-width:112px}
-.side button{min-height:0;padding:0 4px;font-size:13px}.side button:last-child{grid-column:1/-1}.side button small:not(#bTn){display:none}
+.side button{min-height:0;padding:0 4px;font-size:13px}.side button small:not(#bTn){display:none}
 .zk{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin-bottom:6px}
 .cells i.u{border-style:dashed;border-color:#4a4a52}
 .cf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--fl)}
@@ -164,7 +165,7 @@ button[disabled]{opacity:.4;cursor:default}
 </div>
 <div class="fr" id="st">
  <div id="pnl"></div>
- <div id="sb"><div class="bg" data-pos="f"><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button><button data-v="sk" aria-label="スキル" title="スキル"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button></div><div class="bg" data-pos="r"><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button><button data-v="sk" aria-label="スキル" title="スキル"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button></div></div>
+ <div id="sb"><div class="bg" data-pos="f"><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="sk" aria-label="スキル" title="スキル"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button></div><div class="bg" data-pos="r"><button data-v="par" aria-label="パラメータ" title="パラメータ"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button><button data-v="inv" aria-label="持ち物" title="持ち物"><svg viewBox="0 0 24 24"><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M6 7h12l1 13H5z"/><path d="M9 12h6"/></svg></button><button data-v="eq" aria-label="装備" title="装備"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button data-v="sk" aria-label="スキル" title="スキル"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button></div></div>
 </div>
 <div class="ctl">
  <div id="ex">
@@ -174,8 +175,8 @@ button[disabled]{opacity:.4;cursor:default}
    <div id="vs" title="視点移動" aria-label="視点移動"><div id="kn"></div></div>
    <button data-k="d" style="grid-area:2/3" aria-label="右に旋回"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
    <button data-k="s" style="grid-area:3/2" aria-label="後退"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
-  </div><button id="bF" class="rnd" aria-label="隊列交代" title="隊列交代 (X)"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button></div>
-  <div class="side"><button id="bX">探索<small>F</small></button><button id="bS">セーブ</button><button id="bT">灯火<small id="bTn"></small></button><button id="bM">マップ<small>M</small></button><button id="bZ">図鑑<small>Z</small></button></div>
+  </div></div>
+  <div class="side"><button id="bX">探索<small>F</small></button><button id="bS">セーブ</button><button id="bT">灯火<small id="bTn"></small></button><button id="bM">マップ<small>M</small></button><button id="bZ">図鑑<small>Z</small></button><button id="bF" title="隊列交代 (X)">隊列交代</button></div>
  </div>
  <div id="bt4">
   <button data-a="atk">攻撃<small>1</small></button><button data-a="def">防御<small>2</small></button>
@@ -225,7 +226,7 @@ const WT=tex(0),FT=tex(1),CT=tex(2);
 /* ---- 状態 ---- */
 const KN=['筋力','魔力','耐力','気力','速力'];
 const IT={
- oil:{n:'油',w:1,cat:'sup'},food:{n:'食べ物',w:1,cat:'sup'},water:{n:'水',w:1,cat:'sup'},stone:{n:'魔石',w:1,cat:'sup'},herb:{n:'薬草',w:1,cat:'con'},gem:{n:'宝石',w:1,cat:'val'},
+ oil:{n:'油',w:1,cat:'sup'},food:{n:'糧食',w:1,cat:'sup'},water:{n:'水',w:1,cat:'sup'},stone:{n:'魔石',w:1,cat:'sup'},herb:{n:'薬草',w:1,cat:'con'},gem:{n:'宝石',w:1,cat:'val'},
  sword:{n:'鉄の剣',w:3,t:'weapon',wc:'sword',b:[2,0,0,0,0]},staff:{n:'樫の杖',w:2,t:'weapon',wc:'staff',b:[0,2,0,0,0]},
  dagger:{n:'短剣',w:1,t:'weapon',wc:'sword',b:[1,0,0,0,0]},bow:{n:'短弓',w:1,t:'weapon',wc:'bow',b:[1,0,0,0,0]},hstaff:{n:'聖杖',w:2,t:'weapon',wc:'staff',b:[0,1,0,0,0]},
  mail:{n:'革の鎧',w:4,t:'armor',b:[0,0,2,0,0]},robe:{n:'黒い法衣',w:1,t:'armor',b:[0,0,0,2,0]},
@@ -260,6 +261,7 @@ const AS=[
  {id:'heal',n:'LP回復',t:'m',c:20,tg:'a',d:'味方のLPを回復する（戦闘不能は不可）',p:140},
  {id:'revive',n:'蘇生',t:'m',c:40,tg:'k',d:'戦闘不能の味方をLP30%で復活させる',p:400}],ASI=Object.fromEntries(AS.map(a=>[a.id,a]));
 const CONS=['oil','food','water','stone','herb','gem','rem0','rem1','rem2'];
+const BOX={oil:'油瓶',food:'糧嚢',water:'水筒',stone:'石袋'},BMAX=10,full=(c,id)=>!!BOX[id]&&c.it[id]>=BMAX;
 const NIL={n:'なし',w:0,b:[0,0,0,0,0],cap:0,sp:0},I=id=>IT[id]||NIL;
 const USE={oil:'灯火に油を補充する（25歩分、灯火は最大50歩分）',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復',herb:'LPを40回復する（戦闘不能は回復できない）',gem:'使い道のない貴重品'};
 USE.rem0=USE.rem1=USE.rem2='研究所に渡すか、売却できる素材';
@@ -347,7 +349,7 @@ function useOil(c){
  c.it.oil--;G.steps=Math.min(LAMP,G.steps+TL);log(`${nm(c)}が灯火に油を補充した。橙色の光が壁を照らす。`);hud();
  if(G.mode=='menu')showInv_();
 }
-const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=c.sl||[...c.as];c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
+const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=c.sl||[...c.as];c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);Object.keys(BOX).forEach(k=>c.it[k]=Math.min(BMAX,c.it[k]));c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
 const base=()=>({x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,vk:'inv',sort:{inv:'',eq:''},pick:[],walk:0,steps:0,mode:'pick',
  en:scan().en,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
 /* ---- セーブ・ロード ---- */
@@ -519,18 +521,23 @@ function explore(){
  if(MAP[G.y][G.x]=='S'){baseView();return}
  const k=G.x+','+G.y;let did=0;
  if(k in G.ch){chest(k);did=1}
- if(G.gr[k]){const c=G.P[G.fr],l=G.gr[k];l.forEach(id=>gain(c,id));log(`${l.map(id=>IT[id].n).join('・')}を拾った。${nm(c)}が受け取った。`);delete G.gr[k];
-  if(!(k in G.ch)){const[x,y]=k.split(',');flags[y*N+ +x]=0}did=1;hud();if(G.P.some(over))log('荷物が重すぎる。持ち物画面で整理しよう。')}
+ if(G.gr[k]){pickUp(k);did=1}
  if(!did)log('周囲を調べたが、何も見つからなかった。');
 }
 function chest(k){
- const t=G.ch[k],c=G.P[G.fr];delete G.ch[k];const[x,y]=k.split(',');flags[y*N+ +x]=0;
- let m;
- if(t==0){gain(c,'pack');c.it.oil+=2;m='旅人の革リュックと油2つ'}
- else if(t==1){gain(c,'oldmail');c.it.gem++;m='古びた鎧と宝石'}
- else if(t==2){c.it.herb+=2;c.it.oil++;m='薬草2つと油1つ'}
- else{c.it.food++;c.it.water++;c.it.stone++;m='食べ物と水と魔石'}
- log(`宝箱を開けた。${m}が入っていた。${nm(c)}が受け取った。`);
+ const t=G.ch[k];delete G.ch[k];
+ const[m,l]=[['旅人の革リュックと油2つ',['pack','oil','oil']],['古びた鎧と宝石',['oldmail','gem']],['薬草2つと油1つ',['herb','herb','oil']],['糧食と水と魔石',['food','water','stone']]][t];
+ (G.gr[k]=G.gr[k]||[]).push(...l);
+ log(`宝箱を開けた。${m}が入っていた。`);
+}
+// 前衛が受け取り、容器が満杯なら後衛へ。二人とも満杯なら足元に残す
+function pickUp(k){
+ const f=G.P[G.fr],r=G.P[1-G.fr],got=new Map([[f,[]],[r,[]]]),left=[];
+ G.gr[k].forEach(id=>{const c=[f,r].find(c=>!full(c,id));if(c){gain(c,id);got.get(c).push(id)}else left.push(id)});
+ got.forEach((l,c)=>{if(l.length)log(`${nm(c)}が${l.map(id=>IT[id].n).join('・')}を受け取った。`)});
+ const[x,y]=k.split(','),i=y*N+ +x;
+ if(left.length){G.gr[k]=left;flags[i]=3;log(`${[...new Set(left)].map(id=>BOX[id]).join('・')}がいっぱいだ。入らない分は足元に残した。`)}
+ else{delete G.gr[k];flags[i]=0}
  hud();if(G.P.some(over))log('荷物が重すぎる。持ち物画面で整理しよう。');
 }
 /* ---- 持ち物 ---- */
@@ -562,13 +569,14 @@ function invView(){
    +(gl.length?gl.map(({id,i})=>`<div class="row"><span>${ds(id)}<br><small class="pv">${pvw(c,i)}</small></span><span>${ib('data-e',i,'eq')}${ib('data-g','g:'+i,'pass')}${ib('data-x','g:'+i,'del')}</span></div>`).join(''):`<div class="row">${sk?'該当する装備品がない。':'入れ替えられる装備品がない。'}</div>`);
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
-  body=ks.map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<small style="margin:0 0 0 8px;color:var(--dim)">${CAT[IT[k].cat]}／1つ重さ${IT[k].w}</small><br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span>${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass')}${ib('data-x','c:'+k,'del')}</span></div>`).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
+  body=ks.map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<small style="margin:0 0 0 8px;color:var(--dim)">${CAT[IT[k].cat]}／1つ重さ${IT[k].w}</small><br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span>${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}</span></div>`).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','リュック']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`).join('');
- wopen(eq?'装備':'持ち物',`<p>${nm(c)}</p>`+wtg(c)+(w>m?'<p>過積載：戦闘時の速力が半分、SP最大値の減少が悪化</p>':'')+legend(eq?['eq','unq','pass','del']:['use','pass','del']),
+ wopen(eq?'装備':'持ち物',`<p>${nm(c)}</p>`+wtg(c)+(w>m?'<p>過積載：戦闘時の速力が半分、SP最大値の減少が悪化</p>':'')+(eq?'':boxes(c))+legend(eq?['eq','unq','pass','del']:['use','pass','del']),
   `<div class="inv">${body}</div>`,`<button data-c="close">閉じる</button>${so}`,eq?`<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`:'');
 }
 const showInv_=()=>invView();
+const boxes=c=>`<div class="bx">${Object.entries(BOX).map(([k,l])=>`<div class="pr" title="${IT[k].n}"><span>${l}</span><span class="cells">${'<i class="e"></i>'.repeat(c.it[k])+'<i></i>'.repeat(BMAX-c.it[k])}</span><b>${c.it[k]}/${BMAX}</b></div>`).join('')}</div>`;
 function battleItems(){
  const c=G.P[G.b.cur],ks=CONS.filter(k=>c.it[k]&&IT[k].cat!='val');
  wopen('道具',`<p>${nm(c)}の持ち物（自分の持ち物のみ使えます）</p>`,
@@ -587,12 +595,12 @@ function shopView(){
  const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><div class="tabs">${G.P.map((x,i)=>`<button data-sw="${i}"${i==G.vi?' class="on"':''}>${nm(x)}</button>`).join('')}</div>`+wtg(c);
  const dm=t=>`<small style="margin:0;color:var(--dim)">${t}</small>`,pr=t=>`<small style="margin:0;color:var(--fl)">${t}</small>`;
  let body;
- if(buy)body=SHOP.map(id=>{const t=IT[id];return `<div class="row"><span>${t.t?ds(id):t.n+'<br>'+dm(USE[id])}<br>${pr(t.p+'G')}</span>${ib('data-bu',id,'buy',G.gold<t.p)}</div>`}).join('');
+ if(buy)body=SHOP.map(id=>{const t=IT[id];return `<div class="row"><span>${t.t?ds(id):t.n+'<br>'+dm(USE[id])}<br>${pr(t.p+'G')}${BOX[id]?dm(`　${BOX[id]} ${c.it[id]}/${BMAX}`):''}</span>${ib('data-bu',id,'buy',G.gold<t.p||full(c,id))}</div>`}).join('');
  else body=CONS.filter(k=>c.it[k]).map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<br>${pr('売値 '+sp(k)+'G')}</span>${ib('data-se','c:'+k,'sell')}</div>`).join('')
   +c.gear.map((id,i)=>`<div class="row"><span>${ds(id)}<br>${pr('売値 '+sp(id)+'G')}</span>${ib('data-se','g:'+i,'sell')}</div>`).join('')||'<div class="row">売れる物がない。</div>';
  wopen('ショップ',hd,`<div class="inv">${body}</div>`,`<button data-c="close">閉じる</button><button data-f="base">戻る</button><button class="so${buy?' on':''}" data-ft="buy">購入</button><button class="so${buy?'':' on'}" data-ft="sell">売却</button>`,cfBar('shop'));
 }
-function buyItem(id){const t=IT[id],c=G.P[G.vi];if(G.gold<t.p)return log('所持金が足りない。');G.gold-=t.p;gain(c,id);log(`${t.n}を購入した。（${t.p}G）${nm(c)}が受け取った。`);hud()}
+function buyItem(id){const t=IT[id],c=G.P[G.vi];if(full(c,id))return log(`${BOX[id]}はいっぱいだ。`);if(G.gold<t.p)return log('所持金が足りない。');G.gold-=t.p;gain(c,id);log(`${t.n}を購入した。（${t.p}G）${nm(c)}が受け取った。`);hud()}
 function sellItem(x){const c=G.P[G.vi],[t,v]=x.split(':');let id;if(t=='c'){id=v;c.it[id]--}else id=c.gear.splice(+v,1)[0];G.gold+=sp(id);log(`${IT[id].n}を売った。（+${sp(id)}G）`);hud()}
 function labView(){
  const rows=FOES.map((f,i)=>{const n=G.P.reduce((a,c)=>a+c.it['rem'+i],0),rs=G.rs[i],ok=G.seen[i]||n>0;
@@ -695,7 +703,7 @@ function equip(c,i){const id=c.gear[i],t=IT[id].t,old=c.slot[t];if(old)c.gear[i]
 function discard(c,x){const[t,v]=x.split(':');
  if(t=='c'){c.it[v]--;log(`${IT[v].n}を捨てた。`)}else{const id=c.gear.splice(+v,1)[0];log(`${IT[id].n}を捨てた。`)}hud()}
 function pass(c,x){const o=G.P[1-G.P.indexOf(c)],[t,v]=x.split(':');
- if(t=='c'){c.it[v]--;o.it[v]++;log(`${IT[v].n}を${nm(o)}に渡した。`)}else{const id=c.gear.splice(+v,1)[0];o.gear.push(id);log(`${IT[id].n}を${nm(o)}に渡した。`)}hud()}
+ if(t=='c'){if(full(o,v))return log(`${nm(o)}の${BOX[v]}はいっぱいで渡せない。`);c.it[v]--;o.it[v]++;log(`${IT[v].n}を${nm(o)}に渡した。`)}else{const id=c.gear.splice(+v,1)[0];o.gear.push(id);log(`${IT[id].n}を${nm(o)}に渡した。`)}hud()}
 function rot(d){if(G.mode!='explore'||G.mv)return;turn((G.tw?G.tw.t:Math.round(G.yaw/Q)*Q)+d*Q)}
 function turn(to){G.tw={f:G.yaw,t:to,s:performance.now(),d:250}}
 function resetView(){let d=(0-G.yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;turn(G.yaw+d);G.pr={f:G.pitch,s:performance.now(),d:250}}
