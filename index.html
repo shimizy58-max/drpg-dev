@@ -245,6 +245,14 @@ input{-webkit-user-select:text;user-select:text}
 #es{top:calc(44px + var(--st))}
 #ov{padding-top:calc(20px + var(--st))}
 #win{padding:calc(12px + var(--st)) calc(12px + var(--sx)) calc(12px + var(--sb))}
+/* 一覧のスクロール範囲は罫線と角R6px（能力値の画面は除く） */
+#win:not(:has(.c5)) .wb:has(.inv,.cl){border:2px solid var(--ln);border-radius:6px;padding:8px;margin:8px 0}
+/* 一覧と確認欄の小さなボタンは正方形 */
+#win button.ib{width:44px;height:44px;min-width:44px;min-height:44px;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#win .ib svg{width:22px;height:22px}
+.cf span:last-child{display:flex;gap:8px;flex:none;margin-left:auto}
+/* ボタンは折り返さず横一列 */
+#win .row:has(.ib)>span:first-child{flex:1;min-width:0}#win .row:has(.ib)>span:last-child{flex:none;flex-wrap:nowrap}
 </style>
 </head>
 <body>
@@ -693,7 +701,7 @@ const rrow=(c,i)=>{const v=resv(c,i);return `<div class="pr"><span>${RN[i]}</spa
 const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
  return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(c,i)}</b></div>`};
 /* ---- 拠点 ---- */
-const cfBar=v=>G.cf&&G.cf.v==v?`<div class="cf"><span>${G.cf.m}</span><span><button data-ok="1">承認</button><button data-no="1">キャンセル</button></span></div>`:'';
+const cfBar=v=>G.cf&&G.cf.v==v?`<div class="cf"><span>${G.cf.m}</span><span><button class="ib" data-ok="1" aria-label="承認" title="承認"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button><button class="ib" data-no="1" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>`:'';
 const VW={agency:()=>agencyView(),arms:()=>shopView('arms'),tools:()=>shopView('tools'),lab:()=>labView(),dojo:()=>dojoView(),wdojo:()=>skDojo('w'),mdojo:()=>skDojo('m'),clinic:()=>clinicView()};
 function baseView(){G.mode='menu';wopen('拠点',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="cl"><button data-f="arms">武具屋</button><button data-f="tools">道具屋</button><button data-f="lab">研究所</button><button data-f="dojo">修練場</button><button data-f="wdojo">戦技道場</button><button data-f="mdojo">魔法道場</button><button data-f="clinic">救護所</button><button data-f="agency">職業斡旋所</button></div>`)}
 const isArm=id=>['weapon','armor'].includes(IT[id].t);
