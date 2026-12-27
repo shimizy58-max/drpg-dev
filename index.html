@@ -253,6 +253,16 @@ input{-webkit-user-select:text;user-select:text}
 .cf span:last-child{display:flex;gap:8px;flex:none;margin-left:auto}
 /* ボタンは折り返さず横一列 */
 #win .row:has(.ib)>span:first-child{flex:1;min-width:0}#win .row:has(.ib)>span:last-child{flex:none;flex-wrap:nowrap}
+/* 枠の上下に接する罫線は引かない */
+#win:has(.wb .inv,.wb .cl):not(:has(.c5)) .wh{border-bottom:0;padding-bottom:0}
+#win:has(.wb .inv,.wb .cl):not(:has(.c5)) .wp{border-top:0;padding-top:0}
+#win:has(.wb .inv,.wb .cl):not(:has(.c5)):has(.wp:empty) .wf{border-top:0;padding-top:0}
+#win .wb .inv>.row:last-child,#win .wh .slots>.row:last-child{border-bottom:0}
+/* 固定する装備欄・セット中の技。画面が極端に低いときだけ上部もスクロールして一覧の高さを残す */
+.wh .slots{gap:0}.wh .slots .row{min-height:48px;padding:2px 0}
+#win .wbox .wh{flex:0 1 auto;min-height:0;overflow:auto;align-content:start}
+#win .wbox #wb,#win:has(#ct) .wbox #wb{min-height:100px}
+#win .wbox .wp,#win .wbox .wf{flex:none}
 </style>
 </head>
 <body>
@@ -662,7 +672,6 @@ const IC={use:'<path d="M8 5v14l11-7z"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7
 const LB={use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す',buy:'購入',sell:'売却',give:'研究に渡す',learn:'習得',heal:'蘇生',job:'転職'};
 const ib=(a,v,k,d)=>`<button class="ib" ${a}="${v}"${d?' disabled':''} aria-label="${LB[k]}" title="${LB[k]}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const ico=k=>`<svg class="ei" viewBox="0 0 24 24">${IC[k]}</svg>`;
-const legend=ks=>`<p class="lg">${ks.map(k=>`<span><svg viewBox="0 0 24 24">${IC[k]}</svg>${LB[k]}</span>`).join('')}</p>`;
 // ch を渡すと、枠の下に主人公の切り替えタブを出す（ch は再描画の関数）
 let redraw=null;
 function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.fr].map(i=>`<button data-sw="${i}"${i==G.vi?' class="on" aria-current="true"':''}>${G.P[i].name}</button>`).join(''):'';const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
@@ -675,18 +684,18 @@ const wtg=c=>{const w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*
 const CAT={sup:'物資',con:'消耗品',val:'貴重品'},TY={weapon:'武器',armor:'防具',bag:'リュック'};
 function invView(){
  const c=G.P[G.vi],eq=G.vk=='eq',sk=G.sort[eq?'eq':'inv'],w=weight(c),m=maxW(c);
- let body;
+ let body,slots='';
  if(eq){
   const gl=c.gear.map((id,i)=>({id,i})).filter(({id})=>!sk||IT[id].t==sk);
-  body=['weapon','armor','bag'].map(k=>{const id=c.slot[k];return `<div class="row"><span>${ico('eq')}${TY[k]}：${id?ds(id):'なし'}</span><span>${id?ib('data-o',k,'unq'):''}</span></div>`}).join('')
-   +(gl.length?gl.map(({id,i})=>`<div class="row"><span>${ds(id)}<br><small class="pv">${pvw(c,i)}</small></span><span>${ib('data-e',i,'eq')}${ib('data-g','g:'+i,'pass')}${ib('data-x','g:'+i,'del')}</span></div>`).join(''):`<div class="row">${sk?'該当する装備品がない。':'入れ替えられる装備品がない。'}</div>`);
+  slots=`<div class="inv slots">`+['weapon','armor','bag'].map(k=>{const id=c.slot[k];return `<div class="row"><span>${ico('eq')}${TY[k]}：${id?ds(id):'なし'}</span><span>${id?ib('data-o',k,'unq'):''}</span></div>`}).join('')+'</div>';
+  body=(gl.length?gl.map(({id,i})=>`<div class="row"><span>${ds(id)}<br><small class="pv">${pvw(c,i)}</small></span><span>${ib('data-e',i,'eq')}${ib('data-g','g:'+i,'pass')}${ib('data-x','g:'+i,'del')}</span></div>`).join(''):`<div class="row">${sk?'該当する装備品がない。':'入れ替えられる装備品がない。'}</div>`);
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
   body=ks.map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<small style="margin:0 0 0 8px;color:var(--dim)">${CAT[IT[k].cat]}／1つ重さ${IT[k].w}</small><br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span>${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}</span></div>`).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','リュック']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
- wopen(eq?'装備':'持ち物',`<p>${nm(c)}</p>`+wtg(c)+(w>m?'<p>過積載：戦闘時の速力が半分、SP最大値の減少が悪化</p>':'')+(eq?'':boxes(c))+legend(eq?['eq','unq','pass','del']:['use','pass','del']),
+ wopen(eq?'装備':'持ち物',`<p>${nm(c)}</p>`+wtg(c)+(w>m?'<p>過積載：戦闘時の速力が半分、SP最大値の減少が悪化</p>':'')+(eq?'':boxes(c))+slots,
   `<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${so.join('')}`,eq?`<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`:'',invView);
 }
 const showInv_=()=>invView();
@@ -733,7 +742,7 @@ function sellItem(x){const c=G.P[G.vi],[t,v]=x.split(':');let id;if(t=='c'){id=v
 function labView(){
  const rows=FOES.map((f,i)=>{const n=G.P.reduce((a,c)=>a+c.it['rem'+i],0),rs=G.rs[i],ok=G.seen[i]||n>0;
   return `<div class="row"><span style="flex:1">${ok?f.n:'？？？'}　研究 <b class="cw">${rs}</b>%<div class="bar xp" style="margin:4px 8px 4px 0"><i style="width:${rs}%"></i></div><small style="margin:0;color:var(--dim)">${ok?`1個につき +${f.rp}%${rs>=100?'（研究完了：残骸は道具屋で売却）':''}`:'未遭遇'}</small></span><span class="cn">×${n}</span><span>${ib('data-lb',i,'give',rs>=100||!n)}</span></div>`}).join('');
- wopen('研究所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`+legend(['give']),`<div class="inv">${rows}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">残骸を渡すと、その敵の研究が進みます（最大100%）。研究が進むと、その敵に与えるダメージが最大1.5倍になります。50%で敵のLPゲージ、100%で特効アイコンが戦闘画面に出ます。残骸の売却は、道具屋の売却で行います。</p>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('lab'));
+ wopen('研究所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="inv">${rows}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">残骸を渡すと、その敵の研究が進みます（最大100%）。研究が進むと、その敵に与えるダメージが最大1.5倍になります。50%で敵のLPゲージ、100%で特効アイコンが戦闘画面に出ます。残骸の売却は、道具屋の売却で行います。</p>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('lab'));
 }
 const holder=i=>G.P.find(c=>c.it['rem'+i]>0);
 function labGive(i){const c=holder(i);if(!c||G.rs[i]>=100)return;c.it['rem'+i]--;G.rs[i]=Math.min(100,G.rs[i]+FOES[i].rp);log(`${IT['rem'+i].n}を研究所に渡した。${FOES[i].n}の研究が ${G.rs[i]}% になった。`);hud()}
@@ -764,8 +773,8 @@ function skView(){
  const row=(a,on)=>`<div class="row"><span>${on?ico('eq'):''}<b>${a.n}</b>　<small style="margin:0;color:var(--fl)">${a.t=='w'?'戦技':'魔法'}／${a.t=='w'?'SP':'MP'}${acost(c,a)}</small><br><small style="margin:0;color:var(--dim)">${a.d}</small></span><span>${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=5)}</span></div>`;
  const slots=[0,1,2,3,4].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row"><span style="color:var(--dim)">（空きスロット）</span></div>`).join('');
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
- wopen('スキル',`<p>${nm(c)}</p><p>セット中 <b class="cw">${c.sl.length}</b> / 5　（武器：${WCN[wc]}）</p><p>戦技は剣か弓、魔法は弓か杖を装備しているときに使えます。</p>`+legend(['eq','unq']),
-  `<div class="inv">${slots}<p style="margin:10px 0 4px;color:#bbb">習得済み（未セット）</p>${rest||'<div class="row" style="color:var(--dim)">なし（戦技道場・魔法道場で購入できます）</div>'}</div>`,
+ wopen('スキル',`<p>${nm(c)}</p><p>セット中 <b class="cw">${c.sl.length}</b> / 5　（武器：${WCN[wc]}）</p><p>戦技は剣か弓、魔法は弓か杖を装備しているときに使えます。</p>`+`<div class="inv slots">${slots}</div>`,
+  `<div class="inv"><p style="margin:0;color:#bbb">習得済み（未セット）</p>${rest||'<div class="row" style="color:var(--dim)">なし（戦技道場・魔法道場で購入できます）</div>'}</div>`,
   `<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="so${ft?'':' on'}" data-so="sk:">すべて</button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`,undefined,skView);
 }
 function skPick(a){
