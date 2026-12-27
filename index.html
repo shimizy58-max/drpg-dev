@@ -218,13 +218,15 @@ html,body,#app *:not(em),#win *:not(em){font-size:16px!important}
 #win .wp{padding-bottom:6px}
 /* ゲージとメモリの左端を揃える */
 #win .g,#win .pr{column-gap:8px}
-/* 主人公の切り替えタブ: ウィンドウ枠の下に2等分で付ける */
-#win{flex-direction:column}
-#ct{display:flex;width:min(100%,640px);margin-top:-2px;position:relative}
+/* 主人公の切り替えタブ: ウィンドウ枠の下に2つ並べて付ける */
+#win{flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#ct{display:flex;flex:none;gap:8px;width:min(100%,640px);margin-top:-2px;position:relative}
 #ct:empty{display:none}
-#win #ct button{flex:1 1 50%;width:50%;min-width:0;height:50px;border-radius:0 0 6px 6px;border-color:var(--ln)}
-#win #ct button.on{background:var(--p1);border-color:#fff;border-top-color:var(--p1);color:#fff}
-#win:has(#ct:not(:empty)) .wbox{height:min(88vh,760px,calc(100dvh - 74px))}
+#win #ct button{flex:1 1 0;min-width:0;height:50px;border-radius:0 0 6px 6px;border-color:var(--ln)}
+#win #ct button.on{background:var(--p1);border-color:var(--ln);border-top-color:var(--p1);color:#fff}
+/* 画面の高さ単位(vh)に頼らず、表示できる高さからタブの分を引いて収める */
+#win:has(#ct:not(:empty)) .wbox{height:auto;flex:0 1 760px;min-height:0}
+#win:has(#ct:not(:empty)) .wb{flex:1 1 0;min-height:0}
 </style>
 </head>
 <body>
