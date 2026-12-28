@@ -209,13 +209,7 @@ html,body,#app *:not(em),#win *:not(em){font-size:16px!important}
 /* ウィンドウ内のゲージの高さをメモリに合わせる */
 .wh .bar,.wb .bar{height:12px}
 /* パラメータウィンドウの行間をLPなどの行と揃える */
-#wb .inv:has(>.pr .c5){display:grid;row-gap:6px;align-content:start}
 /* パラメータウィンドウ: 名称欄は50px、グループの間に罫線 */
-#win:has(.c5) .wh .g,#win:has(.c5) .wb .pr{grid-template-columns:50px 1fr 92px}
-#win:has(.c5) .pr>span:first-child,#win:has(.c5) .wh .g>span:first-child{white-space:nowrap}
-#wb .inv .pr:has(.c5):nth-child(6){border-top:1px solid var(--ln);padding-top:6px}
-#wb .inv:has(>.pr .c5){border-bottom:1px solid var(--ln);padding-bottom:6px}
-#wb .inv:has(>.pr .c5)+.inv>p{margin-top:6px!important}
 /* ゲージとメモリは全ウィンドウ共通: 名称50px、行間6px、グループ間に罫線 */
 #win .wh .g,#win .wb .g,#win .wb .pr,#win .wp .pr,#win .bx .pr{grid-template-columns:50px 1fr 92px}
 #win .wh .g.pw{grid-template-columns:50px 1fr auto}
@@ -246,7 +240,7 @@ input{-webkit-user-select:text;user-select:text}
 #ov{padding-top:calc(20px + var(--st))}
 #win{padding:calc(12px + var(--st)) calc(12px + var(--sx)) calc(12px + var(--sb))}
 /* 一覧のスクロール範囲は罫線と角R6px（能力値の画面は除く） */
-#win:not(:has(.c5)) .wb:has(.inv,.cl){border:2px solid var(--ln);border-radius:6px;padding:8px;margin:8px 0}
+#win .wb:has(.inv,.cl){border:2px solid var(--ln);border-radius:6px;padding:8px;margin:8px 0}
 /* 一覧と確認欄の小さなボタンは正方形 */
 #win button.ib{width:44px;height:44px;min-width:44px;min-height:44px;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
 #win .ib svg{width:22px;height:22px}
@@ -254,9 +248,9 @@ input{-webkit-user-select:text;user-select:text}
 /* ボタンは折り返さず横一列 */
 #win .row:has(.ib)>span:first-child{flex:1;min-width:0}#win .row:has(.ib)>span:last-child{flex:none;flex-wrap:nowrap}
 /* 枠の上下に接する罫線は引かない */
-#win:has(.wb .inv,.wb .cl):not(:has(.c5)) .wh{border-bottom:0;padding-bottom:0}
-#win:has(.wb .inv,.wb .cl):not(:has(.c5)) .wp{border-top:0;padding-top:0}
-#win:has(.wb .inv,.wb .cl):not(:has(.c5)):has(.wp:empty) .wf{border-top:0;padding-top:0}
+#win:has(.wb .inv,.wb .cl) .wh{border-bottom:0;padding-bottom:0}
+#win:has(.wb .inv,.wb .cl) .wp{border-top:0;padding-top:0}
+#win:has(.wb .inv,.wb .cl):has(.wp:empty) .wf{border-top:0;padding-top:0}
 #win .wb .inv>.row:last-child,#win .wh .slots>.row:last-child{border-bottom:0}
 /* 固定する装備欄・セット中の技。画面が極端に低いときだけ上部もスクロールして一覧の高さを残す */
 .wh .slots{gap:0}.wh .slots .row{min-height:48px;padding:2px 0}
@@ -283,6 +277,8 @@ input{-webkit-user-select:text;user-select:text}
 .gd summary::after{content:'＋';float:right}
 .gd details[open] summary{color:#fff}.gd details[open] summary::after{content:'－'}
 .gd details p{margin:0;padding:0 2px 10px;line-height:1.7}
+/* 一覧の枠の内側に合わせて、固定欄のゲージも同じ左位置にする */
+#win .wh .g,#win .wh .bx,#win .wh .slots,#win .wp .inv{padding-left:10px;padding-right:10px}
 </style>
 </head>
 <body>
@@ -725,7 +721,7 @@ function pickUp(k){
 const ds=id=>{const t=IT[id];return `${t.n}（重さ${t.w}${t.cap?`／積載+${t.cap}`:''}${t.sp?`／速力-${t.sp}`:''}${t.wc?'／'+({sword:'剣',bow:'弓',staff:'杖'})[t.wc]:''}${t.b?'／'+t.b.map((v,i)=>v?KN[i]+'+'+v:'').filter(Boolean).join(' '):''}）`};
 function openMenu(kind,idx){
  if(G.mode!='explore'||G.mv||!G.P.length)return;
- G.vi=idx;G.vk=kind;G.mode='menu';G.sort={inv:'',eq:'',sk:''};kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
+ G.vi=idx;G.vk=kind;G.mode='menu';G.sort={inv:'',eq:'',sk:'',par:'st'};kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
 }
 const IC={use:'<path d="M8 5v14l11-7z"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
  pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M3 5h3l2 10h10l2-7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',sell:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10a2.5 1.8 0 0 1 5 0c0 2-5 1.5-5 3.6a2.5 1.8 0 0 0 5 0"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',job:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',heal:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',ps:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
@@ -889,10 +885,18 @@ function parView(){
  const c=G.P[G.vi],w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
  const g=(l,cls,pct,t,mxp)=>`<div class="g"><span>${l}</span><div class="bar ${cls}">${mxp===undefined?'':`<b style="width:${mxp}%"></b>`}<i style="width:${pct}%"></i></div><span>${t}</span></div>`;
  const rs=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return g(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('');
+ const tab=G.sort.par||'st',note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
+ const body=tab=='rs'
+  ?`<div class="inv">${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div>`+note('耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。')
+  :tab=='ps'
+  ?`<div class="inv"><p style="margin:0">パッシブスキル　<b class="cw">${c.ps.length}</b> / 5</p>${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div>`
+  :`<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`+note('灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値');
+ const foot='<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+  +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
  wopen(c.name,`<p>【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}</p>`+rs
   +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
   +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),
-  `<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div><div class="inv"><p style="margin:12px 0 4px;color:#bbb">パッシブスキル　<b class="cw">${c.ps.length}</b> / 5</p>${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値</p>`,undefined,undefined,parView);
+   body,foot,undefined,parView);
 }
 function closeInv(){G.cf=null;$('#ov').style.display='none';$('#win').style.display='none';G.mode='explore'}
 function unequip(c,k){const id=c.slot[k];if(!id)return;c.gear.push(id);c.slot[k]=null;recalc(c);log(`${nm(c)}は${IT[id].n}を外した。`);hud()}
@@ -1130,7 +1134,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.z!==undefined)zkDetail(+d.z);
  else if(d.zl!==undefined)zkList();
  else if(d.o!==undefined){unequip(c,d.o);invView()}
- else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;v=='sk'?skView():invView()}
+ else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;if(v=='par'){parView();$('#wb').scrollTop=0}else v=='sk'?skView():invView()}
  else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
 $('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;$('#bFo').onclick=()=>quickUse('food');$('#bWa').onclick=()=>quickUse('water');$('#bSt').onclick=()=>quickUse('stone');
