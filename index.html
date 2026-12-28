@@ -379,7 +379,7 @@ const IT={
  mail:{n:'革の鎧',w:4,t:'armor',b:[0,0,2,0,0]},robe:{n:'黒い法衣',w:1,t:'armor',b:[0,0,0,2,0]},
  leather:{n:'軽装',w:2,t:'armor',b:[0,0,0,0,2]},vest:{n:'聖衣',w:2,t:'armor',b:[0,0,1,2,0]},
  oldmail:{n:'古びた鎧',w:5,t:'armor',b:[0,0,3,0,0]},
- rag:{n:'ボロ布の袋',w:1,t:'bag',cap:5,sp:0},pack:{n:'旅人の革リュック',w:2,t:'bag',cap:12,sp:0},
+ rag:{n:'ボロ布の袋',w:1,t:'bag',cap:5,sp:0},pack:{n:'旅人の革鞄',w:2,t:'bag',cap:12,sp:0},
  cart:{n:'行商人の大背負い籠',w:4,t:'bag',cap:22,sp:1}};
 Object.assign(IT,{rem0:{n:'亡者の残骸',w:1,cat:'val'},rem1:{n:'骸骨兵の残骸',w:1,cat:'val'},rem2:{n:'這い寄る眼の残骸',w:1,cat:'val'}});
 const PR={oil:25,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,dagger:60,pack:150,cart:320};
@@ -496,15 +496,15 @@ function guideView(){
  const items=ks=>ks.map(k=>[IT[k].n,`${USE[k]}。重さ${IT[k].w}。`+(SHOP.includes(k)?`道具屋で${IT[k].p}G。`:'')+(BOX[k]?`${BOX[k]}に1人${BMAX}個まで。`:'')]);
  const gear=t=>Object.keys(IT).filter(k=>IT[k].t==t).map(k=>{const x=IT[k],fx=t=='bag'?`最大積載量+${x.cap}`+(x.sp?`、速力-${x.sp}`:''):(t=='weapon'?`${WCN[x.wc]}。`:'')+bon(x);return[x.n,`${fx}。重さ${x.w}。`+(SHOP.includes(k)?`店で${x.p}G。`:'店では買えない。')]});
  const cats=[
-  ['パラメータ',[['LP','体力。0になると戦闘不能。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['SP','戦技で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る（過積載だと3減る）。'],['MP','魔法で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['WT（重量）','持ち物と装備の重さの合計。最大積載量は 5＋筋力×2＋リュックの容量。超えると過積載になり、戦闘時の速力が半分になる。'],['EXP（経験値）','レベル×15でレベルアップ。レベルが上がると能力値が伸びる。'],['筋力','剣の攻撃力と最大積載量に影響する。弓の攻撃力にも半分ほど関わる。'],['魔力','杖の攻撃力、魔法の威力と回復量に影響する。弓の攻撃力にも半分ほど関わる。'],['耐力','敵の物理攻撃のダメージを減らす。'],['気力','敵の魔法攻撃のダメージを減らす。'],['速力','行動順、回避、逃走の成功率に影響する。'],['耐性','物理・魔法・猛毒・出血・炎上の5種。弱点（1.5倍）、普通、軽減（0.7倍）、激減（0.3倍）、無効の5段階。']]],
+  ['パラメータ',[['LP','体力。0になると戦闘不能。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['SP','戦技で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る（過積載だと3減る）。'],['MP','魔法で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['WT（重量）','持ち物と装備の重さの合計。最大積載量は 5＋筋力×2＋革鞄の容量。超えると過積載になり、戦闘時の速力が半分になる。'],['EXP（経験値）','レベル×15でレベルアップ。レベルが上がると能力値が伸びる。'],['筋力','剣の攻撃力と最大積載量に影響する。弓の攻撃力にも半分ほど関わる。'],['魔力','杖の攻撃力、魔法の威力と回復量に影響する。弓の攻撃力にも半分ほど関わる。'],['耐力','敵の物理攻撃のダメージを減らす。'],['気力','敵の魔法攻撃のダメージを減らす。'],['速力','行動順、回避、逃走の成功率に影響する。'],['耐性','物理・魔法・猛毒・出血・炎上の5種。弱点（1.5倍）、普通、軽減（0.7倍）、激減（0.3倍）、無効の5段階。']]],
   ['アイテム',items(['oil','food','water','stone','herb','gem']).concat([['残骸','魔物が落とす素材。研究所に渡すと研究が進む。道具屋で売ることもできる。']])],
-  ['装備（武器）',gear('weapon')],['装備（防具）',gear('armor')],['装備（リュック）',gear('bag')],
+  ['装備（武器）',gear('weapon')],['装備（防具）',gear('armor')],['装備（革鞄）',gear('bag')],
   ['スキル（戦技）',AS.filter(a=>a.t=='w').map(a=>[a.n,`${a.d}。SP${a.c}。剣か弓を装備して使う。戦技道場で${a.p}G。`])],
   ['スキル（魔法）',AS.filter(a=>a.t=='m').map(a=>[a.n,`${a.d}。MP${a.c}。弓か杖を装備して使う。魔法道場で${a.p}G。`])],
   ['パッシブスキル',PS.map(p=>[p.n,`${p.d}。修練場で${p.p}G。`])],
   ['戦闘',[['隊列','前衛は敵に狙われやすい。後衛から剣で攻撃するとダメージが半分になる。'],['攻撃と防御','攻撃は装備した武器で行う。防御するとそのターンの被ダメージが半分になる。'],['逃走','速力が敵より高いほど成功しやすい。'],['猛毒','ターンの終わりに、最大LPに応じたダメージを受ける。'],['出血','行動のあとに、現在のLPに応じたダメージを受ける。'],['炎上','ターンの終わりにダメージを受け、敵の攻撃で受けるダメージも増える。']]],
   ['職業',JOBS.map(j=>[j.n,`${j.d}。`+KN.map((n,i)=>n+j.s[i]).join(' ')+(j.p?`。職業斡旋所で${j.p}G。`:'。')])],
-  ['探索と施設',[['実行','拠点では施設を開く。宝箱や落とし物のある場所では開けたり拾ったりする。使えるときは「!」が出る。'],['灯火','油1つで25歩分、最大50歩分。消えていると、物理攻撃が外れることがある。'],['糧食・水・魔石','それぞれLP・SP・MPの最大値を30回復する。ボタンから使うと、最大値がより減っているキャラに使う。'],['記録','3つのスロットに保存できる。'],['武具屋・道具屋','武器と防具、物資とリュックを売買する。'],['研究所','残骸を渡して魔物を研究する。進むほど与えるダメージが増え、情報が分かる。'],['救護所','戦闘不能の仲間を蘇生する。']]]];
+  ['探索と施設',[['実行','拠点では施設を開く。宝箱や落とし物のある場所では開けたり拾ったりする。使えるときは「!」が出る。'],['灯火','油1つで25歩分、最大50歩分。消えていると、物理攻撃が外れることがある。'],['糧食・水・魔石','それぞれLP・SP・MPの最大値を30回復する。ボタンから使うと、最大値がより減っているキャラに使う。'],['記録','3つのスロットに保存できる。'],['武具屋・道具屋','武器と防具、物資と革鞄を売買する。'],['研究所','残骸を渡して魔物を研究する。進むほど与えるダメージが増え、情報が分かる。'],['救護所','戦闘不能の仲間を蘇生する。']]]];
  wopen('手引書','<p>名称を選ぶと説明が表示されます</p>',`<div class="inv gd">${cats.map(([t,l])=>`<h3>${t}</h3>`+l.map(([n,d])=>`<details><summary>${n}</summary><p>${d}</p></details>`).join('')).join('')}</div>`,
   '<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
  $('#wb').scrollTop=0;
@@ -711,7 +711,7 @@ function explore(){
 }
 function chest(k){
  const t=G.ch[k];delete G.ch[k];
- const[m,l]=[['旅人の革リュックと油2つ',['pack','oil','oil']],['古びた鎧と宝石',['oldmail','gem']],['薬草2つと油1つ',['herb','herb','oil']],['糧食と水と魔石',['food','water','stone']]][t];
+ const[m,l]=[['旅人の革鞄と油2つ',['pack','oil','oil']],['古びた鎧と宝石',['oldmail','gem']],['薬草2つと油1つ',['herb','herb','oil']],['糧食と水と魔石',['food','water','stone']]][t];
  (G.gr[k]=G.gr[k]||[]).push(...l);
  log(`宝箱を開けた。${m}が入っていた。`);
 }
@@ -748,7 +748,7 @@ const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].
  const r=a.map((v,k)=>v!=b[k]?`${KN.concat(['積載'])[k]} ${b[k]}→${v}`:'').filter(Boolean);return r.length?r.join('　'):'数値の変化なし'};
 const gg=(l,cls,pct,t,mxp)=>`<div class="g"><span>${l}</span><div class="bar ${cls}">${mxp===undefined?'':`<b style="width:${mxp}%"></b>`}<i style="width:${pct}%"></i></div><span>${t}</span></div>`;
 const wtg=c=>{const w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2;return gg('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)};
-const CAT={sup:'物資',con:'消耗品',val:'貴重品'},TY={weapon:'武器',armor:'防具',bag:'リュック'};
+const CAT={sup:'物資',con:'消耗品',val:'貴重品'},TY={weapon:'武器',armor:'防具',bag:'革鞄'};
 // パラメータ→持ち物→装備→スキルの順に、横にスライドして切り替える
 let sliding=false;
 function nextWin(){
@@ -777,10 +777,10 @@ function invView(){
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
   body=ks.map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<small style="margin:0 0 0 8px;color:var(--dim)">${CAT[IT[k].cat]}／1つ重さ${IT[k].w}</small><br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span>${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}</span></div>`).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
  }
- const so=(eq?[['weapon','武器'],['armor','防具'],['bag','リュック']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
+ const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
- wopen(eq?'装備':'持ち物',`<p>${nm(c)}</p>`+wtg(c)+(w>m?'<p>過積載：戦闘時の速力が半分、SP最大値の減少が悪化</p>':'')+(eq?'':boxes(c))+slots,
-  `<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${so.join('')}`,eq?`<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`:'',invView);
+ wopen(eq?'装備':'持ち物',wtg(c)+(w>m?'<p>過積載：戦闘時の速力が半分、SP最大値の減少が悪化</p>':'')+(eq?`<div class="bx">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`:boxes(c))+slots,
+  `<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${so.join('')}`,'',invView);
 }
 const showInv_=()=>invView();
 const boxes=c=>`<div class="bx">${Object.entries(BOX).map(([k,l])=>`<div class="pr" title="${IT[k].n}"><span>${l}</span><span class="cells">${'<i class="e"></i>'.repeat(c.it[k])+'<i></i>'.repeat(BMAX-c.it[k])}</span><b>${c.it[k]}/${BMAX}</b></div>`).join('')}</div>`;
@@ -857,8 +857,8 @@ function skView(){
  const row=(a,on)=>`<div class="row"><span>${on?ico('eq'):''}<b>${a.n}</b>　<small style="margin:0;color:var(--fl)">${a.t=='w'?'戦技':'魔法'}／${a.t=='w'?'SP':'MP'}${acost(c,a)}</small><br><small style="margin:0;color:var(--dim)">${a.d}</small></span><span>${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=5)}</span></div>`;
  const slots=[0,1,2,3,4].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row"><span style="color:var(--dim)">（空きスロット）</span></div>`).join('');
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
- wopen('スキル',`<p>${nm(c)}</p><p>セット中 <b class="cw">${c.sl.length}</b> / 5　（武器：${WCN[wc]}）</p><p>戦技は剣か弓、魔法は弓か杖を装備しているときに使えます。</p>`+`<div class="inv slots">${slots}</div>`,
-  `<div class="inv"><p style="margin:0;color:#bbb">習得済み（未セット）</p>${rest||'<div class="row" style="color:var(--dim)">なし（戦技道場・魔法道場で購入できます）</div>'}</div>`,
+ wopen('スキル',`<p>セット中 <b class="cw">${c.sl.length}</b> / 5　（武器：${WCN[wc]}）</p><p>戦技は剣か弓、魔法は弓か杖を装備しているときに使えます。</p>`+`<div class="inv slots">${slots}</div>`,
+  `<div class="inv">${rest}</div>`,
   `<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="so${ft?'':' on'}" data-so="sk:">すべて</button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`,undefined,skView);
 }
 function skPick(a){
@@ -917,11 +917,11 @@ function parView(){
  const body=tab=='rs'
   ?`<div class="inv">${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div>`+note('耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。')
   :tab=='ps'
-  ?`<div class="inv"><p style="margin:0">パッシブスキル　<b class="cw">${c.ps.length}</b> / 5</p>${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div>`
-  :`<div class="inv">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`+note('灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値');
+  ?`<div class="inv">${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div>`
+  :`<div class="inv"><p style="margin:0 0 2px">${c.job}　Lv${c.lv}</p>${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`+note('灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値');
  const foot='<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
   +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
- wopen(c.name,`<p>【${rear(c)?'後衛':'前衛'}】${c.job}　Lv${c.lv}</p>`+rs
+ wopen(c.name,rs
   +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
   +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),
    body,foot,undefined,parView);
