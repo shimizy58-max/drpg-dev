@@ -279,6 +279,13 @@ input{-webkit-user-select:text;user-select:text}
 .gd details p{margin:0;padding:0 2px 10px;line-height:1.7}
 /* 一覧の枠の内側に合わせて、固定欄のゲージも同じ左位置にする */
 #win .wh .g,#win .wh .bx,#win .wh .slots,#win .wp .inv{padding-left:10px;padding-right:10px}
+/* カテゴリ選択は一覧の枠の下に付くタブ、×は主人公タブの左端 */
+#win.cat .wbox .wb{order:1;margin-bottom:0}
+#win.cat .wbox .wf{order:2;border-top:0;padding-top:0;margin-top:-2px;position:relative}
+#win.cat .wbox .wp{order:3;margin-top:8px}
+#win.cat .wbox .wf>button{height:44px;min-height:44px;border-radius:0 0 6px 6px;border-color:var(--ln)}
+#win.cat .wbox .wf>button.on{background:var(--p1);border-color:var(--ln);border-top-color:var(--p1);color:#fff}
+#win #ct button.xb{flex:0 0 50px;width:50px}
 </style>
 </head>
 <body>
@@ -731,7 +738,10 @@ const ico=k=>`<svg class="ei" viewBox="0 0 24 24">${IC[k]}</svg>`;
 // ch を渡すと、枠の下に主人公の切り替えタブを出す（ch は再描画の関数）
 let redraw=null;
 function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.fr].map(i=>`<button data-sw="${i}"${i==G.vi?' class="on" aria-current="true"':''}>${G.P[i].name}</button>`).join(''):'';const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
- $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;$('#win').style.display='flex';bd.scrollTop=st}
+ $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
+ // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
+ const cat=!!ch&&/data-so=/.test(ft||'');$('#win').classList.toggle('cat',cat);if(cat)$('#ct').prepend($('#wf .xb'));
+ $('#win').style.display='flex';bd.scrollTop=st}
 const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].map(k=>eff(c,k)).concat(maxW(c)),b=f();
  c.slot[t]=id;recalc(c);const a=f();c.slot[t]=old;recalc(c);
  const r=a.map((v,k)=>v!=b[k]?`${KN.concat(['積載'])[k]} ${b[k]}→${v}`:'').filter(Boolean);return r.length?r.join('　'):'数値の変化なし'};
