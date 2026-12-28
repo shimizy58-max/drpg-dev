@@ -263,6 +263,26 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox .wh{flex:0 1 auto;min-height:0;overflow:auto;align-content:start}
 #win .wbox #wb,#win:has(#ct) .wbox #wb{min-height:100px}
 #win .wbox .wp,#win .wbox .wf{flex:none}
+/* 右側のボタン群: 探索/情報タブ */
+.sw{display:grid;gap:8px;min-width:148px}
+.side[hidden]{display:none}
+.side button{position:relative}
+.stabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app .stabs button{min-height:36px;padding:0}
+.side .bd{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;font-style:normal;font-size:12px;line-height:22px;color:#fff;text-align:center;pointer-events:none}
+.side .bd[hidden]{display:none}
+#bTn{background:var(--fl)}#bFon{background:#d04040}#bWan{background:#3aa856}#bStn{background:#4a7ae0}#bXn{background:#d93a32}
+#app .side .bd.z{background:#4a4a52}
+@media(max-width:360px){.sw{min-width:140px;gap:6px}.stabs{gap:6px}}
+/* 手引書 */
+.gd h3{margin:10px 0 2px;font-weight:400;color:var(--gd,#d4a63a)}
+.gd h3:first-child{margin-top:0}
+.gd details{border-bottom:1px solid var(--ln)}
+.gd summary{cursor:pointer;padding:10px 2px;list-style:none}
+.gd summary::-webkit-details-marker{display:none}
+.gd summary::after{content:'＋';float:right}
+.gd details[open] summary{color:#fff}.gd details[open] summary::after{content:'－'}
+.gd details p{margin:0;padding:0 2px 10px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -289,7 +309,11 @@ input{-webkit-user-select:text;user-select:text}
    <button data-k="d" style="grid-area:2/3" aria-label="右に旋回"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
    <button data-k="s" style="grid-area:3/2" aria-label="後退"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
   </div></div>
-  <div class="side"><button id="bX">探索<small>F</small></button><button id="bS">セーブ</button><button id="bT">灯火<small id="bTn"></small></button><button id="bM">マップ<small>M</small></button><button id="bZ">図鑑<small>Z</small></button><button id="bF" title="隊列交代 (X)">隊列交代</button></div>
+  <div class="sw">
+    <div class="side" id="sdX"><button id="bX" title="実行 (F)">実行<em class="bd al" id="bXn" hidden>!</em></button><button id="bF" title="隊列交代 (X)">交代</button><button id="bT" title="灯火に油を補充 (T)">灯油<em class="bd" id="bTn"></em></button><button id="bFo">糧食<em class="bd" id="bFon"></em></button><button id="bWa">水<em class="bd" id="bWan"></em></button><button id="bSt">魔石<em class="bd" id="bStn"></em></button></div>
+    <div class="side" id="sdI" hidden><button id="bM" title="地図 (M)">地図</button><button id="bZ" title="図鑑 (Z)">図鑑</button><button id="bS">記録</button><button id="bH">手引書</button></div>
+    <div class="stabs"><button data-st="sdX" class="on" aria-pressed="true">探索</button><button data-st="sdI" aria-pressed="false">情報</button></div>
+   </div>
  </div>
  <div id="bt4">
   <button data-a="atk">攻撃<small>1</small></button><button data-a="def">防御<small>2</small></button>
@@ -443,7 +467,43 @@ function hud(){
  const es=$('#es');if(G.b){const b=G.b,rs=G.rs[b.foe.t];es.style.display='block';
   es.innerHTML=`<div>${b.foe.n}${rs>=100?'<span class="sc kk"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .8-5.3 4.7 1.6 7.5L12 18.3 5.7 22l1.6-7.5L2 9.8 9 9z"/></svg>特効</span>':''}<button class="zb" data-zb="1">図鑑</button></div>`
    +(rs>=50?`<div class="bar lp"><i style="width:${Math.max(0,b.hp/b.foe.hp*100)}%"></i></div>`:'')+`<div class="sx">${chips(b)}</div>`}else es.style.display='none';
- $('#tdr').style.strokeDashoffset=163.4*(1-G.steps/LAMP);$('#tdt').textContent=G.steps;const oil=G.P.reduce((a,c)=>a+c.it.oil,0);$('#bTn').textContent=oil;$('#bTn').classList.toggle('z',!oil);
+ $('#tdr').style.strokeDashoffset=163.4*(1-G.steps/LAMP);$('#tdt').textContent=G.steps;badges();
+}
+// 右側ボタンのバッジ: 物資は二人の合計、「!」は実行できる地点
+let bdKey='';
+function badges(){if(!G||!G.P.length)return;
+ const n=['oil','food','water','stone'].map(k=>G.P.reduce((a,c)=>a+c.it[k],0)),k=G.x+','+G.y,can=G.mode=='explore'&&(MAP[G.y][G.x]=='S'||k in G.ch||!!G.gr[k]),key=n+','+can;
+ if(key==bdKey)return;bdKey=key;
+ ['bTn','bFon','bWan','bStn'].forEach((id,i)=>{const e=$('#'+id);e.textContent=n[i];e.classList.toggle('z',!n[i])});$('#bXn').hidden=!can;
+}
+// ボタンからの使用: 最大値がより減っているキャラに使う。持っていなければ相棒の分を使う
+function quickUse(k){
+ if(G.mode!='explore'||G.mv||G.over)return;
+ const[m,l]={food:['lpm','LP'],water:['spm','SP'],stone:['mpm','MP']}[k],[c,o]=[G.P[G.fr],G.P[1-G.fr]].sort((a,b)=>a[m]-b[m]);
+ if(!c.it[k]&&!o.it[k])return log(`${IT[k].n}が残っていない。`);
+ if(c[m]>=100)return log(`二人とも${l}の最大値は上限だ。`);
+ if(!c.it[k]){o.it[k]--;c.it[k]++}
+ consume(c,k);
+}
+/* ---- 手引書 ---- */
+function guideView(){
+ if(G.mode!='explore'||G.mv)return;G.mode='menu';
+ const bon=t=>t.b.map((v,i)=>v?`${KN[i]}+${v}`:'').filter(x=>x).join('、');
+ const items=ks=>ks.map(k=>[IT[k].n,`${USE[k]}。重さ${IT[k].w}。`+(SHOP.includes(k)?`道具屋で${IT[k].p}G。`:'')+(BOX[k]?`${BOX[k]}に1人${BMAX}個まで。`:'')]);
+ const gear=t=>Object.keys(IT).filter(k=>IT[k].t==t).map(k=>{const x=IT[k],fx=t=='bag'?`最大積載量+${x.cap}`+(x.sp?`、速力-${x.sp}`:''):(t=='weapon'?`${WCN[x.wc]}。`:'')+bon(x);return[x.n,`${fx}。重さ${x.w}。`+(SHOP.includes(k)?`店で${x.p}G。`:'店では買えない。')]});
+ const cats=[
+  ['パラメータ',[['LP','体力。0になると戦闘不能。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['SP','戦技で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る（過積載だと3減る）。'],['MP','魔法で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['WT（重量）','持ち物と装備の重さの合計。最大積載量は 5＋筋力×2＋リュックの容量。超えると過積載になり、戦闘時の速力が半分になる。'],['EXP（経験値）','レベル×15でレベルアップ。レベルが上がると能力値が伸びる。'],['筋力','剣の攻撃力と最大積載量に影響する。弓の攻撃力にも半分ほど関わる。'],['魔力','杖の攻撃力、魔法の威力と回復量に影響する。弓の攻撃力にも半分ほど関わる。'],['耐力','敵の物理攻撃のダメージを減らす。'],['気力','敵の魔法攻撃のダメージを減らす。'],['速力','行動順、回避、逃走の成功率に影響する。'],['耐性','物理・魔法・猛毒・出血・炎上の5種。弱点（1.5倍）、普通、軽減（0.7倍）、激減（0.3倍）、無効の5段階。']]],
+  ['アイテム',items(['oil','food','water','stone','herb','gem']).concat([['残骸','魔物が落とす素材。研究所に渡すと研究が進む。道具屋で売ることもできる。']])],
+  ['装備（武器）',gear('weapon')],['装備（防具）',gear('armor')],['装備（リュック）',gear('bag')],
+  ['スキル（戦技）',AS.filter(a=>a.t=='w').map(a=>[a.n,`${a.d}。SP${a.c}。剣か弓を装備して使う。戦技道場で${a.p}G。`])],
+  ['スキル（魔法）',AS.filter(a=>a.t=='m').map(a=>[a.n,`${a.d}。MP${a.c}。弓か杖を装備して使う。魔法道場で${a.p}G。`])],
+  ['パッシブスキル',PS.map(p=>[p.n,`${p.d}。修練場で${p.p}G。`])],
+  ['戦闘',[['隊列','前衛は敵に狙われやすい。後衛から剣で攻撃するとダメージが半分になる。'],['攻撃と防御','攻撃は装備した武器で行う。防御するとそのターンの被ダメージが半分になる。'],['逃走','速力が敵より高いほど成功しやすい。'],['猛毒','ターンの終わりに、最大LPに応じたダメージを受ける。'],['出血','行動のあとに、現在のLPに応じたダメージを受ける。'],['炎上','ターンの終わりにダメージを受け、敵の攻撃で受けるダメージも増える。']]],
+  ['職業',JOBS.map(j=>[j.n,`${j.d}。`+KN.map((n,i)=>n+j.s[i]).join(' ')+(j.p?`。職業斡旋所で${j.p}G。`:'。')])],
+  ['探索と施設',[['実行','拠点では施設を開く。宝箱や落とし物のある場所では開けたり拾ったりする。使えるときは「!」が出る。'],['灯火','油1つで25歩分、最大50歩分。消えていると、物理攻撃が外れることがある。'],['糧食・水・魔石','それぞれLP・SP・MPの最大値を30回復する。ボタンから使うと、最大値がより減っているキャラに使う。'],['記録','3つのスロットに保存できる。'],['武具屋・道具屋','武器と防具、物資とリュックを売買する。'],['研究所','残骸を渡して魔物を研究する。進むほど与えるダメージが増え、情報が分かる。'],['救護所','戦闘不能の仲間を蘇生する。']]]];
+ wopen('手引書','<p>名称を選ぶと説明が表示されます</p>',`<div class="inv gd">${cats.map(([t,l])=>`<h3>${t}</h3>`+l.map(([n,d])=>`<details><summary>${n}</summary><p>${d}</p></details>`).join('')).join('')}</div>`,
+  '<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
+ $('#wb').scrollTop=0;
 }
 function gainExp(n){log(`経験値 ${n} を得た。`);G.P.forEach(c=>{if(c.lp<=0)return;c.exp+=n;while(c.exp>=15*c.lv){c.exp-=15*c.lv;c.lv++;log(`${nm(c)}はレベル ${c.lv} に上がった！`)}})}
 function walk(){
@@ -627,14 +687,14 @@ function arrive(){
  const k=G.x+','+G.y;
  const t=MAP[G.y][G.x];
  if(t!='S'&&t!='E'){if(G.safe>0)G.safe--;else if(Math.random()<ENC_RATE)return startBattle(k)}
- if(k in G.ch)log('足元に宝箱がある。「探索」ボタンで開けられる。');
- else if(G.gr[k])log('足元に何かが落ちている。「探索」ボタンで拾える。');
- if(MAP[G.y][G.x]=='S')log('拠点だ。「探索」で武具屋・道具屋・研究所などを利用できる。');
+ if(k in G.ch)log('足元に宝箱がある。「実行」ボタンで開けられる。');
+ else if(G.gr[k])log('足元に何かが落ちている。「実行」ボタンで拾える。');
+ if(MAP[G.y][G.x]=='S')log('拠点だ。「実行」で武具屋・道具屋・研究所などを利用できる。');
  if(MAP[G.y][G.x]=='E'){G.over=true;end('階段を降りた','闇の底へ続く道が開けた。 撃破 '+G.kills+' 体 ／ '+G.P.map(c=>c.name+' Lv'+c.lv).join('・'))}
 }
 function gain(c,id){if(IT[id].t)c.gear.push(id);else c.it[id]++}
 function drop(f,k){
- for(const[id,pr]of f.drop){if(Math.random()<pr){(G.gr[k]=G.gr[k]||[]).push(id);log(`${f.n}は${IT[id].n}を落とした。「探索」で拾える。`)}}
+ for(const[id,pr]of f.drop){if(Math.random()<pr){(G.gr[k]=G.gr[k]||[]).push(id);log(`${f.n}は${IT[id].n}を落とした。「実行」で拾える。`)}}
  if(G.gr[k]){const[x,y]=k.split(',');if(!flags[y*N+ +x])flags[y*N+ +x]=3}
 }
 function explore(){
@@ -1004,6 +1064,7 @@ async function resolve(){
 /* ---- ループ ---- */
 let last=performance.now();
 function frame(now){
+ badges();
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(G.tw){const k=Math.min(1,(now-G.tw.s)/G.tw.d),e=1-Math.pow(1-k,3);G.yaw=G.tw.f+(G.tw.t-G.tw.f)*e;if(k>=1)G.tw=null}
  if(vj){G.yaw+=vj.x*2.2*dt;G.pitch=Math.max(-PM,Math.min(PM,G.pitch-vj.y*45*dt))}
@@ -1072,7 +1133,8 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;v=='sk'?skView():invView()}
  else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
-$('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;
+$('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;$('#bFo').onclick=()=>quickUse('food');$('#bWa').onclick=()=>quickUse('water');$('#bSt').onclick=()=>quickUse('stone');
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-st]').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);$('#'+x.dataset.st).hidden=!on}));
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openMenu(b.dataset.v,b.closest('[data-pos]').dataset.pos=='f'?G.fr:1-G.fr));
 mkPanels();['f','r'].forEach(p=>$('.pn.'+p).append($('#sb [data-pos='+p+']')));$('#sb').remove();init();requestAnimationFrame(frame);
 })();
