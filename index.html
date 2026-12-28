@@ -287,6 +287,7 @@ input{-webkit-user-select:text;user-select:text}
 #win.cat .wbox .wf>button.on{background:var(--p1);border-color:var(--ln);border-top-color:var(--p1);color:#fff}
 #win #ct button.xb{flex:0 0 50px;width:50px}
 #win{overflow:hidden}
+.ci{width:18px;height:18px;margin-right:6px;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -766,6 +767,11 @@ function nextWin(){
  box.animate([{transform:`translateX(${w}px)`},{transform:'translateX(0)'}],opt);
  setTimeout(()=>{old.remove();sliding=false},opt.duration);
 }
+// 分類アイコン: 物資=袋、消耗品=薬瓶、貴重品=宝石
+const CIC={sup:'<path d="M9 4h6l-2 4h-2zM11 8c-4 2-6 5-6 8 0 3 2 4 7 4s7-1 7-4c0-3-2-6-6-8z"/>',
+ con:'<path d="M10 3h4M11 3v6l-5 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>',
+ val:'<path d="M7 4h10l4 6-9 10-9-10zM3 10h18"/>'};
+const catIco=k=>`<svg class="ci" viewBox="0 0 24 24" role="img" aria-label="${CAT[k]}"><title>${CAT[k]}</title>${CIC[k]}</svg>`;
 function invView(){
  const c=G.P[G.vi],eq=G.vk=='eq',sk=G.sort[eq?'eq':'inv'],w=weight(c),m=maxW(c);
  let body,slots='';
@@ -775,7 +781,7 @@ function invView(){
   body=(gl.length?gl.map(({id,i})=>`<div class="row"><span>${ds(id)}<br><small class="pv">${pvw(c,i)}</small></span><span>${ib('data-e',i,'eq')}${ib('data-g','g:'+i,'pass')}${ib('data-x','g:'+i,'del')}</span></div>`).join(''):`<div class="row">${sk?'該当する装備品がない。':'入れ替えられる装備品がない。'}</div>`);
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
-  body=ks.map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<small style="margin:0 0 0 8px;color:var(--dim)">${CAT[IT[k].cat]}／1つ重さ${IT[k].w}</small><br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span>${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}</span></div>`).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
+  body=ks.map(k=>`<div class="row"><span>${catIco(IT[k].cat)}${IT[k].n} ×${c.it[k]}<small style="margin:0 0 0 4px;color:var(--dim)">［WT：${IT[k].w}］</small><br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span>${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}</span></div>`).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
