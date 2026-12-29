@@ -366,6 +366,14 @@ input{-webkit-user-select:text;user-select:text}
 .pn .sx{position:absolute;top:-13px;left:-5px;z-index:2;display:flex;gap:2px;margin:0;white-space:nowrap;pointer-events:none}
 .pn .sx:empty{display:none}
 .pn .sx .sc{background:#1a1a1e}
+/* タブ状ボタンは枠の幅いっぱい */
+.pn .bg{padding:0}
+#win .wf:empty{display:none}
+/* ショップの商品ボタン */
+#win .row.it.shop>.hd{min-height:52px;padding-right:12px}
+#win .row.it.shop .gp{font-weight:400;color:var(--fl);white-space:nowrap}
+#win .row.it.shop>.hd button.ib{border:0;background:#4a4a4a}
+#win .row.it.shop>.hd button.ib:disabled{opacity:.35}
 </style>
 </head>
 <body>
@@ -820,9 +828,9 @@ let redraw=null;
 function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.fr].map(i=>`<button data-sw="${i}"${i==G.vi?' class="on" aria-current="true"':''}>${G.P[i].name}</button>`).join(''):'';const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
  $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
- const cat=!!ch&&/data-so=/.test(ft||'');$('#win').classList.toggle('cat',cat);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
-  $('#ct').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6')+nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'));$('#ct').prepend($('#wf .xb'))}
- $('.wbox').classList.toggle('item',t=='持ち物'||t=='装備'||t=='スキル'||/data-so="par:/.test(ft||''));
+ const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||t=='拠点';$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
+  $('#ct').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6')+nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'));$('#ct').prepend($('#wf .xb'))}else if(full)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));
+ $('.wbox').classList.toggle('item',full&&!cat||t=='持ち物'||t=='装備'||t=='スキル'||/data-so="par:/.test(ft||''));
  $('#win').style.display='flex';bd.scrollTop=st}
 const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].map(k=>eff(c,k)).concat(maxW(c)),b=f();
  c.slot[t]=id;recalc(c);const a=f();c.slot[t]=old;recalc(c);
@@ -906,14 +914,25 @@ function armsStat(c,id,gi){
  return wt+`<div class="bx">${[0,1,2,3,4].map(i=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,aft.eq[i]);
   return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b>${chg(now.p[i],aft.p[i])}</b></div>`}).join('')}</div>`;
 }
+// 装備の種類アイコン（消耗品などは分類アイコン）
+const GIC={sword:['剣','<path d="M20 4l-10 10M20 4h-5M20 4v5M6 12l6 6M8 16l-4 4"/>'],
+ bow:['弓','<path d="M7 3c13 4 13 14 0 18M7 3v18M3 12h12"/>'],
+ staff:['杖','<path d="M5 21l9-12"/><circle cx="16.5" cy="6" r="3.5"/>'],
+ armor:['鎧','<path d="M8 3l4 3 4-3 5 4-3 4v10H6V11L3 7z"/>'],
+ bag:['革鞄','<path d="M6 9h12l1 11H5zM9 9a3 3 0 0 1 6 0M9 14h6"/>']};
+function gico(id){const t=IT[id],g=GIC[t.t=='weapon'?t.wc:t.t];
+ return g?`<svg class="ci" viewBox="0 0 24 24" role="img" aria-label="${g[0]}"><title>${g[0]}</title>${g[1]}</svg>`:catIco(CIC[t.cat]?t.cat:'val')}
 function shopView(kind){
  G.where=kind;const arms=kind=='arms',c=G.P[G.vi],buy=G.stab!='sell',sel=buy&&arms?G.sel:null;
  const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p>`+(arms?armsStat(c,sel):wtg(c)+boxes(c));
- const dm=t=>`<small style="margin:0;color:var(--dim)">${t}</small>`,pr=t=>`<small style="margin:0;color:var(--fl)">${t}</small>`;
+ const desc=id=>{const t=IT[id];return t.t?[t.wc?WCN[t.wc]:'',...(t.b||[]).map((v,i)=>v?KN[i]+'+'+v:''),t.cap?'積載+'+t.cap:'',t.sp?'速力-'+t.sp:''].filter(Boolean).join('／'):USE[id]||'研究に使う素材。'};
+ const row=(key,id,own,price,btn)=>{const open=G.isel==G.vi+':'+key,ex=open&&G.ih;
+  return `<div class="row it shop${open?' open':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${gico(id)}${IT[id].n}<small${ex?' class="ex"':''}>［${ex?desc(id):'WT：'+IT[id].w}］</small>${own?`<small>${own}個</small>`:''}</span><b class="gp">${price}G</b>${btn}</div>`
+   +(open?`<div class="act${G.fresh?' anim':''}">${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
  let body;
- if(buy)body=SHOP.filter(id=>isArm(id)==arms).map(id=>{const t=IT[id];return `<div class="row${sel==id?' sel':''}"${arms?` data-pv="${id}"`:''}><span>${t.t?ds(id):t.n+'<br>'+dm(USE[id])}<br>${pr(t.p+'G')}${BOX[id]?dm(`　${BOX[id]} ${c.it[id]}/${BMAX}`):''}</span>${ib('data-bu',id,'buy',G.gold<t.p||full(c,id))}</div>`}).join('');
- else body=(arms?'':CONS.filter(k=>c.it[k]).map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<br>${pr('売値 '+sp(k)+'G')}</span>${ib('data-se','c:'+k,'sell')}</div>`).join(''))
-  +c.gear.map((id,i)=>isArm(id)==arms?`<div class="row"><span>${ds(id)}<br>${pr('売値 '+sp(id)+'G')}</span>${ib('data-se','g:'+i,'sell')}</div>`:'').join('')||'<div class="row">売れる物がない。</div>';
+ if(buy)body=SHOP.filter(id=>isArm(id)==arms).map(id=>row('b:'+id,id,0,IT[id].p,ib('data-bu',id,'buy',G.gold<IT[id].p||full(c,id)))).join('');
+ else body=(arms?'':CONS.filter(k=>c.it[k]).map(k=>row('s:c:'+k,k,c.it[k],sp(k),ib('data-se','c:'+k,'sell'))).join(''))
+  +c.gear.map((id,i)=>isArm(id)==arms?row('s:g:'+i,id,0,sp(id),ib('data-se','g:'+i,'sell')):'').join('')||'<div class="row">売れる物がない。</div>';
  wopen(arms?'武具屋':'道具屋',hd,`<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="so${buy?' on':''}" data-ft="buy">購入</button><button class="so${buy?'':' on'}" data-ft="sell">売却</button>`,cfBar(kind),()=>shopView(kind));
 }
 function buyItem(id){G.sel=null;const t=IT[id],c=G.P[G.vi];if(full(c,id))return log(`${BOX[id]}はいっぱいだ。`);if(G.gold<t.p)return log('所持金が足りない。');G.gold-=t.p;gain(c,id);log(`${t.n}を購入した。（${t.p}G）${nm(c)}が受け取った。`);hud()}
@@ -1245,10 +1264,10 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.b!==undefined){$('#win').style.display='none';act('item',d.b)}
  else if(d.u!==undefined){d.u=='oil'?useOil(c):useItem(c,d.u)}
  else if(d.pv!==undefined){G.sel=d.pv;if(G.cf&&G.cf.a!=d.pv)G.cf=null;shopView('arms')}
-  else if(d.f!==undefined){G.cf=null;G.sel=null;G.stab='buy';VW[d.f]?VW[d.f]():baseView()}
+  else if(d.f!==undefined){G.cf=null;G.sel=null;G.stab='buy';G.isel=null;VW[d.f]?VW[d.f]():baseView()}
  else if(d.bu!==undefined){if(isArm(d.bu))G.sel=d.bu;G.cf={v:G.where,k:'buy',a:d.bu,m:`${IT[d.bu].n}を ${IT[d.bu].p}G で購入しますか？`};VW[G.where]()}
  else if(d.se!==undefined){const[t,v]=d.se.split(':'),id=t=='c'?v:c.gear[+v];G.cf={v:G.where,k:'sell',a:d.se,m:`${IT[id].n}を ${sp(id)}G で売却しますか？`};VW[G.where]()}
- else if(d.ft!==undefined){G.cf=null;G.sel=null;G.stab=d.ft;VW[G.where]()}
+ else if(d.ft!==undefined){G.cf=null;G.sel=null;G.isel=null;G.stab=d.ft;VW[G.where]()}
  else if(d.sw!==undefined){G.cf=null;G.sel=null;G.vi=+d.sw;redraw&&redraw()}
  else if(d.lb!==undefined){const i=+d.lb;G.cf={v:'lab',k:'give',a:i,m:`${IT['rem'+i].n}を1個、研究所に渡しますか？（${FOES[i].n}の研究 +${FOES[i].rp}%）`};labView()}
  else if(d.pl!==undefined){const p=PSI[d.pl];G.cf={v:'dojo',k:'learn',a:d.pl,m:`${nm(G.P[G.vi])}が「${p.n}」を ${p.p}G で習得しますか？（習得すると解除できません）`};dojoView()}
@@ -1264,8 +1283,8 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.zl!==undefined)zkList();
  else if(d.o!==undefined){G.isel=null;unequip(c,d.o);invView()}
  else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;G.isel=null;if(v=='par'){parView();$('#wb').scrollTop=0}else v=='sk'?skView():invView()}
- else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;G.fresh=true;({par:parView,sk:skView}[G.vk]||invView)();G.fresh=false}
- else if(d.hp!==undefined){G.ih=!G.ih;({par:parView,sk:skView}[G.vk]||invView)()}
+ else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;if(d.iv.startsWith('b:'))G.sel=G.isel&&isArm(d.iv.slice(2))?d.iv.slice(2):null;if(G.cf&&'b:'+G.cf.a!=d.iv)G.cf=null;G.fresh=true;redraw&&redraw();G.fresh=false}
+ else if(d.hp!==undefined){G.ih=!G.ih;redraw&&redraw()}
  else{G.isel=null;if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
 $('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;$('#bFo').onclick=()=>quickUse('food');$('#bWa').onclick=()=>quickUse('water');$('#bSt').onclick=()=>quickUse('stone');
