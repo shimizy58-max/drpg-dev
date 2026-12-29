@@ -381,6 +381,10 @@ input{-webkit-user-select:text;user-select:text}
 /* 右側ボタンの通知は同じ色 */
 #app .side .bd,#app .side .bd.z{background:#e0932f!important}
 .pn .dr{margin-top:8px}
+/* ステータス枠の角R。戦闘中はボタンがないので四隅とも丸める */
+.pn .pf{border-radius:6px 6px 0 0}
+#app[data-m=battle] .pn .pf{border-radius:6px}
+#win .row.it>.act button[data-sk]:not(.ib){width:auto;min-width:64px;height:44px;border:0;border-radius:0 0 6px 6px;background:#3a3a3a;padding:0 10px}
 </style>
 </head>
 <body>
@@ -414,9 +418,9 @@ input{-webkit-user-select:text;user-select:text}
    </div>
  </div>
  <div id="bt4">
-  <button data-a="atk">攻撃<small>1</small></button><button data-a="def">防御<small>2</small></button>
-  <button data-a="skill">戦技<small>3</small></button><button data-a="mag">魔法<small>4</small></button>
-  <button data-a="item">道具<small>5</small></button><button data-a="run">逃走<small>6</small></button><button data-a="swap">隊列交代<small>7</small></button>
+  <button data-a="atk">攻撃</button><button data-a="def">防御</button>
+  <button data-a="skill">戦技</button><button data-a="mag">魔法</button>
+  <button data-a="item">道具</button><button data-a="run">逃走</button><button data-a="swap">隊列交代</button>
  </div>
 </div>
 </div>
@@ -425,7 +429,7 @@ input{-webkit-user-select:text;user-select:text}
 (()=>{
 const $=s=>document.querySelector(s),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const MAP=["####################", "#S....#T..#...#...##", "#####.###.#.#.#.#.##", "#...#...#.#.#...#E##", "#.#.###.#.#.#####.##", "#T#.#...#.#...#...##", "###.#.###.###.#.#.##", "#...#.#.#.....#.#T##", "#.###.#.#.#####.####", "#.....#.#.#...#...##", "#.#.###.#.#.#.###.##", "#.#.....#.#.#.#...##", "#.###.###.#.#.#.#.##", "#...#.......#.#.#.##", "###.#.#######.#.#.##", "#...#...#.......#.##", "#.#####.#.#######.##", "#.........#T......##", "####################", "####################"];
-const PM=54,N=20,TS=64,W=400,FOV=.85,TL=25,LAMP=50,Q=Math.PI/2,TAU=Math.PI*2;
+const PM=54,N=20,TS=64,W=400,FOV=.62,TL=25,LAMP=50,Q=Math.PI/2,TAU=Math.PI*2;
 const FOES=[
  {n:'亡者',hp:30,a:[9,14],t:0,k:'m',spd:2,exp:12,drop:[['water',.6],['rem0',.8]],r:[4,1,5,5,1],ps:'poison',p:[1,4,2,4,2],rp:5},
  {n:'骸骨兵',hp:40,a:[11,17],t:1,k:'p',spd:3,exp:16,drop:[['cart',.7],['rem1',.8]],r:[3,2,5,5,2],ps:'bleed',p:[4,1,4,1,3],rp:5},
@@ -666,7 +670,7 @@ function glowDrops(px,py,dx,dy,plx,ply,hz){
  const ks=Object.keys(G.gr||{});if(!ks.length)return;
  const t=performance.now()/1000,inv=1/(plx*dy-dx*ply);
  ctx.save();ctx.globalCompositeOperation='lighter';
- if(G.gr[(px|0)+','+(py|0)]){const a=.4+.25*Math.sin(t*4),g=ctx.createRadialGradient(W/2,VH,0,W/2,VH,VH*.7);
+ if(G.gr[(px|0)+','+(py|0)]){const a=.4+.25*Math.sin(t*4),g=ctx.createRadialGradient(W/2,VH*1.15,0,W/2,VH*1.15,VH*.7);
   g.addColorStop(0,`rgba(255,225,150,${a})`);g.addColorStop(.5,`rgba(255,180,80,${a*.35})`);g.addColorStop(1,'rgba(255,160,60,0)');
   ctx.fillStyle=g;ctx.fillRect(0,VH*.3,W,H)}
  for(const k of ks){
@@ -674,7 +678,7 @@ function glowDrops(px,py,dx,dy,plx,ply,hz){
   if(ty<.3||ty>16)continue;
   const X=(W/2)*(1+tx/ty);if(X<-40||X>W+40)continue;
   if(zb[Math.max(0,Math.min(W-1,X|0))]<ty-.4)continue;
-  const Y=hz+(VH/2)/ty,r=Math.max(5,VH/ty*.24),a=.55+.35*Math.sin(t*4);
+  const r=Math.max(5,VH/ty*.24),Y=hz+(VH/2)/ty+r*.5,a=.55+.35*Math.sin(t*4);
   const g=ctx.createRadialGradient(X,Y,0,X,Y,r);
   g.addColorStop(0,`rgba(255,238,170,${a})`);g.addColorStop(.4,`rgba(255,190,90,${a*.45})`);g.addColorStop(1,'rgba(255,160,60,0)');
   ctx.fillStyle=g;ctx.fillRect(X-r,Y-r,r*2,r*2);
@@ -835,7 +839,7 @@ let redraw=null;
 function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.fr].map(i=>`<button data-sw="${i}"${i==G.vi?' class="on" aria-current="true"':''}>${G.P[i].name}</button>`).join(''):'';const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
  $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
- const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||['拠点','研究所','修練場','戦技道場','魔法道場','救護所','職業斡旋所'].includes(t);$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
+ const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||['拠点','研究所','修練場','戦技道場','魔法道場','救護所','職業斡旋所','戦技','魔法','道具'].includes(t);$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
   $('#ct').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6')+nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'));$('#ct').prepend($('#wf .xb'))}else if(full)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));
  $('.wbox').classList.toggle('item',full&&!cat||t=='持ち物'||t=='装備'||t=='スキル'||/data-so="par:/.test(ft||''));
  $('#win').style.display='flex';bd.scrollTop=st}
@@ -897,8 +901,9 @@ const boxes=c=>`<div class="bx">${Object.entries(BOX).map(([k,l])=>`<div class="
 function battleItems(){
  const c=G.P[G.b.cur],ks=CONS.filter(k=>c.it[k]&&IT[k].cat!='val');
  wopen('道具',`<p>${nm(c)}の持ち物（自分の持ち物のみ使えます）</p>`,
-  `<div class="inv">${ks.length?ks.map(k=>`<div class="row"><span>${IT[k].n} ×${c.it[k]}<br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span>${ib('data-b',k,'use')}</div>`).join(''):'<div class="row">使える道具がない。</div>'}</div>`,
+  `<div class="inv">${ks.length?ks.map(k=>frow('bi:'+k,catIco(IT[k].cat)+IT[k].n,'',c.it[k],ib('data-b',k,'buy'),USE[k])).join(''):'<div class="row">使える道具がない。</div>'}</div>`,
   '<button class="xb bk" data-c="bclose" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>');
+ redraw=battleItems;
 }
 const rrow=(c,i)=>{const v=resv(c,i);return `<div class="pr"><span>${RN[i]}</span><span class="cells c5">${'<i class="b"></i>'.repeat(v)+'<i></i>'.repeat(5-v)}</span><b>${v} ${RL[v]}</b></div>`};
 const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
@@ -990,8 +995,10 @@ function skPick(a){
  const rows=c.sl.filter(id=>ASI[id].t==t).map(id=>{const s=ASI[id];let btn,err='';
   if(s.tg=='a'||s.tg=='k')btn=G.P.map((x,i)=>{const e=skCan(c,s,i);if(!err&&e&&i==b.cur)err=e;return `<button data-sk="${id}:${i}"${e?' disabled':''}>${rear(x)?'後衛':'前衛'}${i==b.cur?'（自分）':''}</button>`}).join('');
   else{const tg=s.tg=='s'?b.cur:undefined;err=skCan(c,s,tg);btn=ib('data-sk',tg===undefined?id:id+':'+tg,'use',!!err)}
-  return `<div class="row"><span><b>${s.n}</b>　<small style="margin:0;color:var(--fl)">${t=='w'?'SP':'MP'}${acost(c,s)}</small><br><small style="margin:0;color:var(--dim)">${s.d}</small>${err&&s.tg!='a'&&s.tg!='k'?`<br><small style="margin:0;color:#c85a4a">${err}</small>`:''}</span><span>${btn}</span></div>`}).join('');
+  const who=s.tg=='a'||s.tg=='k',cost=(t=='w'?'SP：':'MP：')+acost(c,s)+(err&&!who?' / '+err:'');
+  return frow('bs:'+id,s.n,cost,'',btn,s.d)}).join('');
  wopen(t=='w'?'戦技':'魔法',`<p>${nm(c)}（武器：${WCN[wcat(c)]}）</p>`,`<div class="inv">${rows||'<div class="row" style="color:var(--dim)">セットされている技がない。（探索中に「スキル」ボタンでセットできる）</div>'}</div>`,'<button class="xb bk" data-c="bclose" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>');
+ redraw=()=>skPick(a);
 }
 function psView(){}
 function frow(key,name,extra,price,btns,desc){const open=G.isel==G.vi+':'+key,ex=open&&G.ih&&desc;
@@ -1089,9 +1096,9 @@ function hitFoe(d,msg){const b=G.b;b.hp-=d;b.fl=.3;b.sh=.25;log(`${msg} ${d} の
 function act(a,k,tg){
  const b=G.b;if(G.mode!='battle'||b.busy||G.over||b.dying||b.cur<0||locked())return;
  const c=G.P[b.cur];
- if(a=='item'&&!k)return battleItems();
+ if(a=='item'&&!k){G.isel=null;return battleItems()}
  if(a=='item'&&!c.it[k])return log('その道具を持っていない。');
- if((a=='skill'||a=='mag')&&!k)return skPick(a);
+ if((a=='skill'||a=='mag')&&!k){G.isel=null;return skPick(a)}
  if(a=='skill'||a=='mag'){const e=skCan(c,ASI[k],tg);if(e)return log(e)}
  if(a=='swap'){G.fr=1-G.fr;log(`隊列を入れ替えた。前衛は${G.P[G.fr].name}。`);slidePanels()}
  $('#win').style.display='none';b.q.push({i:b.cur,cmd:a,k,tg});nextChoose();lockCmd(350);
