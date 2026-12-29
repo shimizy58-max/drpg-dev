@@ -374,6 +374,8 @@ input{-webkit-user-select:text;user-select:text}
 #win .row.it.shop .gp{font-weight:400;color:var(--fl);white-space:nowrap}
 #win .row.it.shop>.hd button.ib{border:0;background:#4a4a4a}
 #win .row.it.shop>.hd button.ib:disabled{opacity:.35}
+#win .row.it.shop>.hd{padding-right:18px}
+#win .row.it.lab.idle{cursor:default}
 </style>
 </head>
 <body>
@@ -819,7 +821,7 @@ function openMenu(kind,idx){
  G.vi=idx;G.vk=kind;G.mode='menu';G.sort={inv:'',eq:'',sk:'',par:'st'};G.isel=null;kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
 }
 const IC={help:'<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.5"/>',use:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
- pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M3 5h3l2 10h10l2-7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',sell:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10a2.5 1.8 0 0 1 5 0c0 2-5 1.5-5 3.6a2.5 1.8 0 0 0 5 0"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',job:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',heal:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',ps:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
+ pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',sell:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',job:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',heal:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',ps:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
 const LB={help:'説明',use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す',buy:'購入',sell:'売却',give:'研究に渡す',learn:'習得',heal:'蘇生',job:'転職'};
 const ib=(a,v,k,d)=>`<button class="ib" ${a}="${v}"${d?' disabled':''} aria-label="${LB[k]}" title="${LB[k]}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const ico=k=>`<svg class="ei" viewBox="0 0 24 24">${IC[k]}</svg>`;
@@ -828,7 +830,7 @@ let redraw=null;
 function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.fr].map(i=>`<button data-sw="${i}"${i==G.vi?' class="on" aria-current="true"':''}>${G.P[i].name}</button>`).join(''):'';const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
  $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
- const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||t=='拠点';$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
+ const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||t=='拠点'||t=='研究所';$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
   $('#ct').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6')+nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'));$('#ct').prepend($('#wf .xb'))}else if(full)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));
  $('.wbox').classList.toggle('item',full&&!cat||t=='持ち物'||t=='装備'||t=='スキル'||/data-so="par:/.test(ft||''));
  $('#win').style.display='flex';bd.scrollTop=st}
@@ -927,8 +929,8 @@ function shopView(kind){
  const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p>`+(arms?armsStat(c,sel):wtg(c)+boxes(c));
  const desc=id=>{const t=IT[id];return t.t?[t.wc?WCN[t.wc]:'',...(t.b||[]).map((v,i)=>v?KN[i]+'+'+v:''),t.cap?'積載+'+t.cap:'',t.sp?'速力-'+t.sp:''].filter(Boolean).join('／'):USE[id]||'研究に使う素材。'};
  const row=(key,id,own,price,btn)=>{const open=G.isel==G.vi+':'+key,ex=open&&G.ih;
-  return `<div class="row it shop${open?' open':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${gico(id)}${IT[id].n}<small${ex?' class="ex"':''}>［${ex?desc(id):'WT：'+IT[id].w}］</small>${own?`<small>${own}個</small>`:''}</span><b class="gp">${price}G</b>${btn}</div>`
-   +(open?`<div class="act${G.fresh?' anim':''}">${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
+  return `<div class="row it shop${open?' open':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${gico(id)}${IT[id].n}<small${ex?' class="ex"':''}>［${ex?desc(id):'WT：'+IT[id].w}］</small>${own?`<small>${own}個</small>`:''}</span><b class="gp">${price}G</b></div>`
+   +(open?`<div class="act${G.fresh?' anim':''}">${btn}${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
  let body;
  if(buy)body=SHOP.filter(id=>isArm(id)==arms).map(id=>row('b:'+id,id,0,IT[id].p,ib('data-bu',id,'buy',G.gold<IT[id].p||full(c,id)))).join('');
  else body=(arms?'':CONS.filter(k=>c.it[k]).map(k=>row('s:c:'+k,k,c.it[k],sp(k),ib('data-se','c:'+k,'sell'))).join(''))
@@ -938,9 +940,9 @@ function shopView(kind){
 function buyItem(id){G.sel=null;const t=IT[id],c=G.P[G.vi];if(full(c,id))return log(`${BOX[id]}はいっぱいだ。`);if(G.gold<t.p)return log('所持金が足りない。');G.gold-=t.p;gain(c,id);log(`${t.n}を購入した。（${t.p}G）${nm(c)}が受け取った。`);hud()}
 function sellItem(x){const c=G.P[G.vi],[t,v]=x.split(':');let id;if(t=='c'){id=v;c.it[id]--}else id=c.gear.splice(+v,1)[0];G.gold+=sp(id);log(`${IT[id].n}を売った。（+${sp(id)}G）`);hud()}
 function labView(){
- const rows=FOES.map((f,i)=>{const n=G.P.reduce((a,c)=>a+c.it['rem'+i],0),rs=G.rs[i],ok=G.seen[i]||n>0;
-  return `<div class="row"><span style="flex:1">${ok?f.n:'？？？'}　研究 <b class="cw">${rs}</b>%<div class="bar xp" style="margin:4px 8px 4px 0"><i style="width:${rs}%"></i></div><small style="margin:0;color:var(--dim)">${ok?`1個につき +${f.rp}%${rs>=100?'（研究完了：残骸は道具屋で売却）':''}`:'未遭遇'}</small></span><span class="cn">×${n}</span><span>${ib('data-lb',i,'give',rs>=100||!n)}</span></div>`}).join('');
- wopen('研究所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="inv">${rows}</div><p style="font-size:13px;color:var(--dim);margin:10px 0 0">残骸を渡すと、その敵の研究が進みます（最大100%）。研究が進むと、その敵に与えるダメージが最大1.5倍になります。50%で敵のLPゲージ、100%で特効アイコンが戦闘画面に出ます。残骸の売却は、道具屋の売却で行います。</p>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('lab'));
+ const rows=FOES.map((f,i)=>{const n=G.P.reduce((a,c)=>a+c.it['rem'+i],0),rs=G.rs[i],seen=G.seen[i]||n>0,can=rs<100&&n>0,sel=G.cf&&G.cf.v=='lab'&&+G.cf.a==i;
+  return `<div class="row it lab${sel?' open':''}${can?'':' idle'}"${can?` data-lb="${i}" role="button" tabindex="0"`:''}><div class="hd"><span class="nm">${catIco(CIC[IT['rem'+i].cat]?IT['rem'+i].cat:'val')}${seen?f.n:'？？？'}<small>［${seen?'遭遇済':'未遭遇'} / 研究 ${rs}%］</small></span><b class="qt">${n}</b></div></div>`}).join('');
+ wopen('研究所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="inv">${rows}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('lab'));
 }
 const holder=i=>G.P.find(c=>c.it['rem'+i]>0);
 function labGive(i){const c=holder(i);if(!c||G.rs[i]>=100)return;c.it['rem'+i]--;G.rs[i]=Math.min(100,G.rs[i]+FOES[i].rp);log(`${IT['rem'+i].n}を研究所に渡した。${FOES[i].n}の研究が ${G.rs[i]}% になった。`);hud()}
@@ -1235,6 +1237,7 @@ cv.addEventListener('pointermove',e=>{if(drag===null)return;G.yaw+=(e.clientX-dr
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=null));
 addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName=='INPUT')return;
+ if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&e.target.dataset.lb!==undefined){e.preventDefault();e.target.click();return}
  if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&e.target.dataset.iv!==undefined){e.preventDefault();const k=e.target.dataset.iv;e.target.click();const n=$('#wb [data-iv="'+k+'"]');n&&n.focus();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(k=='a'||k=='d'){if(!e.repeat)rot(k=='a'?-1:1);e.preventDefault()}
