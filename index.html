@@ -347,6 +347,14 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox .g,#win .wbox .pr,#win .wbox .g.pw{grid-template-columns:var(--lw) minmax(0,1fr) var(--lw)}
 #win .wbox .g>span:first-child,#win .wbox .pr>span:first-child{text-align:right}
 #win .wbox .g>:last-child,#win .wbox .pr>:last-child{text-align:left;justify-self:start;white-space:nowrap}
+/* 職業は中央の左側、レベルは中央の右側 */
+#win .wb .inv>p.job{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+#win .wb .inv>p.job>span:first-child{text-align:right}
+#win .wb .inv>p.job>span:last-child{text-align:left}
+/* ゲージ群・装備欄・候補枠の間はどれも24px */
+#win.cat .wbox .wb{margin-top:24px}
+#win.cat .wbox .wh{padding-bottom:0;margin-bottom:0}
+#win.cat .wbox.item .wh .slots{margin-top:12px}
 </style>
 </head>
 <body>
@@ -803,7 +811,7 @@ function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
  const cat=!!ch&&/data-so=/.test(ft||'');$('#win').classList.toggle('cat',cat);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
   $('#ct').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6')+nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'));$('#ct').prepend($('#wf .xb'))}
- $('.wbox').classList.toggle('item',t=='持ち物'||t=='装備'||/data-so="par:/.test(ft||''));
+ $('.wbox').classList.toggle('item',t=='持ち物'||t=='装備'||t=='スキル'||/data-so="par:/.test(ft||''));
  $('#win').style.display='flex';bd.scrollTop=st}
 const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].map(k=>eff(c,k)).concat(maxW(c)),b=f();
  c.slot[t]=id;recalc(c);const a=f();c.slot[t]=old;recalc(c);
@@ -930,8 +938,11 @@ function zkDetail(i){
 }
 function skView(){
  const c=G.P[G.vi],ft=G.sort.sk||'',wc=wcat(c);
- const row=(a,on)=>`<div class="row"><span>${on?ico('eq'):''}<b>${a.n}</b>　<small style="margin:0;color:var(--fl)">${a.t=='w'?'戦技':'魔法'}／${a.t=='w'?'SP':'MP'}${acost(c,a)}</small><br><small style="margin:0;color:var(--dim)">${a.d}</small></span><span>${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=5)}</span></div>`;
- const slots=[0,1,2,3,4].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row"><span style="color:var(--dim)">（空きスロット）</span></div>`).join('');
+ // 装備と同じ行ボタン。？で消費量と説明を切り替える
+ const row=(a,on)=>{const key=(on?'sl:':'as:')+a.id,open=G.isel==G.vi+':'+key,ex=open&&G.ih,cost=(a.t=='w'?'戦技／SP':'魔法／MP')+acost(c,a);
+  return `<div class="row it${open?' open':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${a.n}<small${ex?' class="ex"':''}>［${ex?a.d:cost}］</small></span></div>`
+   +(open?`<div class="act${G.fresh?' anim':''}">${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=5)}${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
+ const slots=[0,1,2,3,4].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`).join('');
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
  wopen('スキル',`<p>セット中 <b class="cw">${c.sl.length}</b> / 5　（武器：${WCN[wc]}）</p><p>戦技は剣か弓、魔法は弓か杖を装備しているときに使えます。</p>`+`<div class="inv slots">${slots}</div>`,
   `<div class="inv">${rest}</div>`,
@@ -1231,8 +1242,8 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.pa!==undefined){const a=ASI[d.pa];G.cf={v:G.where,k:'learnA',a:d.pa,m:`${nm(G.P[G.vi])}が「${a.n}」を ${a.p}G で購入しますか？`};VW[G.where]()}
  else if(d.jb!==undefined){const j=JOBS.find(x=>x.n==d.jb);G.cf={v:'agency',k:'job',a:d.jb,m:`${G.P[G.vi].name}を「${j.n}」に転職させますか？（${j.p}G／パラメータは${j.n}の基礎値になります）`};agencyView()}
  else if(d.rv!==undefined){const c2=G.P[+d.rv];G.cf={v:'clinic',k:'revive',a:+d.rv,m:`${nm(c2)}を ${rvPrice(c2)}G で蘇生しますか？`};clinicView()}
- else if(d.sa!==undefined){if(c.sl.length<5&&c.as.includes(d.sa)&&!c.sl.includes(d.sa))c.sl.push(d.sa);skView()}
- else if(d.sd!==undefined){c.sl=c.sl.filter(x=>x!=d.sd);skView()}
+ else if(d.sa!==undefined){if(c.sl.length<5&&c.as.includes(d.sa)&&!c.sl.includes(d.sa))c.sl.push(d.sa);G.isel=null;skView()}
+ else if(d.sd!==undefined){c.sl=c.sl.filter(x=>x!=d.sd);G.isel=null;skView()}
  else if(d.sk!==undefined){const[id,tg]=d.sk.split(':');$('#win').style.display='none';act(G.pk,id,tg===undefined?undefined:+tg)}
  else if(d.ok!==undefined){const f=G.cf;G.cf=null;if(f){if(f.k=='buy')buyItem(f.a);else if(f.k=='sell')sellItem(f.a);else if(f.k=='learn')learnPs(f.a);else if(f.k=='learnA')learnAs(f.a);else if(f.k=='revive')reviveAt(f.a);else if(f.k=='job')changeJob(f.a);else labGive(f.a);VW[f.v]()}}
  else if(d.no!==undefined){const v=G.cf&&G.cf.v;G.cf=null;G.sel=null;(VW[v]||VW.tools)()}
@@ -1240,8 +1251,8 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.zl!==undefined)zkList();
  else if(d.o!==undefined){G.isel=null;unequip(c,d.o);invView()}
  else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;G.isel=null;if(v=='par'){parView();$('#wb').scrollTop=0}else v=='sk'?skView():invView()}
- else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;G.fresh=true;invView();G.fresh=false}
- else if(d.hp!==undefined){G.ih=!G.ih;invView()}
+ else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;G.fresh=true;(G.vk=='sk'?skView:invView)();G.fresh=false}
+ else if(d.hp!==undefined){G.ih=!G.ih;(G.vk=='sk'?skView:invView)()}
  else{G.isel=null;if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
 $('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;$('#bFo').onclick=()=>quickUse('food');$('#bWa').onclick=()=>quickUse('water');$('#bSt').onclick=()=>quickUse('stone');
