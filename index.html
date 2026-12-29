@@ -288,6 +288,14 @@ input{-webkit-user-select:text;user-select:text}
 #win #ct button.xb{flex:0 0 50px;width:50px}
 #win{overflow:hidden}
 .ci{width:18px;height:18px;margin-right:6px;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 持ち物の行: 所持数は右端、押すと操作が開く */
+#win .row.it{flex-wrap:wrap;cursor:pointer;min-height:44px;column-gap:8px}
+#win .row.it>.nm{display:block;flex:1;min-width:0}
+#win .row.it>.nm small{margin:0 0 0 4px;color:var(--dim);white-space:nowrap}
+#win .row.it>.qt{font-weight:400;text-align:right;color:var(--tx)}
+#win .row.it.open>.nm,#win .row.it.open>.qt{color:#fff}
+#win .row.it>.act{display:flex;gap:8px;justify-content:flex-end;width:100%;padding-bottom:4px}
+#win .row.it>.ds{width:100%;margin:0;padding:0 0 6px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -730,11 +738,11 @@ function pickUp(k){
 const ds=id=>{const t=IT[id];return `${t.n}（重さ${t.w}${t.cap?`／積載+${t.cap}`:''}${t.sp?`／速力-${t.sp}`:''}${t.wc?'／'+({sword:'剣',bow:'弓',staff:'杖'})[t.wc]:''}${t.b?'／'+t.b.map((v,i)=>v?KN[i]+'+'+v:'').filter(Boolean).join(' '):''}）`};
 function openMenu(kind,idx){
  if(G.mode!='explore'||G.mv||!G.P.length)return;
- G.vi=idx;G.vk=kind;G.mode='menu';G.sort={inv:'',eq:'',sk:'',par:'st'};kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
+ G.vi=idx;G.vk=kind;G.mode='menu';G.sort={inv:'',eq:'',sk:'',par:'st'};G.isel=null;kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
 }
-const IC={use:'<path d="M8 5v14l11-7z"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+const IC={help:'<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.5"/>',use:'<path d="M8 5v14l11-7z"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
  pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M3 5h3l2 10h10l2-7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',sell:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10a2.5 1.8 0 0 1 5 0c0 2-5 1.5-5 3.6a2.5 1.8 0 0 0 5 0"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',job:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',heal:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',ps:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
-const LB={use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す',buy:'購入',sell:'売却',give:'研究に渡す',learn:'習得',heal:'蘇生',job:'転職'};
+const LB={help:'説明',use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す',buy:'購入',sell:'売却',give:'研究に渡す',learn:'習得',heal:'蘇生',job:'転職'};
 const ib=(a,v,k,d)=>`<button class="ib" ${a}="${v}"${d?' disabled':''} aria-label="${LB[k]}" title="${LB[k]}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const ico=k=>`<svg class="ei" viewBox="0 0 24 24">${IC[k]}</svg>`;
 // ch を渡すと、枠の下に主人公の切り替えタブを出す（ch は再描画の関数）
@@ -755,7 +763,7 @@ let sliding=false;
 function nextWin(){
  if(sliding)return;
  const order=['par','inv','eq','sk'],k=order[(order.indexOf(G.vk)+1)%order.length],box=$('.wbox'),
-  show=()=>{G.vk=k;G.sort={inv:'',eq:'',sk:'',par:'st'};({par:parView,inv:invView,eq:invView,sk:skView})[k]();$('#wb').scrollTop=0};
+  show=()=>{G.vk=k;G.sort={inv:'',eq:'',sk:'',par:'st'};G.isel=null;({par:parView,inv:invView,eq:invView,sk:skView})[k]();$('#wb').scrollTop=0};
  if(!box.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return show();
  // 今の画面の写しを重ねて左へ送り、次の画面を右から入れる
  const r=box.getBoundingClientRect(),old=box.cloneNode(true),top=$('#wb').scrollTop;
@@ -781,7 +789,9 @@ function invView(){
   body=(gl.length?gl.map(({id,i})=>`<div class="row"><span>${ds(id)}<br><small class="pv">${pvw(c,i)}</small></span><span>${ib('data-e',i,'eq')}${ib('data-g','g:'+i,'pass')}${ib('data-x','g:'+i,'del')}</span></div>`).join(''):`<div class="row">${sk?'該当する装備品がない。':'入れ替えられる装備品がない。'}</div>`);
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
-  body=ks.map(k=>`<div class="row"><span>${catIco(IT[k].cat)}${IT[k].n} ×${c.it[k]}<small style="margin:0 0 0 4px;color:var(--dim)">［WT：${IT[k].w}］</small><br><small style="margin:0;color:var(--dim)">${USE[k]}</small></span><span>${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}</span></div>`).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
+  // 行を押すと操作ボタン、？を押すと説明を開く
+  body=ks.map(k=>{const on=G.isel==G.vi+':'+k;return `<div class="row it${on?' open':''}" data-iv="${k}" role="button" tabindex="0" aria-expanded="${on}"><span class="nm">${catIco(IT[k].cat)}${IT[k].n}<small>［WT：${IT[k].w}］</small></span><b class="qt">×${c.it[k]}</b>`
+   +(on?`<div class="act">${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}${ib('data-hp',k,'help')}</div>`+(G.ih?`<p class="ds">${USE[k]}</p>`:''):'')+'</div>'}).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
@@ -1122,6 +1132,7 @@ cv.addEventListener('pointermove',e=>{if(drag===null)return;G.yaw+=(e.clientX-dr
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=null));
 addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName=='INPUT')return;
+ if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&e.target.dataset.iv!==undefined){e.preventDefault();const k=e.target.dataset.iv;e.target.click();const n=$('#wb [data-iv="'+k+'"]');n&&n.focus();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(k=='a'||k=='d'){if(!e.repeat)rot(k=='a'?-1:1);e.preventDefault()}
  else if('ws'.includes(k)&&k.length==1){held.add(k);e.preventDefault()}
@@ -1143,7 +1154,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
 document.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>useItem(b.dataset.i)));
-const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld],[data-o],[data-so],[data-f],[data-bu],[data-se],[data-ft],[data-sw],[data-lb],[data-pl],[data-pa],[data-jb],[data-rv],[data-sa],[data-sd],[data-sk],[data-ok],[data-no],[data-z],[data-zl],[data-pv]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
+const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[data-g],[data-b],[data-sv],[data-ld],[data-o],[data-so],[data-f],[data-bu],[data-se],[data-ft],[data-sw],[data-lb],[data-pl],[data-pa],[data-jb],[data-rv],[data-sa],[data-sd],[data-sk],[data-ok],[data-no],[data-z],[data-zl],[data-pv],[data-iv],[data-hp]');if(!b||b.disabled)return;const d=b.dataset,c=G.P[G.vi];
  if(d.c!==undefined){if(d.c=='re')init();else if(d.c=='close')closeInv();else if(d.c=='bclose')$('#win').style.display='none';else if(d.c=='back')back();else if(d.c=='next')nextWin();else if(d.c=='lo')saveView(1);else if(d.c=='go')startGame()}
  else if(d.sv!==undefined)saveSlot(+d.sv);
  else if(d.ld!==undefined)loadSlot(+d.ld);
@@ -1168,7 +1179,9 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.z!==undefined)zkDetail(+d.z);
  else if(d.zl!==undefined)zkList();
  else if(d.o!==undefined){unequip(c,d.o);invView()}
- else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;if(v=='par'){parView();$('#wb').scrollTop=0}else v=='sk'?skView():invView()}
+ else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;G.isel=null;if(v=='par'){parView();$('#wb').scrollTop=0}else v=='sk'?skView():invView()}
+ else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;invView()}
+ else if(d.hp!==undefined){G.ih=!G.ih;invView()}
  else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
 $('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;$('#bFo').onclick=()=>quickUse('food');$('#bWa').onclick=()=>quickUse('water');$('#bSt').onclick=()=>quickUse('stone');
