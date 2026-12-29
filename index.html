@@ -342,6 +342,11 @@ input{-webkit-user-select:text;user-select:text}
 /* 主人公選択の列は一覧の枠と同じ幅 */
 #win.cat #ct{padding:0 14px}
 #win .wb .inv>p.job{display:flex;justify-content:space-between;margin:0 0 2px}
+/* ゲージは中央。左右の列を同じ幅にして、名称は右揃え・数値は左揃え */
+#win{--lw:clamp(76px,23.5vw,96px)}
+#win .wbox .g,#win .wbox .pr,#win .wbox .g.pw{grid-template-columns:var(--lw) minmax(0,1fr) var(--lw)}
+#win .wbox .g>span:first-child,#win .wbox .pr>span:first-child{text-align:right}
+#win .wbox .g>:last-child,#win .wbox .pr>:last-child{text-align:left;justify-self:start;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -878,7 +883,7 @@ function tryOn(c,id,gi){
 const chg=(a,b,rev)=>a==b?`${a}`:`${a}→<em style="color:${(b>a)!=!!rev?'#d4a63a':'#e06060'}">${b}</em>`;
 function armsStat(c,id,gi){
  const{now,aft}=tryOn(c,id,gi);
- const wt=`<div class="g pw"><span>WT</span><div class="bar wt${aft.w>aft.m?' over':''}"><i style="width:${Math.min(100,aft.w/aft.m*100)}%"></i></div><span>${chg(now.w,aft.w,1)} / ${chg(now.m,aft.m)}</span></div>`;
+ const wt=`<div class="g pw"><span>WT</span><div class="bar wt${aft.w>aft.m?' over':''}"><i style="width:${Math.min(100,aft.w/aft.m*100)}%"></i></div><span>${chg(now.w,aft.w,1)}${now.w==aft.w&&now.m==aft.m?' / ':'/'}${chg(now.m,aft.m)}</span></div>`;
  return wt+`<div class="bx">${[0,1,2,3,4].map(i=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,aft.eq[i]);
   return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b>${chg(now.p[i],aft.p[i])}</b></div>`}).join('')}</div>`;
 }
