@@ -296,6 +296,12 @@ input{-webkit-user-select:text;user-select:text}
 #win .row.it.open>.nm,#win .row.it.open>.qt{color:#fff}
 #win .row.it>.act{display:flex;gap:8px;justify-content:flex-end;width:100%;padding-bottom:4px}
 #win .row.it>.ds{width:100%;margin:0;padding:0 0 6px;line-height:1.7}
+/* 持ち物の行はボタンの見た目。閉じた高さ48pxの半分を角Rにして両端を丸くする */
+#win .wb .inv:has(>.row.it){display:grid;row-gap:8px;align-content:start}
+#win .wb .inv>.row.it{min-height:48px;padding:4px 16px;background:#333;border:2px solid #555;border-radius:24px}
+#win .wb .inv>.row.it:hover{border-color:#777}
+#win .wb .inv>.row.it.open{background:#222;border-color:#777}
+#win .row.it>.nm small{color:#808080}
 </style>
 </head>
 <body>
