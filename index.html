@@ -316,6 +316,13 @@ input{-webkit-user-select:text;user-select:text}
 #win .row.it.none{cursor:default}
 #win .row.it.none>.hd{background:#222;color:#808080}
 #win .row.it.none:hover>.hd{background:#222}
+.pn{position:relative}
+#app .pn .wn{position:absolute;top:-8px;right:-6px;width:22px;height:22px;margin:0;padding:0;border-radius:50%;background:#d93a32;color:#fff;font-size:14px!important;line-height:22px;text-align:center}
+#app .pn .wn:empty{display:none}
+#win .row.it>.act{overflow:hidden}
+#win .row.it>.act.anim>button{animation:actin .2s ease-out}
+@keyframes actin{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#win .row.it>.act.anim>button{animation:none}}
 </style>
 </head>
 <body>
@@ -490,7 +497,7 @@ function hud(){
  [['f',G.P[G.fr]],['r',G.P[1-G.fr]]].forEach(([p,c])=>{
   if(!c)return;
   for(const n of['lp','sp','mp']){const cu=Math.max(0,c[n]);$('#'+p+n+'f').style.strokeDashoffset=163.4*(1-cu/100);$('#'+p+n+'c').textContent=cu}
-  $('#'+p+'w').textContent=over(c)?'過積載：戦闘時の速力半減・SP最大値の減少が悪化':'';
+  $('#'+p+'w').textContent=over(c)?'!':'';$('#'+p+'w').title=over(c)?'過積載':'';
   $('#'+p+'j').textContent=`${c.name} Lv${c.lv}`+(c.lp<=0?'（戦闘不能）':'');
   if(c.lp<=0)c.st={};$('#'+p+'sx').innerHTML=chips(c);
   document.querySelector('.pn.'+p).classList.toggle('back',!!G.b&&!G.b.busy&&!!G.b.q.length&&G.P[G.b.q[G.b.q.length-1].i]===c);
@@ -809,18 +816,21 @@ function invView(){
   // 持ち物と同じ行ボタン。？で［WT］と説明を切り替える
   const eqDesc=id=>{const t=IT[id];return[t.wc?WCN[t.wc]:'',...(t.b||[]).map((v,i)=>v?KN[i]+'+'+v:''),t.cap?'積載+'+t.cap:'',t.sp?'速力-'+t.sp:''].filter(Boolean).join('／')},
    row=(key,id,pre,btns,more)=>{const k=G.vi+':'+key,on=G.isel==k,ex=on&&G.ih;return `<div class="row it${on?' open':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${on}"><div class="hd"><span class="nm">${pre}${IT[id].n}<small${ex?' class="ex"':''}>［${ex?eqDesc(id):'WT：'+IT[id].w}］</small></span></div>`
-    +(on?`<div class="act">${btns}${ib('data-hp',key,'help')}</div>${more}`:'')+'</div>'};
+    +(on?`<div class="act${G.fresh?' anim':''}">${btns}${ib('data-hp',key,'help')}</div>${more}`:'')+'</div>'};
   slots=`<div class="inv slots">`+['weapon','armor','bag'].map(k=>{const id=c.slot[k];return id?row('s:'+k,id,TY[k]+'：',ib('data-o',k,'unq'),''):`<div class="row it none"><div class="hd"><span class="nm">${TY[k]}：なし</span></div></div>`}).join('')+'</div>';
-  body=gl.map(({id,i})=>row('g:'+i,id,'',ib('data-e',i,'eq')+ib('data-g','g:'+i,'pass')+ib('data-x','g:'+i,'del'),`<p class="ds">${pvw(c,i)}</p>`)).join('');
+  body=gl.map(({id,i})=>row('g:'+i,id,'',ib('data-e',i,'eq')+ib('data-g','g:'+i,'pass')+ib('data-x','g:'+i,'del'),'')).join('');
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
   // 行を押すと操作ボタン、？を押すと説明を開く
   body=ks.map(k=>{const on=G.isel==G.vi+':'+k;return `<div class="row it${on?' open':''}" data-iv="${k}" role="button" tabindex="0" aria-expanded="${on}"><div class="hd"><span class="nm">${catIco(IT[k].cat)}${IT[k].n}<small${on&&G.ih?' class="ex"':''}>［${on&&G.ih?USE[k]:'WT：'+IT[k].w}］</small></span><b class="qt">${c.it[k]}</b></div>`
-   +(on?`<div class="act">${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}${ib('data-hp',k,'help')}</div>`:'')+'</div>'}).join('');
+   +(on?`<div class="act${G.fresh?' anim':''}">${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}${ib('data-hp',k,'help')}</div>`:'')+'</div>'}).join('');
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
- wopen(eq?'装備':'持ち物',wtg(c)+(w>m?'<p>過積載：戦闘時の速力が半分、SP最大値の減少が悪化</p>':'')+(eq?`<div class="bx">${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`:boxes(c))+slots,
+ let hd;
+ if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=(on?armsStat(c,c.gear[gi],gi):armsStat(c,null))+slots}
+ else hd=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('')+wtg(c);
+ wopen(eq?'装備':'持ち物',hd,
   `<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${so.join('')}`,'',invView);
 }
 const showInv_=()=>invView();
@@ -840,14 +850,14 @@ const VW={agency:()=>agencyView(),arms:()=>shopView('arms'),tools:()=>shopView('
 function baseView(){G.mode='menu';wopen('拠点',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="cl"><button data-f="arms">武具屋</button><button data-f="tools">道具屋</button><button data-f="lab">研究所</button><button data-f="dojo">修練場</button><button data-f="wdojo">戦技道場</button><button data-f="mdojo">魔法道場</button><button data-f="clinic">救護所</button><button data-f="agency">職業斡旋所</button></div>`)}
 const isArm=id=>['weapon','armor'].includes(IT[id].t);
 // 選択中の装備を身につけた場合の値を、一時的に着せ替えて計算する
-function tryOn(c,id){
+function tryOn(c,id,gi){
  const f=()=>({p:[0,1,2,3,4].map(k=>eff(c,k)),w:weight(c),m:maxW(c),eq:[...c.eq]}),now=f();if(!id)return{now,aft:now};
- const t=IT[id].t,old=c.slot[t];c.slot[t]=id;if(old)c.gear.push(old);recalc(c);const aft=f();
- c.slot[t]=old;if(old)c.gear.pop();recalc(c);return{now,aft};
+ const t=IT[id].t,old=c.slot[t];if(gi!==undefined)c.gear.splice(gi,1);c.slot[t]=id;if(old)c.gear.push(old);recalc(c);const aft=f();
+ c.slot[t]=old;if(old)c.gear.pop();if(gi!==undefined)c.gear.splice(gi,0,id);recalc(c);return{now,aft};
 }
 const chg=(a,b,rev)=>a==b?`${a}`:`${a}→<em style="color:${(b>a)!=!!rev?'#d4a63a':'#e06060'}">${b}</em>`;
-function armsStat(c,id){
- const{now,aft}=tryOn(c,id);
+function armsStat(c,id,gi){
+ const{now,aft}=tryOn(c,id,gi);
  const wt=`<div class="g pw"><span>WT</span><div class="bar wt${aft.w>aft.m?' over':''}"><i style="width:${Math.min(100,aft.w/aft.m*100)}%"></i></div><span>${chg(now.w,aft.w,1)} / ${chg(now.m,aft.m)}</span></div>`;
  return wt+`<div class="bx">${[0,1,2,3,4].map(i=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,aft.eq[i]);
   return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b>${chg(now.p[i],aft.p[i])}</b></div>`}).join('')}</div>`;
@@ -1205,7 +1215,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.zl!==undefined)zkList();
  else if(d.o!==undefined){G.isel=null;unequip(c,d.o);invView()}
  else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;G.isel=null;if(v=='par'){parView();$('#wb').scrollTop=0}else v=='sk'?skView():invView()}
- else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;invView()}
+ else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;G.fresh=true;invView();G.fresh=false}
  else if(d.hp!==undefined){G.ih=!G.ih;invView()}
  else{G.isel=null;if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
