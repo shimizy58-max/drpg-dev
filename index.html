@@ -303,6 +303,13 @@ input{-webkit-user-select:text;user-select:text}
 #win .row.it>.act button.ib:hover,#win .row.it>.act button.ib:active{background:#4a4a4a}
 #win .row.it>.act button.ib:disabled{opacity:1;color:#666}
 #win .row.it>.ds{margin:0;padding:8px 18px 4px;line-height:1.7}
+/* 持ち物ウィンドウ: 上の角R、ブロック間の余白は倍、操作ボタンは中央 */
+#win .wbox.item{border-radius:24px 24px 0 0}
+#win .wbox.item .wh{row-gap:12px}
+#win .wbox.item .wh .g+.bx{padding-top:12px}
+#win .wbox.item .wb{margin-top:16px}
+#win .row.it>.act{justify-content:center}
+#win .row.it .nm small.ex{white-space:normal;color:#aaa;line-height:1.7}
 </style>
 </head>
 <body>
@@ -747,7 +754,7 @@ function openMenu(kind,idx){
  if(G.mode!='explore'||G.mv||!G.P.length)return;
  G.vi=idx;G.vk=kind;G.mode='menu';G.sort={inv:'',eq:'',sk:'',par:'st'};G.isel=null;kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
 }
-const IC={help:'<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.5"/>',use:'<path d="M8 5v14l11-7z"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+const IC={help:'<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.5"/>',use:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
  pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M3 5h3l2 10h10l2-7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',sell:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10a2.5 1.8 0 0 1 5 0c0 2-5 1.5-5 3.6a2.5 1.8 0 0 0 5 0"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',job:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',heal:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',ps:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
 const LB={help:'説明',use:'使う',eq:'装備する',pass:'相棒に渡す',del:'捨てる',unq:'装備を外す',buy:'購入',sell:'売却',give:'研究に渡す',learn:'習得',heal:'蘇生',job:'転職'};
 const ib=(a,v,k,d)=>`<button class="ib" ${a}="${v}"${d?' disabled':''} aria-label="${LB[k]}" title="${LB[k]}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
@@ -758,6 +765,7 @@ function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.
  $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
  const cat=!!ch&&/data-so=/.test(ft||'');$('#win').classList.toggle('cat',cat);if(cat){$('#ct').prepend($('#wf .xb'));$('#ct').insertAdjacentHTML('beforeend','<button class="xb nx" data-c="next" aria-label="次のウィンドウ" title="次のウィンドウ"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>')}
+ $('.wbox').classList.toggle('item',t=='持ち物');
  $('#win').style.display='flex';bd.scrollTop=st}
 const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].map(k=>eff(c,k)).concat(maxW(c)),b=f();
  c.slot[t]=id;recalc(c);const a=f();c.slot[t]=old;recalc(c);
@@ -797,8 +805,8 @@ function invView(){
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
   // 行を押すと操作ボタン、？を押すと説明を開く
-  body=ks.map(k=>{const on=G.isel==G.vi+':'+k;return `<div class="row it${on?' open':''}" data-iv="${k}" role="button" tabindex="0" aria-expanded="${on}"><div class="hd"><span class="nm">${catIco(IT[k].cat)}${IT[k].n}<small>［WT：${IT[k].w}］</small></span><b class="qt">${c.it[k]}</b></div>`
-   +(on?`<div class="act">${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}${ib('data-hp',k,'help')}</div>`+(G.ih?`<p class="ds">${USE[k]}</p>`:''):'')+'</div>'}).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
+  body=ks.map(k=>{const on=G.isel==G.vi+':'+k;return `<div class="row it${on?' open':''}" data-iv="${k}" role="button" tabindex="0" aria-expanded="${on}"><div class="hd"><span class="nm">${catIco(IT[k].cat)}${IT[k].n}<small${on&&G.ih?' class="ex"':''}>［${on&&G.ih?USE[k]:'WT：'+IT[k].w}］</small></span><b class="qt">${c.it[k]}</b></div>`
+   +(on?`<div class="act">${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}${ib('data-hp',k,'help')}</div>`:'')+'</div>'}).join('');
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
