@@ -332,6 +332,16 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox.item .wh .g,#win .wbox.item .wh .bx{padding-left:18px;padding-right:18px}
 #win .wbox.item .wb .inv:has(>.pr){row-gap:12px}
 #win .wbox.item .wh .g+.bx{border-top:0;padding-top:0}
+/* 背景は透かさない */
+#win{background:#050506}
+/* 見出しは20px、上下の空きは倍 */
+#win .wbox .wh h2{font-size:20px!important;margin:0 0 6px}
+#win .wbox.item .wh h2{margin-bottom:12px}
+#win .wbox{padding-top:28px}
+#win.cat>.wbox.wbox{padding-top:calc(28px + env(safe-area-inset-top,0px))}
+/* 主人公選択の列は一覧の枠と同じ幅 */
+#win.cat #ct{padding:0 14px}
+#win .wb .inv>p.job{display:flex;justify-content:space-between;margin:0 0 2px}
 </style>
 </head>
 <body>
@@ -974,12 +984,12 @@ function parView(){
  const c=G.P[G.vi],w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
  const g=(l,cls,pct,t,mxp)=>`<div class="g"><span>${l}</span><div class="bar ${cls}">${mxp===undefined?'':`<b style="width:${mxp}%"></b>`}<i style="width:${pct}%"></i></div><span>${t}</span></div>`;
  const rs=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return g(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('');
- const tab=G.sort.par||'st',note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
+ const tab=G.sort.par||'st',job=`<p class="job"><span>${c.job}</span><span>Lv${c.lv}</span></p>`,note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
  const body=tab=='rs'
-  ?`<div class="inv">${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div>`+note('耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。')
+  ?`<div class="inv">${job}${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div>`+note('耐性は1=弱点・2=普通・3=軽減・4=激減・5=無効。')
   :tab=='ps'
-  ?`<div class="inv">${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div>`
-  :`<div class="inv"><p style="margin:0 0 2px">${c.job}　Lv${c.lv}</p>${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`+note('灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値');
+  ?`<div class="inv">${job}${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];return q?`<div class="row"><span>${ico('ps')}<b>${q.n}</b><br><small style="margin:0;color:var(--dim)">${q.d}</small></span></div>`:`<div class="row"><span style="color:var(--dim)">（空き）</span></div>`}).join('')}</div>`
+  :`<div class="inv">${job}${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`+note('灰＝基礎値　金＝装備ボーナス　数字はレベル補正込みの実効値');
  const foot='<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
   +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
  wopen(c.name,rs
