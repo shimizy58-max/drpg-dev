@@ -376,6 +376,11 @@ input{-webkit-user-select:text;user-select:text}
 #win .row.it.shop>.hd button.ib:disabled{opacity:.35}
 #win .row.it.shop>.hd{padding-right:18px}
 #win .row.it.lab.idle{cursor:default}
+/* 拠点の行き先は枠で囲まない */
+#win .wbox .wb:has(>.cl){border:0;padding:0}
+/* 右側ボタンの通知は同じ色 */
+#app .side .bd,#app .side .bd.z{background:#e0932f!important}
+.pn .dr{margin-top:8px}
 </style>
 </head>
 <body>
@@ -830,7 +835,7 @@ let redraw=null;
 function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.fr].map(i=>`<button data-sw="${i}"${i==G.vi?' class="on" aria-current="true"':''}>${G.P[i].name}</button>`).join(''):'';const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
  $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
- const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||t=='拠点'||t=='研究所';$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
+ const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||['拠点','研究所','修練場','戦技道場','魔法道場','救護所','職業斡旋所'].includes(t);$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
   $('#ct').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6')+nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'));$('#ct').prepend($('#wf .xb'))}else if(full)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));
  $('.wbox').classList.toggle('item',full&&!cat||t=='持ち物'||t=='装備'||t=='スキル'||/data-so="par:/.test(ft||''));
  $('#win').style.display='flex';bd.scrollTop=st}
@@ -989,30 +994,34 @@ function skPick(a){
  wopen(t=='w'?'戦技':'魔法',`<p>${nm(c)}（武器：${WCN[wcat(c)]}）</p>`,`<div class="inv">${rows||'<div class="row" style="color:var(--dim)">セットされている技がない。（探索中に「スキル」ボタンでセットできる）</div>'}</div>`,'<button class="xb bk" data-c="bclose" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>');
 }
 function psView(){}
+function frow(key,name,extra,price,btns,desc){const open=G.isel==G.vi+':'+key,ex=open&&G.ih&&desc;
+ return `<div class="row it shop${open?' open':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${name}${ex||extra?`<small${ex?' class="ex"':''}>［${ex?desc:extra}］</small>`:''}</span><b class="gp">${price}</b></div>`
+  +(open?`<div class="act${G.fresh?' anim':''}">${btns}${desc?ib('data-hp',key,'help'):''}</div>`:'')+'</div>'}
 function dojoView(){
  G.where='dojo';const c=G.P[G.vi],full=c.ps.length>=5;
- const hd=`<p>所持金 <b class="cw">${G.gold}G</b>　習得 <b class="cw">${c.ps.length}</b> / 5</p><p>習得したパッシブスキルは解除できません。</p>`;
- const body=PS.map(p=>{const got=c.ps.includes(p.id);return `<div class="row"><span>${p.n}${got?'（習得済み）':''}<br><small style="margin:0;color:var(--dim)">${p.d}</small><br><small style="margin:0;color:var(--fl)">${p.p}G</small></span>${ib('data-pl',p.id,'learn',got||full||G.gold<p.p)}</div>`}).join('');
+ const hd=`<p>所持金 <b class="cw">${G.gold}G</b>　習得 <b class="cw">${c.ps.length}</b> / 5</p>`;
+ const body=PS.map(p=>{const got=c.ps.includes(p.id);return frow('pl:'+p.id,p.n,'',got?'習得済':p.p+'G',ib('data-pl',p.id,'buy',got||full||G.gold<p.p),p.d)}).join('');
  wopen('修練場',hd,`<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('dojo'),dojoView);
 }
 function skDojo(t){
  G.where=t=='w'?'wdojo':'mdojo';const c=G.P[G.vi];
- const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><p>購入した技は、探索中に「スキル」ボタンでスロットにセットして使います。</p>`;
- const body=AS.filter(a=>a.t==t).map(a=>{const got=c.as.includes(a.id);return `<div class="row"><span>${a.n}${got?'（習得済み）':''}<small style="margin:0 0 0 8px;color:var(--fl)">${t=='w'?'SP':'MP'}${acost(c,a)}</small><br><small style="margin:0;color:var(--dim)">${a.d}</small><br><small style="margin:0;color:var(--fl)">${a.p}G</small></span>${ib('data-pa',a.id,'learn',got||G.gold<a.p)}</div>`}).join('');
+ const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p>`;
+ const body=AS.filter(a=>a.t==t).map(a=>{const got=c.as.includes(a.id);return frow('pa:'+a.id,a.n,(t=='w'?'SP':'MP')+'：'+acost(c,a),got?'習得済':a.p+'G',ib('data-pa',a.id,'buy',got||G.gold<a.p),a.d)}).join('');
  wopen(t=='w'?'戦技道場':'魔法道場',hd,`<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar(G.where),()=>skDojo(t));
 }
 function learnAs(id){const c=G.P[G.vi],a=ASI[id];if(c.as.includes(id)||G.gold<a.p)return;G.gold-=a.p;c.as.push(id);if(c.sl.length<5)c.sl.push(id);log(`${nm(c)}は「${a.n}」を習得した！${c.sl.includes(id)?'（スロットにセット）':'（スロットが一杯なので未セット）'}`);hud()}
 const rvPrice=c=>60+c.lv*20;
 function clinicView(){
  G.where='clinic';
- const rows=G.P.map((c,i)=>`<div class="row"><span>${nm(c)}　${c.lp<=0?'<b style="color:#c85a4a">戦闘不能</b>':'LP '+c.lp}<br><small style="margin:0;color:var(--fl)">蘇生 ${rvPrice(c)}G</small></span>${ib('data-rv',i,'heal',c.lp>0||G.gold<rvPrice(c))}</div>`).join('');
- wopen('救護所',`<p>所持金 <b class="cw">${G.gold}G</b></p><p>戦闘不能の仲間を、お金で蘇生します（LP50%で復活）。</p>`,`<div class="inv">${rows}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('clinic'));
+ const rows=G.P.map((c,i)=>{const can=c.lp<=0&&G.gold>=rvPrice(c),sel=G.cf&&G.cf.v=='clinic'&&G.cf.a===i;
+  return `<div class="row it shop lab${sel?' open':''}${can?'':' idle'}"${can?` data-rv="${i}" role="button" tabindex="0"`:''}><div class="hd"><span class="nm">${c.name}<small>［${c.lp<=0?'戦闘不能':'LP：'+c.lp}］</small></span><b class="gp">${rvPrice(c)}G</b></div></div>`}).join('');
+ wopen('救護所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="inv">${rows}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('clinic'));
 }
 function reviveAt(i){const c=G.P[i],pr=rvPrice(c);if(c.lp>0||G.gold<pr)return;G.gold-=pr;c.lp=Math.max(1,Math.floor(mx(c,'lp')*.5));c.st={};log(`${nm(c)}を蘇生させた。（-${pr}G）`);hud()}
 function agencyView(){
  G.where='agency';const c=G.P[G.vi];
- const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><p>${c.name}の現在の職業：<b class="cw">${c.job}</b></p><p>転職すると、パラメータが職業の基礎値に変わります（レベル・装備・スキルはそのまま）。</p>`;
- const body=JOBS.filter(j=>j.p>0).map(j=>`<div class="row"><span>${j.n}${c.job==j.n?'（現在）':''}<br><small style="margin:0;color:var(--dim)">${j.s.map((v,n)=>KN[n][0]+v).join(' ')}　${j.d}</small><br><small style="margin:0;color:var(--fl)">${j.p}G</small></span>${ib('data-jb',j.n,'job',c.job==j.n||G.gold<j.p)}</div>`).join('');
+ const hd=`<p>所持金 <b class="cw">${G.gold}G</b></p><p>現在の職業：<b class="cw">${c.job}</b></p>`;
+ const body=JOBS.filter(j=>j.p>0).map(j=>frow('jb:'+j.n,j.n,j.s.map((v,n)=>KN[n][0]+v).join(' '),c.job==j.n?'現在':j.p+'G',ib('data-jb',j.n,'buy',c.job==j.n||G.gold<j.p))).join('');
  wopen('職業斡旋所',hd,`<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('agency'),agencyView);
 }
 function changeJob(n){const c=G.P[G.vi],j=JOBS.find(x=>x.n==n);if(!j||c.job==n||G.gold<j.p)return;G.gold-=j.p;c.job=n;c.base=[...j.s];log(`${c.name}は「${n}」に転職した！（-${j.p}G）`);hud()}
@@ -1237,7 +1246,7 @@ cv.addEventListener('pointermove',e=>{if(drag===null)return;G.yaw+=(e.clientX-dr
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=null));
 addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName=='INPUT')return;
- if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&e.target.dataset.lb!==undefined){e.preventDefault();e.target.click();return}
+ if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&(e.target.dataset.lb!==undefined||e.target.dataset.rv!==undefined)){e.preventDefault();e.target.click();return}
  if((e.key=='Enter'||e.key==' ')&&e.target.dataset&&e.target.dataset.iv!==undefined){e.preventDefault();const k=e.target.dataset.iv;e.target.click();const n=$('#wb [data-iv="'+k+'"]');n&&n.focus();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(k=='a'||k=='d'){if(!e.repeat)rot(k=='a'?-1:1);e.preventDefault()}
