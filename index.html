@@ -288,20 +288,21 @@ input{-webkit-user-select:text;user-select:text}
 #win #ct button.xb{flex:0 0 50px;width:50px}
 #win{overflow:hidden}
 .ci{width:18px;height:18px;margin-right:6px;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* 持ち物の行: 所持数は右端、押すと操作が開く */
-#win .row.it{flex-wrap:wrap;cursor:pointer;min-height:44px;column-gap:8px}
-#win .row.it>.nm{display:block;flex:1;min-width:0}
-#win .row.it>.nm small{margin:0 0 0 4px;color:var(--dim);white-space:nowrap}
-#win .row.it>.qt{font-weight:400;text-align:right;color:var(--tx)}
-#win .row.it.open>.nm,#win .row.it.open>.qt{color:#fff}
-#win .row.it>.act{display:flex;gap:8px;justify-content:flex-end;width:100%;padding-bottom:4px}
-#win .row.it>.ds{width:100%;margin:0;padding:0 0 6px;line-height:1.7}
-/* 持ち物の行はボタンの見た目。閉じた高さ48pxの半分を角Rにして両端を丸くする */
+/* 持ち物の行: 罫線なしのピル型ボタン。押すと下にタブ状の操作ボタンが付く */
+#win .wbox .wb:has(.row.it){padding:16px}
 #win .wb .inv:has(>.row.it){display:grid;row-gap:8px;align-content:start}
-#win .wb .inv>.row.it{min-height:48px;padding:4px 16px;background:#333;border:2px solid #555;border-radius:24px}
-#win .wb .inv>.row.it:hover{border-color:#777}
-#win .wb .inv>.row.it.open{background:#222;border-color:#777}
-#win .row.it>.nm small{color:#808080}
+#win .wb .inv>.row.it{display:block;padding:0;border:0;cursor:pointer}
+#win .row.it>.hd{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px;background:#333;border-radius:24px}
+#win .row.it>.hd>.nm{display:block;flex:1;min-width:0}
+#win .row.it .nm small{margin:0 0 0 4px;color:#808080;white-space:nowrap}
+#win .row.it .qt{font-weight:400;text-align:right;color:var(--tx)}
+#win .row.it:hover>.hd,#win .row.it.open>.hd{background:#3a3a3a}
+#win .row.it.open .nm,#win .row.it.open .qt{color:#fff}
+#win .row.it>.act{display:flex;gap:4px;justify-content:flex-end;margin:0 24px}
+#win .row.it>.act button.ib{border:0;border-radius:0 0 6px 6px;background:#3a3a3a}
+#win .row.it>.act button.ib:hover,#win .row.it>.act button.ib:active{background:#4a4a4a}
+#win .row.it>.act button.ib:disabled{opacity:1;color:#666}
+#win .row.it>.ds{margin:0;padding:8px 18px 4px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -796,7 +797,7 @@ function invView(){
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
   // 行を押すと操作ボタン、？を押すと説明を開く
-  body=ks.map(k=>{const on=G.isel==G.vi+':'+k;return `<div class="row it${on?' open':''}" data-iv="${k}" role="button" tabindex="0" aria-expanded="${on}"><span class="nm">${catIco(IT[k].cat)}${IT[k].n}<small>［WT：${IT[k].w}］</small></span><b class="qt">×${c.it[k]}</b>`
+  body=ks.map(k=>{const on=G.isel==G.vi+':'+k;return `<div class="row it${on?' open':''}" data-iv="${k}" role="button" tabindex="0" aria-expanded="${on}"><div class="hd"><span class="nm">${catIco(IT[k].cat)}${IT[k].n}<small>［WT：${IT[k].w}］</small></span><b class="qt">${c.it[k]}</b></div>`
    +(on?`<div class="act">${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}${ib('data-hp',k,'help')}</div>`+(G.ih?`<p class="ds">${USE[k]}</p>`:''):'')+'</div>'}).join('')||`<div class="row">${sk?'該当するアイテムがない。':'持ち物がない。'}</div>`;
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
