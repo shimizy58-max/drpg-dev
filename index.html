@@ -291,7 +291,7 @@ input{-webkit-user-select:text;user-select:text}
 /* 持ち物の行: 罫線なしのピル型ボタン。押すと下にタブ状の操作ボタンが付く */
 #win .wbox .wb:has(.row.it){padding:16px}
 #win .wb .inv:has(>.row.it){display:grid;row-gap:8px;align-content:start}
-#win .wb .inv>.row.it{display:block;padding:0;border:0;cursor:pointer}
+#win .wb .inv>.row.it,#win .wh .slots>.row.it{display:block;min-height:0;padding:0;border:0;cursor:pointer}
 #win .row.it>.hd{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px;background:#333;border-radius:24px}
 #win .row.it>.hd>.nm{display:block;flex:1;min-width:0}
 #win .row.it .nm small{margin:0 0 0 4px;color:#808080;white-space:nowrap}
@@ -310,6 +310,12 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox.item .wb{margin-top:16px}
 #win .row.it>.act{justify-content:center}
 #win .row.it .nm small.ex{white-space:normal;color:#aaa;line-height:1.7}
+/* 装備ウィンドウ: 装備中の欄も同じ行ボタン */
+#win .wbox.item .wb{padding:16px}
+#win .wbox.item .wh .slots{display:grid;row-gap:8px;padding:0 18px}
+#win .row.it.none{cursor:default}
+#win .row.it.none>.hd{background:#222;color:#808080}
+#win .row.it.none:hover>.hd{background:#222}
 </style>
 </head>
 <body>
@@ -765,7 +771,7 @@ function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.
  $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
  const cat=!!ch&&/data-so=/.test(ft||'');$('#win').classList.toggle('cat',cat);if(cat){$('#ct').prepend($('#wf .xb'));$('#ct').insertAdjacentHTML('beforeend','<button class="xb nx" data-c="next" aria-label="次のウィンドウ" title="次のウィンドウ"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>')}
- $('.wbox').classList.toggle('item',t=='持ち物');
+ $('.wbox').classList.toggle('item',t=='持ち物'||t=='装備');
  $('#win').style.display='flex';bd.scrollTop=st}
 const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].map(k=>eff(c,k)).concat(maxW(c)),b=f();
  c.slot[t]=id;recalc(c);const a=f();c.slot[t]=old;recalc(c);
@@ -800,8 +806,12 @@ function invView(){
  let body,slots='';
  if(eq){
   const gl=c.gear.map((id,i)=>({id,i})).filter(({id})=>!sk||IT[id].t==sk);
-  slots=`<div class="inv slots">`+['weapon','armor','bag'].map(k=>{const id=c.slot[k];return `<div class="row"><span>${ico('eq')}${TY[k]}：${id?ds(id):'なし'}</span><span>${id?ib('data-o',k,'unq'):''}</span></div>`}).join('')+'</div>';
-  body=(gl.length?gl.map(({id,i})=>`<div class="row"><span>${ds(id)}<br><small class="pv">${pvw(c,i)}</small></span><span>${ib('data-e',i,'eq')}${ib('data-g','g:'+i,'pass')}${ib('data-x','g:'+i,'del')}</span></div>`).join(''):`<div class="row">${sk?'該当する装備品がない。':'入れ替えられる装備品がない。'}</div>`);
+  // 持ち物と同じ行ボタン。？で［WT］と説明を切り替える
+  const eqDesc=id=>{const t=IT[id];return[t.wc?WCN[t.wc]:'',...(t.b||[]).map((v,i)=>v?KN[i]+'+'+v:''),t.cap?'積載+'+t.cap:'',t.sp?'速力-'+t.sp:''].filter(Boolean).join('／')},
+   row=(key,id,pre,btns,more)=>{const k=G.vi+':'+key,on=G.isel==k,ex=on&&G.ih;return `<div class="row it${on?' open':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${on}"><div class="hd"><span class="nm">${pre}${IT[id].n}<small${ex?' class="ex"':''}>［${ex?eqDesc(id):'WT：'+IT[id].w}］</small></span></div>`
+    +(on?`<div class="act">${btns}${ib('data-hp',key,'help')}</div>${more}`:'')+'</div>'};
+  slots=`<div class="inv slots">`+['weapon','armor','bag'].map(k=>{const id=c.slot[k];return id?row('s:'+k,id,TY[k]+'：',ib('data-o',k,'unq'),''):`<div class="row it none"><div class="hd"><span class="nm">${TY[k]}：なし</span></div></div>`}).join('')+'</div>';
+  body=gl.map(({id,i})=>row('g:'+i,id,'',ib('data-e',i,'eq')+ib('data-g','g:'+i,'pass')+ib('data-x','g:'+i,'del'),`<p class="ds">${pvw(c,i)}</p>`)).join('');
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
   // 行を押すと操作ボタン、？を押すと説明を開く
@@ -1193,11 +1203,11 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.no!==undefined){const v=G.cf&&G.cf.v;G.cf=null;G.sel=null;(VW[v]||VW.tools)()}
  else if(d.z!==undefined)zkDetail(+d.z);
  else if(d.zl!==undefined)zkList();
- else if(d.o!==undefined){unequip(c,d.o);invView()}
+ else if(d.o!==undefined){G.isel=null;unequip(c,d.o);invView()}
  else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;G.isel=null;if(v=='par'){parView();$('#wb').scrollTop=0}else v=='sk'?skView():invView()}
  else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;invView()}
  else if(d.hp!==undefined){G.ih=!G.ih;invView()}
- else{if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
+ else{G.isel=null;if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
 $('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;$('#bFo').onclick=()=>quickUse('food');$('#bWa').onclick=()=>quickUse('water');$('#bSt').onclick=()=>quickUse('stone');
 document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-st]').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);$('#'+x.dataset.st).hidden=!on}));
