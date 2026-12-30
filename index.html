@@ -321,7 +321,7 @@ input{-webkit-user-select:text;user-select:text}
 #app .pn .wn:empty{display:none}
 #win .row.it>.act{overflow:hidden}
 #win .row.it>.act.anim>button{animation:actin .2s ease-out}
-@keyframes actin{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@keyframes actin{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#win .row.it>.act.anim>button{animation:none}}
 /* パラメータ・持ち物・装備・スキル: 画面幅いっぱい、罫線は下だけ */
 #win.cat{padding:0 0 calc(12px + env(safe-area-inset-bottom,0px))}
@@ -418,6 +418,17 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox .wh .hs .g.g.g,#win .wbox .wh .hs .pr.ab.ab{grid-template-columns:30px 1fr;padding-right:10px}
 #win .wbox .wh .hs .bx{padding-right:0}
 .dbf{display:flex;flex-wrap:wrap;gap:4px;padding-left:36px}
+/* 行ボタンの操作ボタンは、ピルの右側からスライドインする */
+#win .wbox .inv>.row.it.it{display:flex;align-items:stretch;gap:0;overflow:hidden;border-radius:24px}
+#win .wbox .row.it.it>.hd{flex:1;min-width:0}
+#win .wbox .row.it.it.open>.hd{border-radius:24px 0 0 24px;padding-right:8px}
+#win .wbox .row.it.it>.act{flex:none;margin:0;gap:0;align-items:stretch;justify-content:flex-end;background:#3a3a3a;padding-right:6px;overflow:visible}
+#win .wbox .row.it.it>.act button{width:40px;min-width:40px;height:auto;min-height:48px;margin:0;padding:0;border:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+#win .wbox .row.it.it>.act button[data-sk]:not(.ib){width:auto;min-width:56px;height:auto;padding:0 8px}
+#win .wbox .row.it.it>.act.anim{animation:actin .2s ease-out}
+#win .wbox .row.it.it>.act.anim>button{animation:none}
+@media(prefers-reduced-motion:reduce){#win .wbox .row.it.it>.act.anim{animation:none}}
+@media(max-width:359px){#win .wbox .row.it.it>.act button{width:34px;min-width:34px}#win .wbox .row.it.it.open>.hd{padding-left:10px;padding-right:2px;gap:4px}}
 </style>
 </head>
 <body>
@@ -862,7 +873,7 @@ function pickUp(k){
 const ds=id=>{const t=IT[id];return `${t.n}（重さ${t.w}${t.cap?`／積載+${t.cap}`:''}${t.sp?`／速力-${t.sp}`:''}${t.wc?'／'+({sword:'剣',bow:'弓',staff:'杖'})[t.wc]:''}${t.b?'／'+t.b.map((v,i)=>v?KN[i]+'+'+v:'').filter(Boolean).join(' '):''}）`};
 function openMenu(kind,idx){
  if(G.mode!='explore'||G.mv||!G.P.length)return;
- G.vi=idx;G.vk=kind;G.mode='menu';G.sort={inv:'',eq:'',sk:'',par:'st'};G.isel=null;kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
+ G.vi=idx;G.vk=kind;G.mode='menu';G.sort={inv:'sup',eq:'weapon',sk:'w',par:'st'};G.isel=null;kind=='par'?parView():kind=='map'?mapView():kind=='sk'?skView():invView();
 }
 const IC={help:'<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.5"/>',use:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',eq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
  pass:'<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',unq:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 10l6 6M15 10l-6 6"/>',buy:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',sell:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',give:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',job:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',heal:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',ps:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'};
@@ -894,7 +905,7 @@ let sliding=false;
 function nextWin(dir){
  if(sliding)return;
  const order=['par','inv','eq','sk'],k=order[(order.indexOf(G.vk)+dir+order.length)%order.length],box=$('.wbox'),
-  show=()=>{G.vk=k;G.sort={inv:'',eq:'',sk:'',par:'st'};G.isel=null;({par:parView,inv:invView,eq:invView,sk:skView})[k]();$('#wb').scrollTop=0};
+  show=()=>{G.vk=k;G.sort={inv:'sup',eq:'weapon',sk:'w',par:'st'};G.isel=null;({par:parView,inv:invView,eq:invView,sk:skView})[k]();$('#wb').scrollTop=0};
  if(!box.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return show();
  // 顔画像とゲージ類はその場で切り替え、それ以外は今の画面の写しを左右に送り、次の画面を反対側から入れる
  const r=box.getBoundingClientRect(),old=box.cloneNode(true),top=$('#wb').scrollTop;
@@ -930,7 +941,6 @@ function invView(){
    +(on?`<div class="act${G.fresh?' anim':''}">${IT[k].cat=='val'?'':ib('data-u',k,'use')}${ib('data-g','c:'+k,'pass',full(G.P[1-G.vi],k))}${ib('data-x','c:'+k,'del')}${ib('data-hp',k,'help')}</div>`:'')+'</div>'}).join('');
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
-  so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
  let hd;
  if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=withFace(armsStat(c,on?c.gear[gi]:null,on?gi:undefined,1))+slots}
  else hd=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('')+xpg(c)+wtg(c)+dbf(c);
@@ -1034,7 +1044,7 @@ function skView(){
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
  wopen('スキル',withFace(armsStat(c,null,undefined,1))+`<div class="inv slots">${slots}</div>`,
   `<div class="inv">${rest}</div>`,
-  `<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="so${ft?'':' on'}" data-so="sk:">すべて</button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`,undefined,skView);
+  `<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`,undefined,skView);
 }
 function skPick(a){
  const b=G.b,c=G.P[b.cur],t=a=='skill'?'w':'m';G.pk=a;
