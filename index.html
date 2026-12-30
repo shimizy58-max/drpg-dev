@@ -405,6 +405,19 @@ input{-webkit-user-select:text;user-select:text}
 /* ウィンドウを切り替えても顔画像の位置が動かないように上端で揃える */
 .hs{align-items:flex-start}
 .hs>div{min-height:clamp(108px,34vw,180px);align-content:center}
+/* ゲージの数字はゲージの中に表示 */
+#win .wbox .wh .g.g.g,#win .wbox .wb .g.g.g{grid-template-columns:50px 1fr}
+.bar:has(>.gv),#win .wbox .bar:has(>.gv){height:18px}
+#win .wbox .g.g>.bar:last-child,#win .wbox .pr.pr.ab>.cells:last-child{justify-self:stretch}
+.bar>.gv{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1;white-space:nowrap;color:#ddd;text-shadow:0 0 2px #000,0 1px 2px #000}
+.bar>.gv b,.bar>.gv i{position:static;width:auto;background:none!important;animation:none;font-style:normal;transition:none}
+/* 能力メモリは数字なし */
+#win .wbox .pr.ab.ab{grid-template-columns:50px 1fr}
+.cells i.up{animation:blink .8s steps(2,start) infinite}
+.cells i.dn{background:#e06060;border-color:#e06060}
+#win .wbox .wh .hs .g.g.g,#win .wbox .wh .hs .pr.ab.ab{grid-template-columns:30px 1fr;padding-right:10px}
+#win .wbox .wh .hs .bx{padding-right:0}
+.dbf{display:flex;flex-wrap:wrap;gap:4px;padding-left:36px}
 </style>
 </head>
 <body>
@@ -870,7 +883,10 @@ const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].
  const r=a.map((v,k)=>v!=b[k]?`${KN.concat(['積載'])[k]} ${b[k]}→${v}`:'').filter(Boolean);return r.length?r.join('　'):'数値の変化なし'};
 // 能力ゲージ群の左に、表示中の主人公の顔画像を置く（画像がなければそのまま）
 const withFace=h=>FACE[G.vi]?`<div class="hs"><img src="${FACE[G.vi]}" alt="${G.P[G.vi].name}"><div>${h}</div></div>`:h;
-const gg=(l,cls,pct,t,mxp)=>`<div class="g"><span>${l}</span><div class="bar ${cls}">${mxp===undefined?'':`<b style="width:${mxp}%"></b>`}<i style="width:${pct}%"></i></div><span>${t}</span></div>`;
+const gg=(l,cls,pct,t,mxp)=>`<div class="g"><span>${l}</span><div class="bar ${cls}">${mxp===undefined?'':`<b style="width:${mxp}%"></b>`}<i style="width:${pct}%"></i><span class="gv">${t}</span></div></div>`;
+const xpg=c=>gg('XP','xp',c.exp/(15*c.lv)*100,`<b class="cw">${c.exp}</b> / ${15*c.lv}`);
+// デバフ表示（状態異常・戦闘不能・過積載）。何もなければ出さない
+const dbf=c=>{const h=chips(c)+(c.lp<=0?'<span class="sc ht">戦闘不能</span>':'')+(weight(c)>maxW(c)?'<span class="sc ht">過積載</span>':'');return h?`<div class="dbf">${h}</div>`:''};
 const wtg=c=>{const w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2;return gg('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)};
 const CAT={sup:'物資',con:'消耗品',val:'貴重品'},TY={weapon:'武器',armor:'防具',bag:'革鞄'};
 // パラメータ→持ち物→装備→スキルの順に、横にスライドして切り替える
@@ -917,7 +933,7 @@ function invView(){
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
  let hd;
  if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=withFace(armsStat(c,on?c.gear[gi]:null,on?gi:undefined,1))+slots}
- else hd=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('')+wtg(c);
+ else hd=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('')+xpg(c)+wtg(c)+dbf(c);
  if(!eq)hd=withFace(hd);
  wopen(eq?'装備':'持ち物',hd,
   `<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${so.join('')}`,'',invView);
@@ -932,8 +948,11 @@ function battleItems(){
  redraw=battleItems;
 }
 const rrow=(c,i)=>{const v=resv(c,i);return `<div class="pr"><span>${RN[i]}</span><span class="cells c5">${'<i class="b"></i>'.repeat(v)+'<i></i>'.repeat(5-v)}</span><b>${v} ${RL[v]}</b></div>`};
-const prow=(c,i)=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,c.eq[i]);
- return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b class="${e?'gold':''}">${eff(c,i)}</b></div>`};
+// 能力メモリのマス数（基礎＋装備−革鞄の速力低下）
+const cellN=(c,i,eq,bag)=>Math.max(0,Math.min(10,c.base[i]+eq-(i==4?I(bag).sp||0:0)));
+// n: 現在のマス数、v: 装備後のマス数（増える分は点滅、減る分は赤）
+const abRow=(c,i,n,v)=>`<div class="pr ab"><span>${KN[i]}</span><span class="cells">${Array.from({length:10},(_,k)=>{const x=k<c.base[i]?'b':'e';return `<i class="${k<Math.min(n,v)?x:k<v?x+' up':k<n?'dn':''}"></i>`}).join('')}</span></div>`;
+const prow=(c,i)=>{const n=cellN(c,i,c.eq[i],c.slot.bag);return abRow(c,i,n,n)};
 /* ---- 拠点 ---- */
 const cfBar=v=>G.cf&&G.cf.v==v?`<div class="cf"><span>${G.cf.m}</span><span><button class="ib" data-ok="1" aria-label="承認" title="承認"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button><button class="ib" data-no="1" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>`:'';
 const VW={agency:()=>agencyView(),arms:()=>shopView('arms'),tools:()=>shopView('tools'),lab:()=>labView(),dojo:()=>dojoView(),wdojo:()=>skDojo('w'),mdojo:()=>skDojo('m'),clinic:()=>clinicView()};
@@ -948,9 +967,9 @@ function tryOn(c,id,gi){
 const chg=(a,b,rev)=>a==b?`${a}`:`${a}→<em style="color:${(b>a)!=!!rev?'#d4a63a':'#e06060'}">${b}</em>`;
 function armsStat(c,id,gi,low){
  const{now,aft}=tryOn(c,id,gi);
- const wt=`<div class="g pw"><span>WT</span><div class="bar wt${aft.w>aft.m?' over':''}"><i style="width:${Math.min(100,aft.w/aft.m*100)}%"></i></div><span>${chg(now.w,aft.w,1)}${now.w==aft.w&&now.m==aft.m?' / ':'/'}${chg(now.m,aft.m)}</span></div>`;
- const bx=`<div class="bx">${[0,1,2,3,4].map(i=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,aft.eq[i]);
-  return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b>${chg(now.p[i],aft.p[i])}</b></div>`}).join('')}</div>`;
+ const wt=`<div class="g pw"><span>WT</span><div class="bar wt${aft.w>aft.m?' over':''}"><i style="width:${Math.min(100,aft.w/aft.m*100)}%"></i><span class="gv">${chg(now.w,aft.w,1)} / ${chg(now.m,aft.m)}</span></div></div>`;
+ const bag=id&&IT[id].t=='bag'?id:c.slot.bag;
+ const bx=`<div class="bx">${[0,1,2,3,4].map(i=>abRow(c,i,cellN(c,i,now.eq[i],c.slot.bag),cellN(c,i,aft.eq[i],bag))).join('')}</div>`;
  return low?bx+wt:wt+bx;
 }
 // 装備の種類アイコン（消耗品などは分類アイコン）
@@ -1073,7 +1092,7 @@ function mapView(){
 }
 function parView(){
  const c=G.P[G.vi],w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
- const g=(l,cls,pct,t,mxp)=>`<div class="g"><span>${l}</span><div class="bar ${cls}">${mxp===undefined?'':`<b style="width:${mxp}%"></b>`}<i style="width:${pct}%"></i></div><span>${t}</span></div>`;
+ const g=gg;
  const rs=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return g(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('');
  const tab=G.sort.par||'st',job=`<p class="job"><span>${c.job}</span><span>Lv${c.lv}</span></p>`,note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
  const body=tab=='rs'
@@ -1085,9 +1104,7 @@ function parView(){
   :`<div class="inv">${job}${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`;
  const foot='<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
   +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
- const gs=rs
-  +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
-  +g('XP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`);
+ const gs=rs+xpg(c)+wtg(c)+dbf(c);
  wopen(c.name,withFace(gs),
    body,foot,undefined,parView);
 }
