@@ -386,10 +386,10 @@ input{-webkit-user-select:text;user-select:text}
 #app[data-m=battle] .pn .pf{border-radius:6px}
 #win .row.it>.act button[data-sk]:not(.ib){width:auto;min-width:64px;height:44px;border:0;border-radius:0 0 6px 6px;background:#3a3a3a;padding:0 10px}
 /* パラメータウィンドウ: 顔画像をゲージの左に置く */
-.hs{display:flex;align-items:center;gap:8px;padding-left:10px}
-.hs>img{flex:none;width:clamp(88px,28vw,140px);aspect-ratio:1;object-fit:cover;border:2px solid var(--ln);border-radius:6px;background:#000}
+.hs{display:flex;align-items:center;gap:8px}
+.hs>img{flex:none;width:clamp(108px,34vw,180px);aspect-ratio:1;object-fit:cover}
 .hs>div{flex:1;min-width:0;display:grid;row-gap:8px}
-#win .wbox .wh .hs .g{grid-template-columns:34px 1fr 82px;column-gap:6px;padding-left:0;padding-right:10px}
+#win .wbox .wh .hs .g{grid-template-columns:26px 1fr 76px;column-gap:6px;padding-left:0;padding-right:10px}
 </style>
 </head>
 <body>
@@ -522,7 +522,7 @@ const JOBS=[
  {n:'盗賊',s:[3,1,2,2,5],p:120,d:'弓と素早さで後衛からも戦う'},
  {n:'僧侶',s:[2,4,3,4,1],p:120,d:'魔力と気力で耐え抜く'}];
 // 主人公の顔画像（1人目、2人目の順。名前は変更できるので順番で指定。nullはゲージのみ表示）
-const FACE=['images/hero_m.png',null];
+const FACE=['images/hero_m.png','images/hero_f.png'];
 const HERO=[{name:'アッシュ',w:'dagger',as:['smash']},{name:'ルシア',w:'bow',as:['fire']}];
 let G,flags,R=2.3,torchOn=false,TR=.6,TG=.68,TB=.85;const held=new Set();
 const has=(c,id)=>(c.ps||[]).includes(id),cost=(c)=>has(c,'thrift')?15:20;
@@ -601,7 +601,7 @@ function guideView(){
  const items=ks=>ks.map(k=>[IT[k].n,`${USE[k]}。重さ${IT[k].w}。`+(SHOP.includes(k)?`道具屋で${IT[k].p}G。`:'')+(BOX[k]?`${BOX[k]}に1人${BMAX}個まで。`:'')]);
  const gear=t=>Object.keys(IT).filter(k=>IT[k].t==t).map(k=>{const x=IT[k],fx=t=='bag'?`最大積載量+${x.cap}`+(x.sp?`、速力-${x.sp}`:''):(t=='weapon'?`${WCN[x.wc]}。`:'')+bon(x);return[x.n,`${fx}。重さ${x.w}。`+(SHOP.includes(k)?`店で${x.p}G。`:'店では買えない。')]});
  const cats=[
-  ['パラメータ',[['LP','体力。0になると戦闘不能。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['SP','戦技で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る（過積載だと3減る）。'],['MP','魔法で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['WT（重量）','持ち物と装備の重さの合計。最大積載量は 5＋筋力×2＋革鞄の容量。超えると過積載になり、戦闘時の速力が半分になる。'],['EXP（経験値）','レベル×15でレベルアップ。レベルが上がると能力値が伸びる。'],['筋力','剣の攻撃力と最大積載量に影響する。弓の攻撃力にも半分ほど関わる。'],['魔力','杖の攻撃力、魔法の威力と回復量に影響する。弓の攻撃力にも半分ほど関わる。'],['耐力','敵の物理攻撃のダメージを減らす。'],['気力','敵の魔法攻撃のダメージを減らす。'],['速力','行動順、回避、逃走の成功率に影響する。'],['耐性','物理・魔法・猛毒・出血・炎上の5種。弱点（1.5倍）、普通、軽減（0.7倍）、激減（0.3倍）、無効の5段階。']]],
+  ['パラメータ',[['LP','体力。0になると戦闘不能。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['SP','戦技で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る（過積載だと3減る）。'],['MP','魔法で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['WT（重量）','持ち物と装備の重さの合計。最大積載量は 5＋筋力×2＋革鞄の容量。超えると過積載になり、戦闘時の速力が半分になる。'],['XP（経験値）','レベル×15でレベルアップ。レベルが上がると能力値が伸びる。'],['筋力','剣の攻撃力と最大積載量に影響する。弓の攻撃力にも半分ほど関わる。'],['魔力','杖の攻撃力、魔法の威力と回復量に影響する。弓の攻撃力にも半分ほど関わる。'],['耐力','敵の物理攻撃のダメージを減らす。'],['気力','敵の魔法攻撃のダメージを減らす。'],['速力','行動順、回避、逃走の成功率に影響する。'],['耐性','物理・魔法・猛毒・出血・炎上の5種。弱点（1.5倍）、普通、軽減（0.7倍）、激減（0.3倍）、無効の5段階。']]],
   ['アイテム',items(['oil','food','water','stone','herb','gem']).concat([['残骸','魔物が落とす素材。研究所に渡すと研究が進む。道具屋で売ることもできる。']])],
   ['装備（武器）',gear('weapon')],['装備（防具）',gear('armor')],['装備（革鞄）',gear('bag')],
   ['スキル（戦技）',AS.filter(a=>a.t=='w').map(a=>[a.n,`${a.d}。SP${a.c}。剣か弓を装備して使う。戦技道場で${a.p}G。`])],
@@ -1067,7 +1067,7 @@ function parView(){
   +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
  const gs=rs
   +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
-  +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),img=FACE[G.vi];
+  +g('XP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),img=FACE[G.vi];
  wopen(c.name,img?`<div class="hs"><img src="${img}" alt="${c.name}"><div>${gs}</div></div>`:gs,
    body,foot,undefined,parView);
 }
