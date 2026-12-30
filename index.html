@@ -498,10 +498,14 @@ const PM=54,N=20,TS=64,W=400,FOV=.62,TL=25,LAMP=50,Q=Math.PI/2,TAU=Math.PI*2;
 const FOES=[
  {n:'亡者',hp:30,a:[9,14],t:0,k:'m',spd:2,exp:12,drop:[['water',.6],['rem0',.8]],r:[4,1,5,5,1],ps:'poison',p:[1,4,2,4,2],rp:5},
  {n:'骸骨兵',hp:40,a:[11,17],t:1,k:'p',spd:3,exp:16,drop:[['cart',.7],['rem1',.8]],r:[3,2,5,5,2],ps:'bleed',p:[4,1,4,1,3],rp:5},
- {n:'這い寄る眼',hp:52,a:[13,19],t:2,k:'x',spd:4,exp:22,drop:[['stone',.7],['rem2',.8]],r:[2,3,2,2,3],ps:'burn',pow:6,p:[3,3,2,3,4],rp:10}];
+ {n:'這い寄る眼',hp:52,a:[13,19],t:2,k:'x',spd:4,exp:22,drop:[['stone',.7],['rem2',.8]],r:[2,3,2,2,3],ps:'burn',pow:6,p:[3,3,2,3,4],rp:10},
+ // 魔獣系統（images/enemy_beast_番号.png）: 筋力と速力が高め
+ {n:'ジャイアントラット',img:'images/enemy_beast_1.png',hp:26,a:[10,15],t:3,k:'p',spd:4,exp:13,drop:[['food',.6],['rem3',.8]],r:[2,3,2,3,2],ps:'bleed',p:[4,1,2,2,4],rp:5}];
+// 敵の画像は起動時に読み込んでおく
+FOES.forEach(f=>{if(f.img){const m=new Image();m.src=f.img;f.pic=m}});
 const scan=()=>{const ch={};let t=0;MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='T')ch[x+','+y]=t++%4}));return{ch}};
 // ランダムエンカウント: 戦闘後ENC_SAFE歩は出ない。以降は1歩ごとにENC_RATEの確率。敵の種類は場所で決まる
-const ENC_SAFE=4,ENC_RATE=.12,foeAt=(x,y)=>x+y<14?0:x+y<26?1:2;
+const ENC_SAFE=4,ENC_RATE=.12,foeAt=(x,y)=>x+y<14?(Math.random()<.5?3:0):x+y<26?1:2;
 const wall=(x,y)=>x<0||y<0||x>=N||y>=N||MAP[y][x]=='#';
 const app=$('#app'),cv=$('#cv'),ctx=cv.getContext('2d'),mm=$('#mm').getContext('2d');
 let H=280,img,buf,zb=new Float32Array(W);
@@ -544,8 +548,8 @@ const IT={
  oldmail:{n:'古びた鎧',w:5,t:'armor',b:[0,0,3,0,0]},
  rag:{n:'ボロ布の袋',w:1,t:'bag',cap:5,sp:0},pack:{n:'旅人の革鞄',w:2,t:'bag',cap:12,sp:0},
  cart:{n:'行商人の大背負い籠',w:4,t:'bag',cap:22,sp:1}};
-Object.assign(IT,{rem0:{n:'亡者の残骸',w:1,cat:'val'},rem1:{n:'骸骨兵の残骸',w:1,cat:'val'},rem2:{n:'這い寄る眼の残骸',w:1,cat:'val'}});
-const PR={oil:25,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,dagger:60,pack:150,cart:320};
+Object.assign(IT,{rem0:{n:'亡者の残骸',w:1,cat:'val'},rem1:{n:'骸骨兵の残骸',w:1,cat:'val'},rem2:{n:'這い寄る眼の残骸',w:1,cat:'val'},rem3:{n:'ジャイアントラットの残骸',w:1,cat:'val'}});
+const PR={oil:25,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,rem3:40,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,dagger:60,pack:150,cart:320};
 for(const k in PR)IT[k].p=PR[k];
 const SHOP=['food','water','oil','stone','herb','dagger','sword','staff','bow','hstaff','mail','robe','leather','vest','pack','cart'],sp=id=>Math.floor(IT[id].p/2);
 const PS=[
@@ -570,11 +574,11 @@ const AS=[
  {id:'fireC',n:'炎上解除',t:'m',c:10,tg:'a',d:'味方の炎上を治す',p:100},
  {id:'heal',n:'LP回復',t:'m',c:20,tg:'a',d:'味方のLPを回復する（戦闘不能は不可）',p:140},
  {id:'revive',n:'蘇生',t:'m',c:40,tg:'k',d:'戦闘不能の味方をLP30%で復活させる',p:400}],ASI=Object.fromEntries(AS.map(a=>[a.id,a]));
-const CONS=['oil','food','water','stone','herb','gem','rem0','rem1','rem2'];
+const CONS=['oil','food','water','stone','herb','gem','rem0','rem1','rem2','rem3'];
 const BOX={oil:'油瓶',food:'糧嚢',water:'水筒',stone:'石袋'},BMAX=10,full=(c,id)=>!!BOX[id]&&c.it[id]>=BMAX;
 const NIL={n:'なし',w:0,b:[0,0,0,0,0],cap:0,sp:0},I=id=>IT[id]||NIL;
 const USE={oil:'灯火に油を補充する（25歩分、灯火は最大50歩分）',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復',herb:'LPを40回復する（戦闘不能は回復できない）',gem:'使い道のない貴重品'};
-USE.rem0=USE.rem1=USE.rem2='研究所に渡すか、売却できる素材';
+USE.rem0=USE.rem1=USE.rem2=USE.rem3='研究所に渡すか、売却できる素材';
 const JOBS=[
  {n:'放浪者',s:[2,2,2,2,2],p:0,d:'何者でもない旅人'},
  {n:'戦士',s:[5,1,4,2,2],p:120,d:'剣と鎧で押し切る'},
@@ -701,7 +705,7 @@ function useOil(c){
 }
 const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=(c.sl||[...c.as]).slice(0,3);c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);Object.keys(BOX).forEach(k=>c.it[k]=Math.min(BMAX,c.it[k]));c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
 const base=()=>({x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,vk:'inv',sort:{inv:'',eq:''},pick:[],walk:0,steps:0,mode:'pick',
- safe:ENC_SAFE,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
+ safe:ENC_SAFE,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0,3:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
 /* ---- セーブ・ロード ---- */
 const SK=['x','y','yaw','pitch','P','fr','walk','steps','safe','ch','vis','kills','gr','gold','rs','seen'];
 const rd=n=>{try{return JSON.parse(localStorage.getItem('drpg-save-'+n))}catch(e){return null}};
@@ -722,7 +726,7 @@ function saveSlot(n){
 }
 function loadSlot(n){
  const s=rd(n);if(!s||!(s.ver>=2))return;
- G=Object.assign(base(),s.d,{mode:'explore'});G.P.forEach((c,i)=>{fixC(c);c.name=c.name||['アッシュ','ルシア'][i]});G.px=G.fx=G.x;G.py=G.fy=G.y;
+ G=Object.assign(base(),s.d,{mode:'explore'});G.rs={...base().rs,...G.rs};G.P.forEach((c,i)=>{fixC(c);c.name=c.name||['アッシュ','ルシア'][i]});G.px=G.fx=G.x;G.py=G.fy=G.y;
  rebuildFlags();
  $('#ov').style.display='none';$('#win').style.display='none';app.dataset.m='explore';$('#log').innerHTML='';log(`スロット${n}をロードした。`);hud();
 }
@@ -799,6 +803,8 @@ function render(px,py,yaw,pitch){
  ctx.putImageData(img,0,0);glowDrops(px,py,dx,dy,plx,ply,hz);
 }
 function foeArt(g,f,t){
+ // 画像のある敵は画像を描く（足元の位置と大きさは図形の敵に合わせる）
+ if(f.pic){if(f.pic.complete&&f.pic.naturalWidth)g.drawImage(f.pic,-120,-135,240,240);return}
  g.lineWidth=1.5;g.strokeStyle='#2c2c33';
  const eye=(x,y,rx,ry)=>{g.fillStyle='#d42b2b';g.shadowColor='#f33';g.shadowBlur=10;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.shadowBlur=0};
  if(f.t==0){
