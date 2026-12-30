@@ -430,6 +430,16 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox .row.it.it.exp .nm{font-size:0!important}
 #win .wbox .row.it.it.exp>.hd{border-radius:24px;padding:8px 18px}
 #win .wbox .row.it .nm small.ex{display:block;margin:0;color:#fff}
+/* ステータス枠: 名前とドーナツは左寄せ、右の背景に主人公画像（頭は枠の上に少し出る） */
+.pn .pf{position:relative;z-index:0}
+.pn .pt{position:absolute;right:0;bottom:0;z-index:-1;height:calc(100% + 18px);aspect-ratio:1;object-fit:contain;pointer-events:none}
+.pn .pt[hidden]{display:none}
+.pn .ph{justify-content:flex-start;align-items:center;flex-wrap:nowrap;text-shadow:0 0 3px #000,0 0 3px #000}
+.pn .ph b{display:flex;letter-spacing:0}
+.pn .ph svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pn .ph>span{white-space:nowrap}
+.pn .dr{justify-content:flex-start;gap:2px;--dn:clamp(34px,9.6vw,60px)}
+.pn .dn .b{fill:rgba(5,5,6,.65)}
 </style>
 </head>
 <body>
@@ -597,7 +607,7 @@ function startGame(){
 function log(s){G.lg.push(s);$('#log').innerHTML=G.lg.slice(-6).map((t,i,a)=>`<p class="${i==a.length-1?'n':''}">${t}</p>`).join('')}
 const gr=(p,k,l,c)=>`<div class="g"><span>${l}</span><div class="bar ${c}" id="${p}${k}b"><b id="${p}${k}m"></b><i id="${p}${k}f"></i></div><span id="${p}${k}t"></span></div>`;
 const dn=(p,k,l)=>`<div class="dc"><div class="dn" title="${l}"><svg viewBox="0 0 64 64"><circle class="b" cx="32" cy="32" r="26"/><circle class="f ${k}" id="${p}${k}f" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/></svg><b><em id="${p}${k}c"></em></b></div></div>`;
-function mkPanels(){$('#pnl').innerHTML=['f','r'].map(p=>`<div class="pn ${p}"><div class="pf"><div class="ph"><b>${p=='f'?'【前衛】':'【後衛】'}</b><span id="${p}j"></span></div><div class="sx" id="${p}sx"></div><div class="dr">${dn(p,'lp','LP')}${dn(p,'sp','SP')}${dn(p,'mp','MP')}</div><div class="wn" id="${p}w"></div></div></div>`).join('')}
+function mkPanels(){$('#pnl').innerHTML=['f','r'].map(p=>`<div class="pn ${p}"><div class="pf"><img class="pt" id="${p}pt" alt="" hidden><div class="ph"><b role="img" aria-label="${p=='f'?'前衛':'後衛'}" title="${p=='f'?'前衛':'後衛'}"><svg viewBox="0 0 24 24">${p=='f'?'<path d="M14.5 17.5L3 6V3h3l11.500 11.500M13 19l6-6M16 16l4 4M19 21l2-2"/>':'<path d="M6 3c8 2 13 7 15 15M6 3l15 15M3 21l12-12M11 9h4v4M3 17v4h4"/>'}</svg></b><span id="${p}j"></span></div><div class="sx" id="${p}sx"></div><div class="dr">${dn(p,'lp','LP')}${dn(p,'sp','SP')}${dn(p,'mp','MP')}</div><div class="wn" id="${p}w"></div></div></div>`).join('')}
 const STN={poison:'猛毒',bleed:'出血',burn:'炎上'},STS={poison:'毒',bleed:'血',burn:'炎'},RI={poison:2,bleed:3,burn:4};
 const SI={poison:'<circle cx="9" cy="14" r="5"/><circle cx="17" cy="8" r="3.2"/><circle cx="17" cy="18" r="2.4"/>',bleed:'<path d="M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z"/>',burn:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 0 2 1 3 2 3 0-3-1-5 1-9z"/>'};
 const RM=[0,1.5,1,.7,.3,0],RC=[0,1,.6,.3,.1,0],RN=['物理耐性','魔法耐性','猛毒耐性','出血耐性','炎上耐性'],RL=['','弱点','普通','軽減','激減','無効'];
@@ -607,7 +617,8 @@ function hud(){
   if(!c)return;
   for(const n of['lp','sp','mp']){const cu=Math.max(0,c[n]);$('#'+p+n+'f').style.strokeDashoffset=163.4*(1-cu/100);$('#'+p+n+'c').textContent=cu}
   $('#'+p+'w').textContent=over(c)?'!':'';$('#'+p+'w').title=over(c)?'過積載':'';
-  $('#'+p+'j').textContent=`${c.name} Lv${c.lv}`+(c.lp<=0?'（戦闘不能）':'');
+  $('#'+p+'j').textContent=c.name+(c.lp<=0?'（戦闘不能）':'');
+  const pt=$('#'+p+'pt'),src=FACE[G.P.indexOf(c)]||'';if(pt.getAttribute('src')!==src){if(src)pt.src=src;else pt.removeAttribute('src')}pt.hidden=!src;
   if(c.lp<=0)c.st={};$('#'+p+'sx').innerHTML=chips(c);
   document.querySelector('.pn.'+p).classList.toggle('back',!!G.b&&!G.b.busy&&!!G.b.q.length&&G.P[G.b.q[G.b.q.length-1].i]===c);
   document.querySelector('.pn.'+p).classList.toggle('act',!!G.b&&G.b.cur===G.P.indexOf(c));
