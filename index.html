@@ -1059,10 +1059,12 @@ function skView(){
  const row=(a,on)=>{const key=(on?'sl:':'as:')+a.id,open=G.isel==G.vi+':'+key,ex=open&&G.ih,cost=(a.t=='w'?'戦技／SP':'魔法／MP')+acost(c,a);
   return `<div class="row it${open?' open':''}${ex?' exp':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${a.n}<small${ex?' class="ex"':''}>${ex?a.d:'［'+cost+'］'}</small></span></div>`
    +(open?`<div class="act${G.fresh?' anim':''}">${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=3)}${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
- const slots=[0,1,2].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`).join('');
+ // セット中の技を候補枠の一番上に置き、残りの空きスロット（戦技と魔法で共通の3枠）を続ける
+ const top=c.sl.filter(id=>ASI[id].t==ft).map(id=>row(ASI[id],1).replace('class="row it','class="row it eqd').replace('</span></div>','</span><b class="eqm">セット中</b></div>')).join('')
+  +`<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`.repeat(Math.max(0,3-c.sl.length));
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
- wopen('スキル',withFace(armsStat(c,null,undefined,1))+`<div class="inv slots">${slots}</div>`,
-  `<div class="inv">${rest}</div>`,
+ wopen('スキル',withFace(armsStat(c,null,undefined,1)),
+  `<div class="inv">${top}${rest}</div>`,
   `<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`,undefined,skView);
 }
 function skPick(a){
@@ -1369,7 +1371,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.pa!==undefined){const a=ASI[d.pa];G.cf={v:G.where,k:'learnA',a:d.pa,m:`${nm(G.P[G.vi])}が「${a.n}」を ${a.p}G で購入しますか？`};VW[G.where]()}
  else if(d.jb!==undefined){const j=JOBS.find(x=>x.n==d.jb);G.cf={v:'agency',k:'job',a:d.jb,m:`${G.P[G.vi].name}を「${j.n}」に転職させますか？（${j.p}G／パラメータは${j.n}の基礎値になります）`};agencyView()}
  else if(d.rv!==undefined){const c2=G.P[+d.rv];G.cf={v:'clinic',k:'revive',a:+d.rv,m:`${nm(c2)}を ${rvPrice(c2)}G で蘇生しますか？`};clinicView()}
- else if(d.sa!==undefined){if(c.sl.length<3&&c.as.includes(d.sa)&&!c.sl.includes(d.sa))c.sl.push(d.sa);G.isel=null;skView()}
+ else if(d.sa!==undefined){if(c.sl.length<3&&c.as.includes(d.sa)&&!c.sl.includes(d.sa))c.sl.unshift(d.sa);G.isel=null;skView();$('#wb').scrollTop=0}
  else if(d.sd!==undefined){c.sl=c.sl.filter(x=>x!=d.sd);G.isel=null;skView()}
  else if(d.sk!==undefined){const[id,tg]=d.sk.split(':');$('#win').style.display='none';act(G.pk,id,tg===undefined?undefined:+tg)}
  else if(d.ok!==undefined){const f=G.cf;G.cf=null;if(f){if(f.k=='buy')buyItem(f.a);else if(f.k=='sell')sellItem(f.a);else if(f.k=='learn')learnPs(f.a);else if(f.k=='learnA')learnAs(f.a);else if(f.k=='revive')reviveAt(f.a);else if(f.k=='job')changeJob(f.a);else labGive(f.a);VW[f.v]()}}
