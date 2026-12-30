@@ -1059,8 +1059,8 @@ function skView(){
  const row=(a,on)=>{const key=(on?'sl:':'as:')+a.id,open=G.isel==G.vi+':'+key,ex=open&&G.ih,cost=(a.t=='w'?'戦技／SP':'魔法／MP')+acost(c,a);
   return `<div class="row it${open?' open':''}${ex?' exp':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${a.n}<small${ex?' class="ex"':''}>${ex?a.d:'［'+cost+'］'}</small></span></div>`
    +(open?`<div class="act${G.fresh?' anim':''}">${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=3)}${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
- // セット中の技を候補枠の一番上に置き、残りの空きスロット（戦技と魔法で共通の3枠）を続ける
- const top=c.sl.filter(id=>ASI[id].t==ft).map(id=>row(ASI[id],1).replace('class="row it','class="row it eqd').replace('</span></div>','</span><b class="eqm">セット中</b></div>')).join('')
+ // セット中の技はタブに関係なく3枠すべてを候補枠の一番上に置く（候補だけをタブで絞る）
+ const top=c.sl.map(id=>row(ASI[id],1).replace('class="row it','class="row it eqd').replace('</span></div>','</span><b class="eqm">セット中</b></div>')).join('')
   +`<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`.repeat(Math.max(0,3-c.sl.length));
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
  wopen('スキル',withFace(armsStat(c,null,undefined,1)),
