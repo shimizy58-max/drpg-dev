@@ -385,6 +385,11 @@ input{-webkit-user-select:text;user-select:text}
 .pn .pf{border-radius:6px 6px 0 0}
 #app[data-m=battle] .pn .pf{border-radius:6px}
 #win .row.it>.act button[data-sk]:not(.ib){width:auto;min-width:64px;height:44px;border:0;border-radius:0 0 6px 6px;background:#3a3a3a;padding:0 10px}
+/* パラメータウィンドウ: 顔画像をゲージの左に置く */
+.hs{display:flex;align-items:center;gap:8px;padding-left:10px}
+.hs>img{flex:none;width:clamp(88px,28vw,140px);aspect-ratio:1;object-fit:cover;border:2px solid var(--ln);border-radius:6px;background:#000}
+.hs>div{flex:1;min-width:0;display:grid;row-gap:8px}
+#win .wbox .wh .hs .g{grid-template-columns:34px 1fr 82px;column-gap:6px;padding-left:0;padding-right:10px}
 </style>
 </head>
 <body>
@@ -516,6 +521,8 @@ const JOBS=[
  {n:'魔術師',s:[1,5,2,4,2],p:120,d:'強力な魔法を操る'},
  {n:'盗賊',s:[3,1,2,2,5],p:120,d:'弓と素早さで後衛からも戦う'},
  {n:'僧侶',s:[2,4,3,4,1],p:120,d:'魔力と気力で耐え抜く'}];
+// 主人公の顔画像（1人目、2人目の順。名前は変更できるので順番で指定。nullはゲージのみ表示）
+const FACE=['images/hero_m.png',null];
 const HERO=[{name:'アッシュ',w:'dagger',as:['smash']},{name:'ルシア',w:'bow',as:['fire']}];
 let G,flags,R=2.3,torchOn=false,TR=.6,TG=.68,TB=.85;const held=new Set();
 const has=(c,id)=>(c.ps||[]).includes(id),cost=(c)=>has(c,'thrift')?15:20;
@@ -1058,9 +1065,10 @@ function parView(){
   :`<div class="inv">${job}${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`;
  const foot='<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
   +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
- wopen(c.name,rs
+ const gs=rs
   +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
-  +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),
+  +g('EXP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),img=FACE[G.vi];
+ wopen(c.name,img?`<div class="hs"><img src="${img}" alt="${c.name}"><div>${gs}</div></div>`:gs,
    body,foot,undefined,parView);
 }
 function closeInv(){G.cf=null;$('#ov').style.display='none';$('#win').style.display='none';G.mode='explore'}
