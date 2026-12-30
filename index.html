@@ -396,6 +396,15 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox .wh .hs .bx+.g{padding-right:10px}
 #win .wbox .wh .hs .bx+.g>span:last-child{font-size:12px;line-height:1.1}
 #win .wbox .wh .hs .bx+.g{border:0;padding-top:0}
+/* 前後のウィンドウへの矢印: カテゴリタブの左右に置く */
+#win.cat .wbox .wf{gap:4px}
+#win.cat .wbox .wf>button.so.so{flex:1 1 0;min-width:0;padding:0}
+#win.cat .wbox .wf>button.nx.nx{flex:0 0 36px;width:36px;min-width:0;padding:0;display:flex;align-items:center;justify-content:center}
+.nx svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+#win .wbox .wh{overflow-x:hidden}
+/* ウィンドウを切り替えても顔画像の位置が動かないように上端で揃える */
+.hs{align-items:flex-start}
+.hs>div{min-height:clamp(108px,34vw,180px);align-content:center}
 </style>
 </head>
 <body>
@@ -852,8 +861,8 @@ let redraw=null;
 function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.fr].map(i=>`<button data-sw="${i}"${i==G.vi?' class="on" aria-current="true"':''}>${G.P[i].name}</button>`).join(''):'';const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
  $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
- const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||['拠点','研究所','修練場','戦技道場','魔法道場','救護所','職業斡旋所','戦技','魔法','道具'].includes(t);$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="xb nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
-  $('#ct').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6')+nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'));$('#ct').prepend($('#wf .xb'))}else if(full)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));
+ const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||['拠点','研究所','修練場','戦技道場','魔法道場','救護所','職業斡旋所','戦技','魔法','道具'].includes(t);$('#win').classList.toggle('cat',full);if(cat){const nav=(c,l,d)=>`<button class="nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
+  $('#ct').prepend($('#wf .xb'));$('#wf').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6'));$('#wf').insertAdjacentHTML('beforeend',nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'))}else if(full)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));
  $('.wbox').classList.toggle('item',full&&!cat||t=='持ち物'||t=='装備'||t=='スキル'||/data-so="par:/.test(ft||''));
  $('#win').style.display='flex';bd.scrollTop=st}
 const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].map(k=>eff(c,k)).concat(maxW(c)),b=f();
@@ -871,14 +880,15 @@ function nextWin(dir){
  const order=['par','inv','eq','sk'],k=order[(order.indexOf(G.vk)+dir+order.length)%order.length],box=$('.wbox'),
   show=()=>{G.vk=k;G.sort={inv:'',eq:'',sk:'',par:'st'};G.isel=null;({par:parView,inv:invView,eq:invView,sk:skView})[k]();$('#wb').scrollTop=0};
  if(!box.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return show();
- // 今の画面の写しを重ねて左へ送り、次の画面を右から入れる
+ // 顔画像とゲージ類はその場で切り替え、それ以外は今の画面の写しを左右に送り、次の画面を反対側から入れる
  const r=box.getBoundingClientRect(),old=box.cloneNode(true),top=$('#wb').scrollTop;
- Object.assign(old.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,pointerEvents:'none'});
+ Object.assign(old.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,pointerEvents:'none',background:'transparent',borderColor:'transparent'});
  old.setAttribute('aria-hidden','true');$('#win').append(old);old.querySelector('.wb').scrollTop=top;
  sliding=true;show();
- const opt={duration:220,easing:'ease-out'},w=innerWidth;
- old.animate([{transform:'translateX(0)'},{transform:`translateX(${-w*dir}px)`}],{...opt,fill:'forwards'});
- box.animate([{transform:`translateX(${w*dir}px)`},{transform:'translateX(0)'}],opt);
+ const opt={duration:220,easing:'ease-out'},w=innerWidth,parts=e=>e.querySelectorAll('.wh>:not(.hs),.wb,.wp,.wf');
+ old.querySelectorAll('.hs').forEach(e=>e.style.visibility='hidden');
+ parts(old).forEach(e=>e.animate([{transform:'translateX(0)'},{transform:`translateX(${-w*dir}px)`}],{...opt,fill:'forwards'}));
+ parts(box).forEach(e=>e.animate([{transform:`translateX(${w*dir}px)`},{transform:'translateX(0)'}],opt));
  setTimeout(()=>{old.remove();sliding=false},opt.duration);
 }
 // 分類アイコン: 物資=袋、消耗品=薬瓶、貴重品=宝石
@@ -1003,8 +1013,7 @@ function skView(){
    +(open?`<div class="act${G.fresh?' anim':''}">${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=3)}${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
  const slots=[0,1,2].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`).join('');
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
- const gs=['sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('');
- wopen('スキル',withFace(gs)+`<div class="inv slots">${slots}</div>`,
+ wopen('スキル',withFace(armsStat(c,null,undefined,1))+`<div class="inv slots">${slots}</div>`,
   `<div class="inv">${rest}</div>`,
   `<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="so${ft?'':' on'}" data-so="sk:">すべて</button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`,undefined,skView);
 }
