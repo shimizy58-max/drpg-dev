@@ -392,8 +392,9 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox .wh .hs .g{grid-template-columns:26px 1fr 76px;column-gap:6px;padding-left:0;padding-right:10px}
 /* 持ち物・装備: 顔画像の横のメモリとゲージ */
 #win .wbox .wh .hs .bx{padding:0 10px 0 0;border:0;row-gap:8px}
-#win .wbox .wh .hs .pr,#win .wbox .wh .hs .bx+.g{grid-template-columns:34px 1fr 52px;column-gap:6px}
+#win .wbox .wh .hs .pr,#win .wbox .wh .hs .bx+.g{grid-template-columns:30px 1fr 56px;column-gap:6px}
 #win .wbox .wh .hs .bx+.g{padding-right:10px}
+#win .wbox .wh .hs .bx+.g>span:last-child{font-size:12px;line-height:1.1}
 #win .wbox .wh .hs .bx+.g{border:0;padding-top:0}
 </style>
 </head>
@@ -643,7 +644,7 @@ function useOil(c){
  c.it.oil--;G.steps=Math.min(LAMP,G.steps+TL);log(`${nm(c)}が灯火に油を補充した。橙色の光が壁を照らす。`);hud();
  if(G.mode=='menu')showInv_();
 }
-const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=c.sl||[...c.as];c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);Object.keys(BOX).forEach(k=>c.it[k]=Math.min(BMAX,c.it[k]));c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
+const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=(c.sl||[...c.as]).slice(0,3);c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);Object.keys(BOX).forEach(k=>c.it[k]=Math.min(BMAX,c.it[k]));c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
 const base=()=>({x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,vk:'inv',sort:{inv:'',eq:''},pick:[],walk:0,steps:0,mode:'pick',
  safe:ENC_SAFE,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
 /* ---- セーブ・ロード ---- */
@@ -905,7 +906,7 @@ function invView(){
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
  let hd;
- if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=withFace(on?armsStat(c,c.gear[gi],gi):armsStat(c,null))+slots}
+ if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=withFace(armsStat(c,on?c.gear[gi]:null,on?gi:undefined,1))+slots}
  else hd=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('')+wtg(c);
  if(!eq)hd=withFace(hd);
  wopen(eq?'装備':'持ち物',hd,
@@ -935,11 +936,12 @@ function tryOn(c,id,gi){
  c.slot[t]=old;if(old)c.gear.pop();if(gi!==undefined)c.gear.splice(gi,0,id);recalc(c);return{now,aft};
 }
 const chg=(a,b,rev)=>a==b?`${a}`:`${a}→<em style="color:${(b>a)!=!!rev?'#d4a63a':'#e06060'}">${b}</em>`;
-function armsStat(c,id,gi){
+function armsStat(c,id,gi,low){
  const{now,aft}=tryOn(c,id,gi);
  const wt=`<div class="g pw"><span>WT</span><div class="bar wt${aft.w>aft.m?' over':''}"><i style="width:${Math.min(100,aft.w/aft.m*100)}%"></i></div><span>${chg(now.w,aft.w,1)}${now.w==aft.w&&now.m==aft.m?' / ':'/'}${chg(now.m,aft.m)}</span></div>`;
- return wt+`<div class="bx">${[0,1,2,3,4].map(i=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,aft.eq[i]);
+ const bx=`<div class="bx">${[0,1,2,3,4].map(i=>{const a=Math.min(10,c.base[i]),e=Math.min(10-a,aft.eq[i]);
   return `<div class="pr"><span>${KN[i]}</span><span class="cells">${'<i class="b"></i>'.repeat(a)+'<i class="e"></i>'.repeat(e)+'<i></i>'.repeat(10-a-e)}</span><b>${chg(now.p[i],aft.p[i])}</b></div>`}).join('')}</div>`;
+ return low?bx+wt:wt+bx;
 }
 // 装備の種類アイコン（消耗品などは分類アイコン）
 const GIC={sword:['剣','<path d="M20 4l-10 10M20 4h-5M20 4v5M6 12l6 6M8 16l-4 4"/>'],
@@ -998,10 +1000,11 @@ function skView(){
  // 装備と同じ行ボタン。？で消費量と説明を切り替える
  const row=(a,on)=>{const key=(on?'sl:':'as:')+a.id,open=G.isel==G.vi+':'+key,ex=open&&G.ih,cost=(a.t=='w'?'戦技／SP':'魔法／MP')+acost(c,a);
   return `<div class="row it${open?' open':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${a.n}<small${ex?' class="ex"':''}>［${ex?a.d:cost}］</small></span></div>`
-   +(open?`<div class="act${G.fresh?' anim':''}">${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=5)}${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
- const slots=[0,1,2,3,4].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`).join('');
+   +(open?`<div class="act${G.fresh?' anim':''}">${on?ib('data-sd',a.id,'unq'):ib('data-sa',a.id,'eq',c.sl.length>=3)}${ib('data-hp',key,'help')}</div>`:'')+'</div>'};
+ const slots=[0,1,2].map(i=>c.sl[i]?row(ASI[c.sl[i]],1):`<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`).join('');
  const rest=c.as.filter(id=>!c.sl.includes(id)&&(!ft||ASI[id].t==ft)).map(id=>row(ASI[id],0)).join('');
- wopen('スキル',`<div class="inv slots">${slots}</div>`,
+ const gs=['sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('');
+ wopen('スキル',withFace(gs)+`<div class="inv slots">${slots}</div>`,
   `<div class="inv">${rest}</div>`,
   `<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="so${ft?'':' on'}" data-so="sk:">すべて</button><button class="so${ft=='w'?' on':''}" data-so="sk:w">戦技</button><button class="so${ft=='m'?' on':''}" data-so="sk:m">魔法</button>`,undefined,skView);
 }
@@ -1031,7 +1034,7 @@ function skDojo(t){
  const body=AS.filter(a=>a.t==t).map(a=>{const got=c.as.includes(a.id);return frow('pa:'+a.id,a.n,(t=='w'?'SP':'MP')+'：'+acost(c,a),got?'習得済':a.p+'G',ib('data-pa',a.id,'buy',got||G.gold<a.p),a.d)}).join('');
  wopen(t=='w'?'戦技道場':'魔法道場',hd,`<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar(G.where),()=>skDojo(t));
 }
-function learnAs(id){const c=G.P[G.vi],a=ASI[id];if(c.as.includes(id)||G.gold<a.p)return;G.gold-=a.p;c.as.push(id);if(c.sl.length<5)c.sl.push(id);log(`${nm(c)}は「${a.n}」を習得した！${c.sl.includes(id)?'（スロットにセット）':'（スロットが一杯なので未セット）'}`);hud()}
+function learnAs(id){const c=G.P[G.vi],a=ASI[id];if(c.as.includes(id)||G.gold<a.p)return;G.gold-=a.p;c.as.push(id);if(c.sl.length<3)c.sl.push(id);log(`${nm(c)}は「${a.n}」を習得した！${c.sl.includes(id)?'（スロットにセット）':'（スロットが一杯なので未セット）'}`);hud()}
 const rvPrice=c=>60+c.lv*20;
 function clinicView(){
  G.where='clinic';
@@ -1309,7 +1312,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.pa!==undefined){const a=ASI[d.pa];G.cf={v:G.where,k:'learnA',a:d.pa,m:`${nm(G.P[G.vi])}が「${a.n}」を ${a.p}G で購入しますか？`};VW[G.where]()}
  else if(d.jb!==undefined){const j=JOBS.find(x=>x.n==d.jb);G.cf={v:'agency',k:'job',a:d.jb,m:`${G.P[G.vi].name}を「${j.n}」に転職させますか？（${j.p}G／パラメータは${j.n}の基礎値になります）`};agencyView()}
  else if(d.rv!==undefined){const c2=G.P[+d.rv];G.cf={v:'clinic',k:'revive',a:+d.rv,m:`${nm(c2)}を ${rvPrice(c2)}G で蘇生しますか？`};clinicView()}
- else if(d.sa!==undefined){if(c.sl.length<5&&c.as.includes(d.sa)&&!c.sl.includes(d.sa))c.sl.push(d.sa);G.isel=null;skView()}
+ else if(d.sa!==undefined){if(c.sl.length<3&&c.as.includes(d.sa)&&!c.sl.includes(d.sa))c.sl.push(d.sa);G.isel=null;skView()}
  else if(d.sd!==undefined){c.sl=c.sl.filter(x=>x!=d.sd);G.isel=null;skView()}
  else if(d.sk!==undefined){const[id,tg]=d.sk.split(':');$('#win').style.display='none';act(G.pk,id,tg===undefined?undefined:+tg)}
  else if(d.ok!==undefined){const f=G.cf;G.cf=null;if(f){if(f.k=='buy')buyItem(f.a);else if(f.k=='sell')sellItem(f.a);else if(f.k=='learn')learnPs(f.a);else if(f.k=='learnA')learnAs(f.a);else if(f.k=='revive')reviveAt(f.a);else if(f.k=='job')changeJob(f.a);else labGive(f.a);VW[f.v]()}}
