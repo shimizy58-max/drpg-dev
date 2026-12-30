@@ -390,6 +390,11 @@ input{-webkit-user-select:text;user-select:text}
 .hs>img{flex:none;width:clamp(108px,34vw,180px);aspect-ratio:1;object-fit:cover}
 .hs>div{flex:1;min-width:0;display:grid;row-gap:8px}
 #win .wbox .wh .hs .g{grid-template-columns:26px 1fr 76px;column-gap:6px;padding-left:0;padding-right:10px}
+/* 持ち物・装備: 顔画像の横のメモリとゲージ */
+#win .wbox .wh .hs .bx{padding:0 10px 0 0;border:0;row-gap:8px}
+#win .wbox .wh .hs .pr,#win .wbox .wh .hs .bx+.g{grid-template-columns:34px 1fr 52px;column-gap:6px}
+#win .wbox .wh .hs .bx+.g{padding-right:10px}
+#win .wbox .wh .hs .bx+.g{border:0;padding-top:0}
 </style>
 </head>
 <body>
@@ -853,6 +858,8 @@ function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.
 const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].map(k=>eff(c,k)).concat(maxW(c)),b=f();
  c.slot[t]=id;recalc(c);const a=f();c.slot[t]=old;recalc(c);
  const r=a.map((v,k)=>v!=b[k]?`${KN.concat(['積載'])[k]} ${b[k]}→${v}`:'').filter(Boolean);return r.length?r.join('　'):'数値の変化なし'};
+// 能力ゲージ群の左に、表示中の主人公の顔画像を置く（画像がなければそのまま）
+const withFace=h=>FACE[G.vi]?`<div class="hs"><img src="${FACE[G.vi]}" alt="${G.P[G.vi].name}"><div>${h}</div></div>`:h;
 const gg=(l,cls,pct,t,mxp)=>`<div class="g"><span>${l}</span><div class="bar ${cls}">${mxp===undefined?'':`<b style="width:${mxp}%"></b>`}<i style="width:${pct}%"></i></div><span>${t}</span></div>`;
 const wtg=c=>{const w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2;return gg('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)};
 const CAT={sup:'物資',con:'消耗品',val:'貴重品'},TY={weapon:'武器',armor:'防具',bag:'革鞄'};
@@ -898,8 +905,9 @@ function invView(){
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
   so.unshift(`<button class="so${sk?'':' on'}" data-so="${eq?'eq':'inv'}:">すべて</button>`);
  let hd;
- if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=(on?armsStat(c,c.gear[gi],gi):armsStat(c,null))+slots}
+ if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=withFace(on?armsStat(c,c.gear[gi],gi):armsStat(c,null))+slots}
  else hd=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('')+wtg(c);
+ if(!eq)hd=withFace(hd);
  wopen(eq?'装備':'持ち物',hd,
   `<div class="inv">${body}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${so.join('')}`,'',invView);
 }
@@ -1067,8 +1075,8 @@ function parView(){
   +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
  const gs=rs
   +g('WT','wt'+(w>m?' over':''),Math.min(100,w/m*100),`<b class="cw">${w}</b> / ${m>wb?gold(m):m}`)
-  +g('XP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`),img=FACE[G.vi];
- wopen(c.name,img?`<div class="hs"><img src="${img}" alt="${c.name}"><div>${gs}</div></div>`:gs,
+  +g('XP','xp',c.exp/nd*100,`<b class="cw">${c.exp}</b> / ${nd}`);
+ wopen(c.name,withFace(gs),
    body,foot,undefined,parView);
 }
 function closeInv(){G.cf=null;$('#ov').style.display='none';$('#win').style.display='none';G.mode='explore'}
