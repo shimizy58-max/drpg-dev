@@ -440,6 +440,11 @@ input{-webkit-user-select:text;user-select:text}
 .pn .ph>span{white-space:nowrap}
 .pn .dr{justify-content:flex-start;gap:2px;--dn:clamp(34px,9.6vw,60px)}
 .pn .dn .b{fill:rgba(5,5,6,.65)}
+/* 装備中のアイテム */
+#win .wbox .inv>.row.it.it.eqd>.hd,#win .wbox .row.it.it.eqd>.act{background:#4a3c17}
+#win .wbox .inv>.row.it.it.eqd{box-shadow:inset 0 0 0 1px #d4a63a}
+#win .wbox .row.it .eqm{color:#d4a63a;font-weight:400;white-space:nowrap}
+#win .wbox .row.it.it.exp .eqm{display:none}
 </style>
 </head>
 <body>
@@ -937,15 +942,17 @@ const CIC={sup:'<path d="M9 4h6l-2 4h-2zM11 8c-4 2-6 5-6 8 0 3 2 4 7 4s7-1 7-4c0
 const catIco=k=>`<svg class="ci" viewBox="0 0 24 24" role="img" aria-label="${CAT[k]}"><title>${CAT[k]}</title>${CIC[k]}</svg>`;
 function invView(){
  const c=G.P[G.vi],eq=G.vk=='eq',sk=G.sort[eq?'eq':'inv'],w=weight(c),m=maxW(c);
- let body,slots='';
+ let body;
  if(eq){
   const gl=c.gear.map((id,i)=>({id,i})).filter(({id})=>!sk||IT[id].t==sk);
   // 持ち物と同じ行ボタン。？で［WT］と説明を切り替える
   const eqDesc=id=>{const t=IT[id];return[t.wc?WCN[t.wc]:'',...(t.b||[]).map((v,i)=>v?KN[i]+'+'+v:''),t.cap?'積載+'+t.cap:'',t.sp?'速力-'+t.sp:''].filter(Boolean).join('／')},
    row=(key,id,pre,btns,more)=>{const k=G.vi+':'+key,on=G.isel==k,ex=on&&G.ih;return `<div class="row it${on?' open':''}${ex?' exp':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${on}"><div class="hd"><span class="nm">${pre}${IT[id].n}${ex?`<small class="ex">［WT：${IT[id].w}］${eqDesc(id)}</small>`:''}</span></div>`
     +(on?`<div class="act${G.fresh?' anim':''}">${btns}${ib('data-hp',key,'help')}</div>${more}`:'')+'</div>'};
-  slots=`<div class="inv slots">`+['weapon','armor','bag'].map(k=>{const id=c.slot[k];return id?row('s:'+k,id,TY[k]+'：',ib('data-o',k,'unq'),''):`<div class="row it none"><div class="hd"><span class="nm">${TY[k]}</span></div></div>`}).join('')+'</div>';
-  body=gl.map(({id,i})=>row('g:'+i,id,'',ib('data-e',i,'eq')+ib('data-g','g:'+i,'pass')+ib('data-x','g:'+i,'del'),'')).join('');
+  // 選択中のタブの装備スロットを候補枠の一番上に置き、色とアイコンで装備中と分かるようにする
+  const id=c.slot[sk],top=id?row('s:'+sk,id,gico(id),ib('data-o',sk,'unq'),'').replace('class="row it','class="row it eqd').replace('</span></div>','</span><b class="eqm">装備中</b></div>')
+   :`<div class="row it none"><div class="hd"><span class="nm">装備なし</span></div></div>`;
+  body=top+gl.map(({id,i})=>row('g:'+i,id,gico(id),ib('data-e',i,'eq')+ib('data-g','g:'+i,'pass')+ib('data-x','g:'+i,'del'),'')).join('');
  }else{
   const ks=CONS.filter(k=>c.it[k]&&(!sk||IT[k].cat==sk));
   // 行を押すと操作ボタン、？を押すと説明を開く
@@ -954,7 +961,7 @@ function invView(){
  }
  const so=(eq?[['weapon','武器'],['armor','防具'],['bag','革鞄']]:[['sup','物資'],['con','消耗品'],['val','貴重品']]).map(([k,l])=>`<button class="so${sk==k?' on':''}" data-so="${eq?'eq':'inv'}:${k}">${l}</button>`);
  let hd;
- if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=withFace(armsStat(c,on?c.gear[gi]:null,on?gi:undefined,1))+slots}
+ if(eq){const p=(G.isel||'').split(':'),gi=+p[2],on=p[0]==G.vi&&p[1]=='g'&&!!c.gear[gi]&&(!sk||IT[c.gear[gi]].t==sk);hd=withFace(armsStat(c,on?c.gear[gi]:null,on?gi:undefined,1))}
  else hd=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return gg(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('')+xpg(c)+wtg(c)+dbf(c);
  if(!eq)hd=withFace(hd);
  wopen(eq?'装備':'持ち物',hd,
@@ -1373,7 +1380,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.so!==undefined){const[v,k]=d.so.split(':');G.sort[v]=k;G.isel=null;if(v=='par'){parView();$('#wb').scrollTop=0}else v=='sk'?skView():invView()}
  else if(d.iv!==undefined){const key=G.vi+':'+d.iv;G.isel=G.isel==key?null:key;G.ih=false;if(d.iv.startsWith('b:'))G.sel=G.isel&&isArm(d.iv.slice(2))?d.iv.slice(2):null;if(G.cf&&'b:'+G.cf.a!=d.iv)G.cf=null;G.fresh=true;redraw&&redraw();G.fresh=false;slideAct()}
  else if(d.hp!==undefined){G.ih=!G.ih;redraw&&redraw()}
- else{G.isel=null;if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView()}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
+ else{G.isel=null;if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView();if(d.e!==undefined)$('#wb').scrollTop=0}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
 $('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;$('#bFo').onclick=()=>quickUse('food');$('#bWa').onclick=()=>quickUse('water');$('#bSt').onclick=()=>quickUse('stone');
 document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-st]').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);$('#'+x.dataset.st).hidden=!on}));
