@@ -26,7 +26,7 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 #pnl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pn{border:1px solid var(--ln);padding:8px;display:grid;gap:3px;align-content:start;min-width:0}
 .pn.hit{animation:pflash .5s}
-@keyframes pflash{0%,40%{background:rgba(210,60,50,.55);border-color:#e04a3a}100%{background:transparent}}
+@keyframes pflash{0%,40%{background:rgba(var(--fc,255,255,255),.55);border-color:rgb(var(--fc,255,255,255))}100%{background:transparent}}
 .pn.sl{animation:pslide .35s ease;position:relative;z-index:1}
 @keyframes pslide{from{transform:translateX(var(--d))}to{transform:translateX(0)}}
 .pn.act{box-shadow:0 0 0 1px var(--fl)}
@@ -92,7 +92,7 @@ h1{margin:4px 0;font-weight:400;font-size:20px;letter-spacing:.4em;text-align:ce
 #cv{position:absolute;inset:6px;display:block;width:calc(100% - 12px);height:calc(100% - 12px);image-rendering:pixelated;background:#000;cursor:grab;touch-action:none}
 #cv:active{cursor:grabbing}
 #cv.hit{animation:hit .3s}
-@keyframes hit{25%{transform:translateX(-7px);filter:brightness(1.6) sepia(1) hue-rotate(-40deg)}60%{transform:translateX(5px)}}
+@keyframes hit{25%{transform:translateX(-7px)}60%{transform:translateX(5px)}}
 .vg{position:absolute;inset:6px;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
 #mm{position:absolute;right:14px;top:14px;width:84px;height:84px;background:rgba(0,0,0,.65);border:1px solid var(--ln);image-rendering:pixelated}
 #ov{position:absolute;inset:6px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.88);text-align:center;padding:20px;overflow:auto}
@@ -450,6 +450,10 @@ input{-webkit-user-select:text;user-select:text}
 #win .wbox .wh .shopbar>span{margin-right:auto}
 #win .wbox .shopbar button{min-height:36px;min-width:64px;padding:0 12px;margin:0;border:1px solid var(--ln);border-radius:18px;background:#222;color:#999}
 #win .wbox .shopbar button[aria-pressed=true]{background:#d8d8d8;border-color:#d8d8d8;color:#111}
+/* ダメージ・回復の数値 */
+.dmg{position:fixed;z-index:60;transform:translate(-50%,-50%);pointer-events:none;font-size:30px;font-weight:700;line-height:1;white-space:nowrap;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,0 0 8px #000;animation:dmg 1s ease-out forwards}
+.dmg.big{font-size:48px}
+@keyframes dmg{0%{opacity:0;margin-top:8px;scale:1.6}15%{opacity:1;scale:1}70%{opacity:1}100%{opacity:0;margin-top:-30px}}
 </style>
 </head>
 <body>
@@ -840,15 +844,25 @@ function drawFoe(t){
  // 背景を暗くして敵を目立たせる
  ctx.fillStyle=`rgba(0,0,0,${.62*Math.min(1,(performance.now()-b.t0)/300)})`;ctx.fillRect(0,0,W,H);
  ctx.globalAlpha=show;
- ctx.translate(W/2+(b.sh>0?(Math.random()-.5)*10:0),VH*.56+G.pitch+(f.float?Math.sin(t*2)*3:0));ctx.scale(VH/280,VH/280);
+ const amp=b.sh>0?(b.big?30:10):0;ctx.translate(W/2+(Math.random()-.5)*amp,VH*.56+G.pitch+(f.float?Math.sin(t*2)*3:0)+(b.big?(Math.random()-.5)*amp*.6:0));ctx.scale(VH/280,VH/280);
  // 足元の高さ（y=83）を変えずに拡大・縮小する
  const k=FSIZE[f.size]||1;ctx.translate(0,83*(1-k));ctx.scale(k,k);
+ b.cy=VH*.56+G.pitch+(83*(1-k)-15*k)*VH/280; // 敵の中心（数値と斬撃の位置）
  const gl=ctx.createRadialGradient(0,-30,4,0,-30,100);gl.addColorStop(0,'rgba(140,20,20,.28)');gl.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=gl;ctx.fillRect(-110,-140,220,220);
  ctx.globalAlpha=show*b.alpha*(torchOn?1:.75);ctx.lineWidth=1.5;ctx.strokeStyle='#2c2c33';
  foeArt(ctx,f,t);
  ctx.restore();
- if(b.fl>0){ctx.fillStyle=`rgba(200,60,30,${b.fl})`;ctx.fillRect(0,0,W,H)}
+ if(b.fl>0){
+  // big は2回点滅させる
+  const al=b.big?(b.fl>.42||(b.fl>.14&&b.fl<.28)?.6:.18):b.fl*1.3;
+  ctx.fillStyle=`rgba(${b.col},${al})`;ctx.fillRect(0,0,W,H);
+  if(b.big){const p=Math.min(1,(.6-b.fl)/.25),R0=VH*.34;ctx.save();ctx.translate(W/2,b.cy);ctx.lineCap='round';ctx.globalAlpha=Math.min(1,b.fl*3);
+   for(const[ang,len]of[[-.75,1],[.65,.9],[-.1,.7]]){ctx.save();ctx.rotate(ang);
+    for(const[w,c]of[[16,`rgb(${b.col})`],[5,'#fff']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(-R0*len,0);ctx.lineTo(-R0*len+2*R0*len*p,0);ctx.stroke()}
+    ctx.restore()}
+   ctx.restore()}
+ }
 }
 function mini(){
  mm.clearRect(0,0,100,100);
@@ -1201,7 +1215,31 @@ function nextChoose(){
  if(nx===undefined){resolve();return}
  b.cur=nx;log(`${nm(G.P[nx])}の行動を選んでください。`+(b.q.length?`（${G.P[b.q[b.q.length-1].i].name}の枠をタップで選び直し）`:''));hud();
 }
-function hitFoe(d,msg){const b=G.b;b.hp-=d;b.fl=.3;b.sh=.25;log(`${msg} ${d} のダメージ。`)}
+// 攻撃の色: 通常=白、毒=緑、出血=赤、炎上=オレンジ
+const FXC={hit:'255,255,255',poison:'70,225,80',bleed:'230,35,35',burn:'255,140,25'};
+// 数値を該当者（主人公の枠、または敵）に重ねて浮かび上がらせる。c が null なら敵
+function pop(c,text,color,big){
+ let x,y;
+ if(c){const r=document.querySelector('.pn.'+(rear(c)?'r':'f')+' .pf').getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
+ else{const r=cv.getBoundingClientRect(),b=G.b;if(!b)return;x=r.left+r.width/2;y=r.top+(b.cy||VH*.5)*r.height/H}
+ const e=document.createElement('div'),who=c?G.P.indexOf(c):'foe',n=document.querySelectorAll(`.dmg[data-w="${who}"]`).length;
+ e.className='dmg'+(big?' big':'');e.dataset.w=who;e.textContent=text;// 前の数値が残っていれば、左右にずらして重ならないようにする
+ e.style.left=(x+[0,44,-44][n%3])+'px';e.style.top=(y-n*12)+'px';e.style.color=color;
+ document.body.append(e);setTimeout(()=>e.remove(),1000);
+}
+// 画面のフラッシュ。big は攻撃スキル用（長く2回光り、敵を大きく揺らして斬撃を描く）
+function flash(col,big){const b=G.b;if(!b)return;b.col=FXC[col];b.big=!!big;b.fl=big?.6:.3}
+// 主人公が傷を受けたときの演出
+function hurt(c,d,col){
+ flash(col);
+ cv.classList.remove('hit');void cv.offsetWidth;cv.classList.add('hit');
+ const pe=document.querySelector('.pn.'+(rear(c)?'r':'f'));pe.style.setProperty('--fc',FXC[col]);pe.classList.remove('hit');void pe.offsetWidth;pe.classList.add('hit');
+ pop(c,d,'#fff');
+}
+// 継続ダメージ（出血・毒・炎上）の演出
+function tickFx(o,d,k){const c=G.P.includes(o)?o:null,col=`rgb(${FXC[k]})`;
+ if(c){hurt(c,d,k);document.querySelectorAll(`.dmg[data-w="${G.P.indexOf(c)}"]`).forEach(e=>e.style.color=col)}else{flash(k);G.b.sh=.2;pop(null,d,col)}}
+function hitFoe(d,msg){const b=G.b,a=b.atk||{col:'hit'};b.hp-=d;flash(a.col,a.big);b.sh=a.big?.55:.25;pop(null,d,a.col=='hit'?'#fff':`rgb(${FXC[a.col]})`,a.big);log(`${msg} ${d} のダメージ。`)}
 function act(a,k,tg){
  const b=G.b;if(G.mode!='battle'||b.busy||G.over||b.dying||b.cur<0||locked())return;
  const c=G.P[b.cur];
@@ -1248,6 +1286,8 @@ function useAS(c,s,tg){
  c[s.t=='w'?'sp':'mp']-=acost(c,s);
  const T=tg===undefined?null:G.P[tg];
  const phys=()=>{if(!torchOn&&!has(c,'night')&&Math.random()<.25){log(`闇に阻まれ、${n}の「${s.n}」は空を切った。`);return 0}return 1};
+ // 攻撃スキルは色を付けて激しく演出する
+ const AFX={smash:'hit',bleedA:'bleed',fire:'burn',poisonA:'poison'}[s.id];b.atk=AFX?{col:AFX,big:1}:null;
  switch(s.id){
   case 'smash':{if(!phys())return;const q=atkParts(c,2);strikeFoe(q.P,q.M,`${n}の強撃${q.hf?'（後衛のため半減）':''}が${f.n}に炸裂。`);break}
   case 'bleedA':{if(!phys())return;const q=atkParts(c,1);strikeFoe(q.P,q.M,`${n}の一撃${q.hf?'（後衛のため半減）':''}が${f.n}を切り裂く。`);if(b.hp>0)inflictFoe('bleed',0);break}
@@ -1258,20 +1298,22 @@ function useAS(c,s,tg){
   case 'taunt':c.ht={k:'up',t:3};log(`${n}は敵を挑発した！`);break;
   case 'hide':c.ht={k:'down',t:3};log(`${n}は気配を消した。`);break;
   case 'bleedC':case 'poisonC':case 'fireC':{const k={bleedC:'bleed',poisonC:'poison',fireC:'burn'}[s.id];if(T.st[k]){delete T.st[k];log(`${nm(T)}の${STN[k]}が治った。`)}else log(`${nm(T)}に${STN[k]}は掛かっていない。`);break}
-  case 'heal':{const v=Math.min(mx(T,'lp'),T.lp+20+eff(c,1)*3);log(`${n}は${nm(T)}のLPを ${v-T.lp} 回復した。`);T.lp=v;break}
-  case 'revive':{T.lp=Math.max(1,Math.floor(mx(T,'lp')*.3));T.st={};log(`${n}は${nm(T)}を蘇生させた！`);break}
+  case 'heal':{const v=Math.min(mx(T,'lp'),T.lp+20+eff(c,1)*3);log(`${n}は${nm(T)}のLPを ${v-T.lp} 回復した。`);pop(T,'+'+(v-T.lp),'#8f8');T.lp=v;break}
+  case 'revive':{T.lp=Math.max(1,Math.floor(mx(T,'lp')*.3));T.st={};log(`${n}は${nm(T)}を蘇生させた！`);pop(T,'+'+T.lp,'#8f8');break}
  }
 }
 function playerAct(c,a){
  const b=G.b,f=b.foe,i=G.P.indexOf(c),n=nm(c),cmd=a.cmd;
- if(cmd=='atk'){
+ if(cmd=='atk'){b.atk={col:'hit'};
   if(!torchOn&&!has(c,'night')&&Math.random()<.25)return log(`闇に阻まれ、${n}の攻撃は空を切った。`);
   const q=atkParts(c,1);strikeFoe(q.P,q.M,`${n}の${WCN[q.wc]}の攻撃${q.hf?'（後衛のため半減）':''}が${f.n}に命中。`);
  }else if(cmd=='skill'||cmd=='mag')return useAS(c,ASI[a.k],a.tg);
  else if(cmd=='def'){b.def[i]=1;log(`${n}は身を固めた。`)}
  else if(cmd=='item'){
   if(a.k=='oil'){if(!c.it.oil)return;c.it.oil--;G.steps=Math.min(LAMP,G.steps+TL);log(`${n}が灯火に油を補充した。`)}
-  else consume(c,a.k);
+  else{const K=['lp','sp','mp','lpm','spm','mpm'],was=K.map(k=>c[k]);consume(c,a.k);
+   // 現在値の回復と、最大値の回復の両方を数値で出す
+   K.forEach((k,j)=>{const d=c[k]-was[j];if(d>0)pop(c,`+${d} ${k.slice(0,2).toUpperCase()}`,'#8f8')})}
  }else if(cmd=='run'){
   if(Math.random()<Math.max(.15,Math.min(.9,.5+.08*(bs(c)-f.spd)))){
    log('闇に紛れて逃げ出した。');G.x=G.px=G.fx;G.y=G.py=G.fy;G.b=null;G.mode='explore';app.dataset.m='explore';return 'fled'}
@@ -1293,19 +1335,19 @@ function foeTurn(){
  if(has(c,'iron')&&d>0)d=Math.max(1,Math.floor(d*.9));
  c.lp=Math.max(0,c.lp-d);
  log(`${f.n}の${mg?'魔法':'一撃'}が${n}を襲う。${b.def[i]?'身を固めて受け、':''}${d>0?d+' のダメージ。':'ダメージを受けなかった。'}${rv>1?'弱点を突かれた！':''}${c.lp<=0?n+'は倒れた！':''}`);
- if(d>0){cv.classList.remove('hit');void cv.offsetWidth;cv.classList.add('hit');
-  const pe=document.querySelector('.pn.'+(rear(c)?'r':'f'));pe.classList.remove('hit');void pe.offsetWidth;pe.classList.add('hit')}
- if(c.lp>0&&f.ps&&addSt(c,f.ps,resv(c,RI[f.ps]),f.pow,.5))log(`${n}は${STN[f.ps]}状態になった！（×${c.st[f.ps].s}）`);
+ const inf=c.lp>0&&f.ps&&addSt(c,f.ps,resv(c,RI[f.ps]),f.pow,.5);
+ if(inf)log(`${n}は${STN[f.ps]}状態になった！（×${c.st[f.ps].s}）`);
+ if(d>0)hurt(c,d,inf?f.ps:'hit');else pop(c,0,'#aaa');
 }
 function bleedAct(o,n,res){
  const s=o.st.bleed;if(!s||o.lp<=0)return;const mu=RM[res[3]];
  let d=Math.floor(Math.max(2,Math.floor(o.lp*.06*s.s))*mu*(o.rm||1));if(mu>0&&d<1)d=1;if(d<=0)return;
- o.lp=Math.max(0,o.lp-d);log(`${n}は出血で ${d} のダメージ。${o.lp<=0?'倒れた！':''}`);
+ o.lp=Math.max(0,o.lp-d);log(`${n}は出血で ${d} のダメージ。${o.lp<=0?'倒れた！':''}`);tickFx(o,d,'bleed');
 }
 function slipEnd(o,n,max,res){
  for(const k of['poison','burn']){const s=o.st[k];if(!s||o.lp<=0)continue;
   let d=k=='poison'?Math.floor(max*.08*s.s):Math.floor((2+(s.pow||0)*.6)*s.s);const mu=RM[res[RI[k]]];d=Math.floor(d*mu*(o.rm||1));if(mu>0&&d<1)d=1;if(d<=0)continue;
-  o.lp=Math.max(0,o.lp-d);log(`${n}は${STN[k]}で ${d} のダメージ。${o.lp<=0?'倒れた！':''}`)}
+  o.lp=Math.max(0,o.lp-d);log(`${n}は${STN[k]}で ${d} のダメージ。${o.lp<=0?'倒れた！':''}`);tickFx(o,d,k)}
 }
 const slipDec=o=>{for(const k of Object.keys(o.st))if(--o.st[k].t<=0)delete o.st[k]};
 function roundEnd(){
