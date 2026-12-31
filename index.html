@@ -472,6 +472,18 @@ input{-webkit-user-select:text;user-select:text}
 .g>.bar,.pr>.cells{transform:skewX(-20deg)}
 .cells i,#win .cells i{height:18px}
 .gv,.gv *,#app .gv,#app .gv *:not(em),#win .gv,#win .gv *:not(em){font-size:14px!important}
+/* ステータス枠とタブ: 角Rなしで、ゲージと同じ角度に斜め */
+.pn .pf,.pn.act .pf,#app[data-m=battle] .pn .pf{border:0;border-radius:0;background:none;box-shadow:none}
+.pn .pf::before{content:'';position:absolute;inset:0 8px;z-index:-2;border:1px solid var(--ln);background:rgba(5,5,6,.55);transform:skewX(-20deg)}
+.pn.act .pf::before{box-shadow:0 0 0 1px var(--fl)}
+.pn.hit .pf{animation:none}
+.pn.hit .pf::before{animation:pflash .5s}
+.pn .ph{padding-left:14px}
+.pn .sx{left:20px}
+.pn .pt{right:-14px;clip-path:polygon(0 0,100% 0,63.6% 100%,0 100%)}
+#app .pn .bg{padding:0 16px 0 0;gap:4px}
+#app .pn .bg button{border:1px solid var(--ln);border-radius:0;background:#141417;transform:skewX(-20deg)}
+#app .pn .bg button svg{transform:skewX(20deg)}
 </style>
 </head>
 <body>
