@@ -484,17 +484,16 @@ input{-webkit-user-select:text;user-select:text}
 #app .pn .bg{padding:0 10px;gap:4px}
 #app .pn .bg button{border:1px solid var(--ln);border-radius:0;background:#1d1d21;transform:skewX(-20deg)}
 #app .pn .bg button svg{transform:skewX(20deg)}
-/* 移動ボタン右側のメニューも同じ形・色・線の太さにする（文字はまっすぐ）。上下の段は少し左へ */
-#app #sdX.side{height:calc(3*var(--pb) - 6px);min-width:170px;column-gap:3px;row-gap:8px;padding-right:6px;align-self:center}
+/* 移動ボタン右側のメニューも同じ形・色・線の太さにする */
+#app #sdX.side{height:calc(3*var(--pb) - 6px);grid-template-columns:75px 75px;min-width:0;gap:8px;position:relative;left:6px;padding-right:6px;align-self:center}
 #app #sdX button{position:relative;border:1px solid var(--ln);border-radius:0;box-shadow:none;background:#1d1d21;transform:skewX(-20deg)} /* 文字もボタンと一緒に斜め */
 #app #sdX button:active{background:#3a3a40}
 #app #sdX .bd{transform:skewX(20deg)}
-@media(max-width:360px){#app #sdX.side{min-width:136px}#app #sdX button:nth-child(3),#app #sdX button:nth-child(4){left:4px}}
+@media(max-width:360px){#app #sdX.side{grid-template-columns:60px 60px;left:10px}}
 /* 移動ボタンと視点パッドも角Rなし・同じ線と色 */
 #app #ex .pad button,#app #ex #vs{border:1px solid var(--ln);border-radius:0;box-shadow:none;background:#1d1d21}
 #app #ex .pad button:active{background:#3a3a40}
 #app .pn .bg{margin-top:-1px}
-#app #sdX button:nth-child(-n+2),#app #sdX button:nth-child(n+5){left:-10px}
 </style>
 </head>
 <body>
