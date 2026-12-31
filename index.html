@@ -467,6 +467,9 @@ input{-webkit-user-select:text;user-select:text}
 #app #tdn svg{pointer-events:none}
 #lampN{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#e0932f;color:#fff;font-style:normal;font-size:12px;line-height:22px;text-align:center;pointer-events:none}
 #lampN.z{background:#4a4a52}
+/* パラメータウィンドウ: ゲージの左右端と名称を斜めにする（数字も同じ向きに傾く） */
+#win .g.slant>span:first-child{display:inline-block;transform:skewX(-20deg)}
+#win .g.slant>.bar{transform:skewX(-20deg)}
 </style>
 </head>
 <body>
@@ -1159,7 +1162,7 @@ function parView(){
   :`<div class="inv">${job}${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`;
  const foot='<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
   +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
- const gs=rs+xpg(c)+wtg(c)+dbf(c);
+ const gs=(rs+xpg(c)+wtg(c)).replace(/class="g\b/g,'class="g slant')+dbf(c); // パラメータ画面のゲージは斜めの形
  wopen(c.name,withFace(gs),
    body,foot,undefined,parView);
 }
