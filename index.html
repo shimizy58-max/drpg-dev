@@ -499,20 +499,19 @@ input{-webkit-user-select:text;user-select:text}
 const $=s=>document.querySelector(s),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const MAP=["####################", "#S....#T..#...#...##", "#####.###.#.#.#.#.##", "#...#...#.#.#...#E##", "#.#.###.#.#.#####.##", "#T#.#...#.#...#...##", "###.#.###.###.#.#.##", "#...#.#.#.....#.#T##", "#.###.#.#.#####.####", "#.....#.#.#...#...##", "#.#.###.#.#.#.###.##", "#.#.....#.#.#.#...##", "#.###.###.#.#.#.#.##", "#...#.......#.#.#.##", "###.#.#######.#.#.##", "#...#...#.......#.##", "#.#####.#.#######.##", "#.........#T......##", "####################", "####################"];
 const PM=54,N=20,TS=64,W=400,FOV=.62,TL=25,LAMP=50,Q=Math.PI/2,TAU=Math.PI*2;
+// t は敵ごとの固定番号（研究度・図鑑・残骸の記録に使う。0〜2は削除した敵の番号）
 const FOES=[
- {n:'亡者',hp:30,a:[9,14],t:0,k:'m',spd:2,exp:12,drop:[['water',.6],['rem0',.8]],r:[4,1,5,5,1],ps:'poison',p:[1,4,2,4,2],rp:5},
- {n:'骸骨兵',hp:40,a:[11,17],t:1,k:'p',spd:3,exp:16,drop:[['cart',.7],['rem1',.8]],r:[3,2,5,5,2],ps:'bleed',p:[4,1,4,1,3],rp:5},
- {n:'這い寄る眼',hp:52,a:[13,19],t:2,k:'x',spd:4,exp:22,drop:[['stone',.7],['rem2',.8]],r:[2,3,2,2,3],ps:'burn',pow:6,p:[3,3,2,3,4],rp:10,float:1},
  // 魔獣系統（images/enemy_beast_番号.png）: 筋力と速力が高め
  {n:'ジャイアントラット',size:'s',img:'images/enemy_beast_1.png',hp:26,a:[10,15],t:3,k:'p',spd:4,exp:13,drop:[['food',.6],['rem3',.8]],r:[2,3,2,3,2],ps:'bleed',p:[4,1,2,2,4],rp:5},
- {n:'ダークスパイダー',size:'s',img:'images/enemy_beast_2.png',hp:32,a:[11,16],t:4,k:'p',spd:4,exp:17,drop:[['herb',.5],['rem4',.8]],r:[2,3,4,2,1],ps:'poison',p:[4,1,2,2,5],rp:5}];
+ {n:'ダークスパイダー',size:'s',img:'images/enemy_beast_2.png',hp:32,a:[11,16],t:4,k:'p',spd:4,exp:17,drop:[['herb',.5],['rem4',.8]],r:[2,3,4,2,1],ps:'poison',p:[4,1,2,2,5],rp:5},
+ {n:'ブラッドバイパー',size:'s',img:'images/enemy_beast_3.png',hp:46,a:[13,19],t:5,k:'p',spd:4,exp:22,drop:[['water',.5],['stone',.4],['rem5',.8]],r:[3,2,4,4,2],ps:'bleed',p:[5,1,3,2,5],rp:8}];
 // 大きさは size:'s'（小）・'m'（中）・'l'（大、省略時）。float:1 の敵だけ上下にゆらゆら動く
 const FSIZE={s:.6,m:.8,l:1};
 // 敵の画像は起動時に読み込んでおく
 FOES.forEach(f=>{if(f.img){const m=new Image();m.src=f.img;f.pic=m}});
 const scan=()=>{const ch={};let t=0;MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='T')ch[x+','+y]=t++%4}));return{ch}};
 // ランダムエンカウント: 戦闘後ENC_SAFE歩は出ない。以降は1歩ごとにENC_RATEの確率。敵の種類は場所で決まる
-const ENC_SAFE=4,ENC_RATE=.12,foeAt=(x,y)=>x+y<14?(Math.random()<.5?3:0):x+y<26?(Math.random()<.5?4:1):2;
+const ENC_SAFE=4,ENC_RATE=.12,foeAt=(x,y)=>x+y<14?0:x+y<26?1:2;
 const wall=(x,y)=>x<0||y<0||x>=N||y>=N||MAP[y][x]=='#';
 const app=$('#app'),cv=$('#cv'),ctx=cv.getContext('2d'),mm=$('#mm').getContext('2d');
 let H=280,img,buf,zb=new Float32Array(W);
@@ -557,8 +556,8 @@ const IT={
  oldmail:{n:'古びた鎧',w:5,t:'armor',b:[0,0,3,0,0]},
  rag:{n:'ボロ布の袋',w:1,t:'bag',cap:5,sp:0},pack:{n:'旅人の革鞄',w:2,t:'bag',cap:12,sp:0},
  cart:{n:'行商人の大背負い籠',w:4,t:'bag',cap:22,sp:1}};
-Object.assign(IT,{rem0:{n:'亡者の残骸',w:1,cat:'val'},rem1:{n:'骸骨兵の残骸',w:1,cat:'val'},rem2:{n:'這い寄る眼の残骸',w:1,cat:'val'},rem3:{n:'ジャイアントラットの残骸',w:1,cat:'val'},rem4:{n:'ダークスパイダーの残骸',w:1,cat:'val'}});
-const PR={oil:25,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,rem3:40,rem4:60,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,dagger:60,pack:150,cart:320};
+Object.assign(IT,{rem0:{n:'亡者の残骸',w:1,cat:'val'},rem1:{n:'骸骨兵の残骸',w:1,cat:'val'},rem2:{n:'這い寄る眼の残骸',w:1,cat:'val'},rem3:{n:'ジャイアントラットの残骸',w:1,cat:'val'},rem4:{n:'ダークスパイダーの残骸',w:1,cat:'val'},rem5:{n:'ブラッドバイパーの残骸',w:1,cat:'val'}});
+const PR={oil:25,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,rem3:40,rem4:60,rem5:90,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,dagger:60,pack:150,cart:320};
 for(const k in PR)IT[k].p=PR[k];
 const SHOP=['food','water','oil','stone','herb','dagger','sword','staff','bow','hstaff','mail','robe','leather','vest','pack','cart'],sp=id=>Math.floor(IT[id].p/2);
 const PS=[
@@ -583,11 +582,11 @@ const AS=[
  {id:'fireC',n:'炎上解除',t:'m',c:10,tg:'a',d:'味方の炎上を治す',p:100},
  {id:'heal',n:'LP回復',t:'m',c:20,tg:'a',d:'味方のLPを回復する（戦闘不能は不可）',p:140},
  {id:'revive',n:'蘇生',t:'m',c:40,tg:'k',d:'戦闘不能の味方をLP30%で復活させる',p:400}],ASI=Object.fromEntries(AS.map(a=>[a.id,a]));
-const CONS=['oil','food','water','stone','herb','gem','rem0','rem1','rem2','rem3','rem4'];
+const CONS=['oil','food','water','stone','herb','gem','rem0','rem1','rem2','rem3','rem4','rem5'];
 const BOX={oil:'油瓶',food:'糧嚢',water:'水筒',stone:'石袋'},BMAX=10,full=(c,id)=>!!BOX[id]&&c.it[id]>=BMAX;
 const NIL={n:'なし',w:0,b:[0,0,0,0,0],cap:0,sp:0},I=id=>IT[id]||NIL;
 const USE={oil:'灯火に油を補充する（25歩分、灯火は最大50歩分）',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復',herb:'LPを40回復する（戦闘不能は回復できない）',gem:'使い道のない貴重品'};
-USE.rem0=USE.rem1=USE.rem2=USE.rem3=USE.rem4='研究所に渡すか、売却できる素材';
+USE.rem0=USE.rem1=USE.rem2=USE.rem3=USE.rem4=USE.rem5='研究所に渡すか、売却できる素材';
 const JOBS=[
  {n:'放浪者',s:[2,2,2,2,2],p:0,d:'何者でもない旅人'},
  {n:'戦士',s:[5,1,4,2,2],p:120,d:'剣と鎧で押し切る'},
@@ -714,7 +713,7 @@ function useOil(c){
 }
 const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=(c.sl||[...c.as]).slice(0,3);c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);Object.keys(BOX).forEach(k=>c.it[k]=Math.min(BMAX,c.it[k]));c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
 const base=()=>({x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,vk:'inv',sort:{inv:'',eq:''},pick:[],walk:0,steps:0,mode:'pick',
- safe:ENC_SAFE,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0,3:0,4:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
+ safe:ENC_SAFE,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0,3:0,4:0,5:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
 /* ---- セーブ・ロード ---- */
 const SK=['x','y','yaw','pitch','P','fr','walk','steps','safe','ch','vis','kills','gr','gold','rs','seen'];
 const rd=n=>{try{return JSON.parse(localStorage.getItem('drpg-save-'+n))}catch(e){return null}};
@@ -811,31 +810,9 @@ function render(px,py,yaw,pitch){
  }
  ctx.putImageData(img,0,0);glowDrops(px,py,dx,dy,plx,ply,hz);
 }
-function foeArt(g,f,t){
- // 画像のある敵は画像を描く（足元の位置と大きさは図形の敵に合わせる）
- if(f.pic){if(f.pic.complete&&f.pic.naturalWidth)g.drawImage(f.pic,-120,-135,240,240);return}
- g.lineWidth=1.5;g.strokeStyle='#2c2c33';
- const eye=(x,y,rx,ry)=>{g.fillStyle='#d42b2b';g.shadowColor='#f33';g.shadowBlur=10;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.shadowBlur=0};
- if(f.t==0){
-  g.fillStyle='#09090b';g.beginPath();g.moveTo(0,-100);g.bezierCurveTo(55,-85,62,0,74,76);
-  g.lineTo(44,64);g.lineTo(22,84);g.lineTo(0,66);g.lineTo(-22,84);g.lineTo(-44,64);g.lineTo(-74,76);
-  g.bezierCurveTo(-62,0,-55,-85,0,-100);g.fill();g.stroke();
-  g.fillStyle='#000';g.beginPath();g.ellipse(0,-58,24,30,0,0,7);g.fill();eye(-9,-60,4,2.5);eye(9,-60,4,2.5);
- }else if(f.t==1){
-  g.fillStyle='#17171a';g.fillRect(-34,-8,68,70);g.strokeRect(-34,-8,68,70);
-  for(let i=0;i<4;i++){g.beginPath();g.moveTo(-30,4+i*15);g.lineTo(30,4+i*15);g.stroke()}
-  g.fillStyle='#8d8878';g.beginPath();g.ellipse(0,-48,34,38,0,0,7);g.fill();g.fillRect(-20,-18,40,18);
-  g.fillStyle='#050505';g.beginPath();g.ellipse(-13,-50,9,11,0,0,7);g.ellipse(13,-50,9,11,0,0,7);g.fill();
-  g.beginPath();g.moveTo(0,-40);g.lineTo(-4,-28);g.lineTo(4,-28);g.fill();eye(-13,-50,3,3);eye(13,-50,3,3);
-  g.strokeStyle='#050505';for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*5,-18);g.lineTo(i*5,-4);g.stroke()}
- }else{
-  g.strokeStyle='#1d1522';g.lineWidth=7;
-  for(let i=0;i<7;i++){const a=-70+i*23;g.beginPath();g.moveTo(a*.5,20);g.quadraticCurveTo(a*1.2,60+Math.sin(t*3+i)*8,a*1.5+Math.sin(t*2+i)*10,88);g.stroke()}
-  g.lineWidth=1.5;g.strokeStyle='#2c2c33';g.fillStyle='#120d16';g.beginPath();g.arc(0,-30,52,0,7);g.fill();g.stroke();
-  g.fillStyle='#bdb590';g.beginPath();g.ellipse(0,-30,34,22,0,0,7);g.fill();
-  g.fillStyle='#8c1b1b';g.beginPath();g.ellipse(0,-30,9,20,0,0,7);g.fill();
-  g.fillStyle='#000';g.beginPath();g.ellipse(0,-30,3,18,0,0,7);g.fill();
- }
+function foeArt(g,f){
+ // 足元の位置を基準に画像を描く
+ if(f.pic.complete&&f.pic.naturalWidth)g.drawImage(f.pic,-120,-135,240,240);
 }
 function drawFoe(t){
  const b=G.b,f=b.foe;ctx.save();
@@ -847,21 +824,16 @@ function drawFoe(t){
  const amp=b.sh>0?(b.big?30:10):0;ctx.translate(W/2+(Math.random()-.5)*amp,VH*.56+G.pitch+(f.float?Math.sin(t*2)*3:0)+(b.big?(Math.random()-.5)*amp*.6:0));ctx.scale(VH/280,VH/280);
  // 足元の高さ（y=83）を変えずに拡大・縮小する
  const k=FSIZE[f.size]||1;ctx.translate(0,83*(1-k));ctx.scale(k,k);
- b.cy=VH*.56+G.pitch+(83*(1-k)-15*k)*VH/280; // 敵の中心（数値と斬撃の位置）
+ b.cy=VH*.56+G.pitch+(83*(1-k)-15*k)*VH/280; // 敵の中心（数値の位置）
  const gl=ctx.createRadialGradient(0,-30,4,0,-30,100);gl.addColorStop(0,'rgba(140,20,20,.28)');gl.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=gl;ctx.fillRect(-110,-140,220,220);
  ctx.globalAlpha=show*b.alpha*(torchOn?1:.75);ctx.lineWidth=1.5;ctx.strokeStyle='#2c2c33';
- foeArt(ctx,f,t);
+ foeArt(ctx,f);
  ctx.restore();
  if(b.fl>0){
   // big は2回点滅させる
   const al=b.big?(b.fl>.42||(b.fl>.14&&b.fl<.28)?.6:.18):b.fl*1.3;
   ctx.fillStyle=`rgba(${b.col},${al})`;ctx.fillRect(0,0,W,H);
-  if(b.big){const p=Math.min(1,(.6-b.fl)/.25),R0=VH*.34;ctx.save();ctx.translate(W/2,b.cy);ctx.lineCap='round';ctx.globalAlpha=Math.min(1,b.fl*3);
-   for(const[ang,len]of[[-.75,1],[.65,.9],[-.1,.7]]){ctx.save();ctx.rotate(ang);
-    for(const[w,c]of[[16,`rgb(${b.col})`],[5,'#fff']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(-R0*len,0);ctx.lineTo(-R0*len+2*R0*len*p,0);ctx.stroke()}
-    ctx.restore()}
-   ctx.restore()}
  }
 }
 function mini(){
@@ -1070,12 +1042,12 @@ function shopView(kind){
 function buyItem(id){G.sel=null;const t=IT[id],c=G.P[G.vi];if(full(c,id))return log(`${BOX[id]}はいっぱいだ。`);if(G.gold<t.p)return log('所持金が足りない。');G.gold-=t.p;gain(c,id);log(`${t.n}を購入した。（${t.p}G）${nm(c)}が受け取った。`);hud()}
 function sellItem(x){const c=G.P[G.vi],[t,v]=x.split(':');let id;if(t=='c'){id=v;c.it[id]--}else id=c.gear.splice(+v,1)[0];G.gold+=sp(id);log(`${IT[id].n}を売った。（+${sp(id)}G）`);hud()}
 function labView(){
- const rows=FOES.map((f,i)=>{const n=G.P.reduce((a,c)=>a+c.it['rem'+i],0),rs=G.rs[i],seen=G.seen[i]||n>0,can=rs<100&&n>0,sel=G.cf&&G.cf.v=='lab'&&+G.cf.a==i;
+ const rows=FOES.map(f=>{const i=f.t,n=G.P.reduce((a,c)=>a+c.it['rem'+i],0),rs=G.rs[i],seen=G.seen[i]||n>0,can=rs<100&&n>0,sel=G.cf&&G.cf.v=='lab'&&+G.cf.a==i;
   return `<div class="row it lab${sel?' open':''}${can?'':' idle'}"${can?` data-lb="${i}" role="button" tabindex="0"`:''}><div class="hd"><span class="nm">${catIco(CIC[IT['rem'+i].cat]?IT['rem'+i].cat:'val')}${seen?f.n:'？？？'}<small>［${seen?'遭遇済':'未遭遇'} / 研究 ${rs}%］</small></span><b class="qt">${n}</b></div></div>`}).join('');
  wopen('研究所',`<p>所持金 <b class="cw">${G.gold}G</b></p>`,`<div class="inv">${rows}</div>`,`<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="xb bk" data-f="base" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`,cfBar('lab'));
 }
 const holder=i=>G.P.find(c=>c.it['rem'+i]>0);
-function labGive(i){const c=holder(i);if(!c||G.rs[i]>=100)return;c.it['rem'+i]--;G.rs[i]=Math.min(100,G.rs[i]+FOES[i].rp);log(`${IT['rem'+i].n}を研究所に渡した。${FOES[i].n}の研究が ${G.rs[i]}% になった。`);hud()}
+function labGive(i){const f=FOES.find(x=>x.t==i),c=holder(i);if(!c||G.rs[i]>=100)return;c.it['rem'+i]--;G.rs[i]=Math.min(100,G.rs[i]+f.rp);log(`${IT['rem'+i].n}を研究所に渡した。${f.n}の研究が ${G.rs[i]}% になった。`);hud()}
 /* ---- 魔物図鑑 ---- */
 function openCodex(){
  if(G.mode=='explore'){if(G.mv)return;G.mode='menu';G.zin=0}else if(G.mode=='battle')G.zin=1;else return;
@@ -1083,10 +1055,10 @@ function openCodex(){
 }
 const zcl=()=>`<button class="xb" data-c="${G.zin?'bclose':'close'}" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 function zkList(){
- wopen('魔物図鑑','<p>遭遇した魔物を選ぶと詳細を表示します</p>',`<div class="inv">${FOES.map((f,i)=>`<button class="zk" data-z="${i}"${G.seen[i]?'':' disabled'}><span>${G.seen[i]?f.n:'？？？'}</span><small style="margin:0;color:var(--dim)">研究 ${G.rs[i]}%</small></button>`).join('')}</div>`,zcl());
+ wopen('魔物図鑑','<p>遭遇した魔物を選ぶと詳細を表示します</p>',`<div class="inv">${FOES.map((f,i)=>`<button class="zk" data-z="${i}"${G.seen[f.t]?'':' disabled'}><span>${G.seen[f.t]?f.n:'？？？'}</span><small style="margin:0;color:var(--dim)">研究 ${G.rs[f.t]}%</small></button>`).join('')}</div>`,zcl());
 }
 function zkDetail(i){
- const f=FOES[i],rs=G.rs[i];
+ const f=FOES[i],rs=G.rs[f.t];
  const row=(l,cells,t)=>`<div class="pr"><span>${l}</span><span class="cells">${cells}</span><b>${t}</b></div>`;
  let body=`<canvas id="zkc" width="200" height="200" style="display:block;margin:0 auto 8px;background:radial-gradient(#1a1a1e,#050506);border:1px solid var(--ln)"></canvas><div class="inv">`
   +f.p.map((v,k)=>row(KN[k],'<i class="b"></i>'.repeat(v)+'<i></i>'.repeat(10-v),v)).join('')
@@ -1096,7 +1068,7 @@ function zkDetail(i){
   +`</div><p style="font-size:13px;color:var(--dim);margin:8px 0 0">与えるダメージ ×${(1+rs/200).toFixed(2)}　／　耐性は研究25%で物理・魔法、50%で状態異常と最大LPが分かります</p>`;
  wopen('魔物図鑑',`<p>${f.n}</p>`,body,zcl()+'<button data-zl="1">一覧</button>');
  const cx=$('#zkc').getContext('2d');cx.save();const gl=cx.createRadialGradient(100,90,4,100,90,100);gl.addColorStop(0,'rgba(140,20,20,.28)');gl.addColorStop(1,'rgba(0,0,0,0)');
- cx.fillStyle=gl;cx.fillRect(0,0,200,200);cx.translate(100,108);cx.scale(.85,.85);foeArt(cx,f,0);cx.restore();
+ cx.fillStyle=gl;cx.fillRect(0,0,200,200);cx.translate(100,108);cx.scale(.85,.85);foeArt(cx,f);cx.restore();
 }
 function skView(){
  const c=G.P[G.vi],ft=G.sort.sk||'',wc=wcat(c);
@@ -1227,7 +1199,7 @@ function pop(c,text,color,big){
  e.style.left=(x+[0,44,-44][n%3])+'px';e.style.top=(y-n*12)+'px';e.style.color=color;
  document.body.append(e);setTimeout(()=>e.remove(),1000);
 }
-// 画面のフラッシュ。big は攻撃スキル用（長く2回光り、敵を大きく揺らして斬撃を描く）
+// 画面のフラッシュ。big は攻撃スキル用（長く2回光り、敵を大きく揺らす）
 function flash(col,big){const b=G.b;if(!b)return;b.col=FXC[col];b.big=!!big;b.fl=big?.6:.3}
 // 主人公が傷を受けたときの演出
 function hurt(c,d,col){
@@ -1439,7 +1411,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.se!==undefined){const[t,v]=d.se.split(':'),id=t=='c'?v:c.gear[+v];G.cf={v:G.where,k:'sell',a:d.se,m:`${IT[id].n}を ${sp(id)}G で売却しますか？`};VW[G.where]()}
  else if(d.ft!==undefined){G.cf=null;G.sel=null;G.isel=null;G.stab=d.ft;VW[G.where]()}
  else if(d.sw!==undefined){G.cf=null;G.sel=null;G.vi=+d.sw;redraw&&redraw()}
- else if(d.lb!==undefined){const i=+d.lb;G.cf={v:'lab',k:'give',a:i,m:`${IT['rem'+i].n}を1個、研究所に渡しますか？（${FOES[i].n}の研究 +${FOES[i].rp}%）`};labView()}
+ else if(d.lb!==undefined){const i=+d.lb;G.cf={v:'lab',k:'give',a:i,m:`${IT['rem'+i].n}を1個、研究所に渡しますか？（${FOES.find(x=>x.t==i).n}の研究 +${FOES.find(x=>x.t==i).rp}%）`};labView()}
  else if(d.pl!==undefined){const p=PSI[d.pl];G.cf={v:'dojo',k:'learn',a:d.pl,m:`${nm(G.P[G.vi])}が「${p.n}」を ${p.p}G で習得しますか？（習得すると解除できません）`};dojoView()}
  else if(d.pa!==undefined){const a=ASI[d.pa];G.cf={v:G.where,k:'learnA',a:d.pa,m:`${nm(G.P[G.vi])}が「${a.n}」を ${a.p}G で購入しますか？`};VW[G.where]()}
  else if(d.jb!==undefined){const j=JOBS.find(x=>x.n==d.jb);G.cf={v:'agency',k:'job',a:d.jb,m:`${G.P[G.vi].name}を「${j.n}」に転職させますか？（${j.p}G／パラメータは${j.n}の基礎値になります）`};agencyView()}
