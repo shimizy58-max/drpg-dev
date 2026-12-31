@@ -454,6 +454,14 @@ input{-webkit-user-select:text;user-select:text}
 .dmg{position:fixed;z-index:60;transform:translate(-50%,-50%);pointer-events:none;font-size:30px;font-weight:700;line-height:1;white-space:nowrap;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,0 0 8px #000;animation:dmg 1s ease-out forwards}
 .dmg.big{font-size:48px}
 @keyframes dmg{0%{opacity:0;margin-top:8px;scale:1.6}15%{opacity:1;scale:1}70%{opacity:1}100%{opacity:0;margin-top:-30px}}
+/* 灯火のランタン */
+.lamp svg{width:100%;height:100%;display:block;padding:7px;filter:drop-shadow(0 0 3px #000)}
+.lamp .off{fill:#3a3a40;stroke:#8a8a92;stroke-width:1.5}
+.lamp .on{fill:var(--fl);stroke:none}
+.lamp.holy .on{fill:#4aa8ff}
+.lamp .ring{fill:none;stroke-width:3.5}
+.lamp .on .ring{stroke:var(--fl)}
+.lamp.holy .on .ring{stroke:#4aa8ff}
 </style>
 </head>
 <body>
@@ -464,7 +472,7 @@ input{-webkit-user-select:text;user-select:text}
  <div id="place">沈黙の地下墓所　地下1階<span id="gd"></span></div>
  <div id="log" aria-live="polite"></div>
  <canvas id="mm" width="100" height="100"></canvas>
- <div id="tdn" class="dn" title="灯火の残り歩数"><svg viewBox="0 0 64 64"><circle class="b" cx="32" cy="32" r="26"/><circle class="f tc" id="tdr" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/></svg><b><em id="tdt"></em></b></div>
+ <div id="tdn" class="dn lamp" role="img"><svg viewBox="0 0 64 64"><g class="off"><path class="ring" d="M22 17C22 0 42 0 42 17"/><path d="M20 16h24l4 7H16zM18 25h28c4 8 4 17 0 25H18c-4-8-4-17 0-25zM16 52h32l3 8H13z"/></g><clipPath id="lampc"><rect id="tdr" x="0" y="64" width="64" height="64"/></clipPath><g class="on" clip-path="url(#lampc)"><path class="ring" d="M22 17C22 0 42 0 42 17"/><path d="M20 16h24l4 7H16zM18 25h28c4 8 4 17 0 25H18c-4-8-4-17 0-25zM16 52h32l3 8H13z"/></g></svg></div>
  <div id="ov"></div>
 </div>
 <div class="fr" id="st">
@@ -481,7 +489,7 @@ input{-webkit-user-select:text;user-select:text}
    <button data-k="s" style="grid-area:3/2" aria-label="後退"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
   </div></div>
   <div class="sw">
-    <div class="side" id="sdX"><button id="bX" title="実行 (F)">実行<em class="bd al" id="bXn" hidden>!</em></button><button id="bF" title="隊列交代 (X)">交代</button><button id="bT" title="灯火に油を補充 (T)">灯油<em class="bd" id="bTn"></em></button><button id="bFo">糧食<em class="bd" id="bFon"></em></button><button id="bWa">水<em class="bd" id="bWan"></em></button><button id="bSt">魔石<em class="bd" id="bStn"></em></button></div>
+    <div class="side" id="sdX"><button id="bX" title="実行 (F)">実行<em class="bd al" id="bXn" hidden>!</em></button><button id="bF" title="隊列交代 (X)">交代</button><button id="bT" title="灯火に灯油を補給 (T)">灯油<em class="bd" id="bTn"></em></button><button id="bFo">糧食<em class="bd" id="bFon"></em></button><button id="bWa">水<em class="bd" id="bWan"></em></button><button id="bSt">魔石<em class="bd" id="bStn"></em></button></div>
     <div class="side" id="sdI" hidden><button id="bM" title="地図 (M)">地図</button><button id="bZ" title="図鑑 (Z)">図鑑</button><button id="bS">記録</button><button id="bH">手引書</button></div>
     <div class="stabs"><button data-st="sdX" class="on" aria-pressed="true">探索</button><button data-st="sdI" aria-pressed="false">情報</button></div>
    </div>
@@ -548,7 +556,7 @@ const WT=tex(0),FT=tex(1),CT=tex(2);
 /* ---- 状態 ---- */
 const KN=['筋力','魔力','耐力','気力','速力'];
 const IT={
- oil:{n:'油',w:1,cat:'sup'},food:{n:'糧食',w:1,cat:'sup'},water:{n:'水',w:1,cat:'sup'},stone:{n:'魔石',w:1,cat:'sup'},herb:{n:'薬草',w:1,cat:'con'},gem:{n:'宝石',w:1,cat:'val'},
+ oil:{n:'灯油',w:1,cat:'sup'},holy:{n:'聖油',w:1,cat:'sup'},food:{n:'糧食',w:1,cat:'sup'},water:{n:'水',w:1,cat:'sup'},stone:{n:'魔石',w:1,cat:'sup'},herb:{n:'薬草',w:1,cat:'con'},gem:{n:'宝石',w:1,cat:'val'},
  sword:{n:'鉄の剣',w:3,t:'weapon',wc:'sword',b:[2,0,0,0,0]},staff:{n:'樫の杖',w:2,t:'weapon',wc:'staff',b:[0,2,0,0,0]},
  dagger:{n:'短剣',w:1,t:'weapon',wc:'sword',b:[1,0,0,0,0]},bow:{n:'短弓',w:1,t:'weapon',wc:'bow',b:[1,0,0,0,0]},hstaff:{n:'聖杖',w:2,t:'weapon',wc:'staff',b:[0,1,0,0,0]},
  mail:{n:'革の鎧',w:4,t:'armor',b:[0,0,2,0,0]},robe:{n:'黒い法衣',w:1,t:'armor',b:[0,0,0,2,0]},
@@ -557,7 +565,7 @@ const IT={
  rag:{n:'ボロ布の袋',w:1,t:'bag',cap:5,sp:0},pack:{n:'旅人の革鞄',w:2,t:'bag',cap:12,sp:0},
  cart:{n:'行商人の大背負い籠',w:4,t:'bag',cap:22,sp:1}};
 Object.assign(IT,{rem0:{n:'亡者の残骸',w:1,cat:'val'},rem1:{n:'骸骨兵の残骸',w:1,cat:'val'},rem2:{n:'這い寄る眼の残骸',w:1,cat:'val'},rem3:{n:'ジャイアントラットの残骸',w:1,cat:'val'},rem4:{n:'ダークスパイダーの残骸',w:1,cat:'val'},rem5:{n:'ブラッドバイパーの残骸',w:1,cat:'val'}});
-const PR={oil:25,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,rem3:40,rem4:60,rem5:90,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,dagger:60,pack:150,cart:320};
+const PR={oil:25,holy:80,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,rem3:40,rem4:60,rem5:90,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,dagger:60,pack:150,cart:320};
 for(const k in PR)IT[k].p=PR[k];
 const SHOP=['food','water','oil','stone','herb','dagger','sword','staff','bow','hstaff','mail','robe','leather','vest','pack','cart'],sp=id=>Math.floor(IT[id].p/2);
 const PS=[
@@ -582,10 +590,10 @@ const AS=[
  {id:'fireC',n:'炎上解除',t:'m',c:10,tg:'a',d:'味方の炎上を治す',p:100},
  {id:'heal',n:'LP回復',t:'m',c:20,tg:'a',d:'味方のLPを回復する（戦闘不能は不可）',p:140},
  {id:'revive',n:'蘇生',t:'m',c:40,tg:'k',d:'戦闘不能の味方をLP30%で復活させる',p:400}],ASI=Object.fromEntries(AS.map(a=>[a.id,a]));
-const CONS=['oil','food','water','stone','herb','gem','rem0','rem1','rem2','rem3','rem4','rem5'];
-const BOX={oil:'油瓶',food:'糧嚢',water:'水筒',stone:'石袋'},BMAX=10,full=(c,id)=>!!BOX[id]&&c.it[id]>=BMAX;
+const CONS=['oil','holy','food','water','stone','herb','gem','rem0','rem1','rem2','rem3','rem4','rem5'];
+const BOX={oil:'油瓶',holy:'聖油瓶',food:'糧嚢',water:'水筒',stone:'石袋'},BMAX=10,full=(c,id)=>!!BOX[id]&&c.it[id]>=BMAX;
 const NIL={n:'なし',w:0,b:[0,0,0,0,0],cap:0,sp:0},I=id=>IT[id]||NIL;
-const USE={oil:'灯火に油を補充する（25歩分、灯火は最大50歩分）',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復',herb:'LPを40回復する（戦闘不能は回復できない）',gem:'使い道のない貴重品'};
+const USE={oil:'灯火に灯油を補充する（25歩分、灯火は最大50歩分）',holy:'灯火に聖油を補給する（25歩分）。青い光の間は敵と出会う確率が半分になる',food:'LPの最大値を30回復',water:'SPの最大値を30回復',stone:'MPの最大値を30回復',herb:'LPを40回復する（戦闘不能は回復できない）',gem:'使い道のない貴重品'};
 USE.rem0=USE.rem1=USE.rem2=USE.rem3=USE.rem4=USE.rem5='研究所に渡すか、売却できる素材';
 const JOBS=[
  {n:'放浪者',s:[2,2,2,2,2],p:0,d:'何者でもない旅人'},
@@ -606,7 +614,7 @@ const maxW=c=>5+eff(c,0)*2+I(c.slot.bag).cap+(has(c,'brawn')?10:0),over=c=>weigh
 const recalc=c=>{c.eq=[0,1,2,3,4].map(i=>Math.min(5,['weapon','armor'].reduce((a,k)=>a+I(c.slot[k]).b[i],0)))};
 const mb=(c,n)=>Object.values(c.slot).reduce((a,id)=>a+((I(id).m||{})[n]||0),0),mx=(c,n)=>c[n+'m']+mb(c,n),gold=t=>`<b class="gold">${t}</b>`;
 const rear=c=>c!==G.P[G.fr],nm=c=>(rear(c)?'後衛':'前衛')+'の'+c.name;
-const mk=(h,name)=>{const c={name:name||h.name,job:'放浪者',base:[2,2,2,2,2],slot:{weapon:h.w,armor:null,bag:'rag'},gear:[],it:Object.fromEntries(CONS.map(k=>[k,{oil:2,food:1,water:1,stone:1,herb:1}[k]||0])),
+const mk=(h,name)=>{const c={name:name||h.name,job:'放浪者',base:[2,2,2,2,2],slot:{weapon:h.w,armor:null,bag:'rag'},gear:[],it:Object.fromEntries(CONS.map(k=>[k,{oil:2,holy:1,food:1,water:1,stone:1,herb:1}[k]||0])),
  lp:100,lpm:100,sp:100,spm:100,mp:100,mpm:100,lv:1,exp:0,eq:[0,0,0,0,0],res:[2,2,2,2,2],st:{},ps:[],as:[...h.as],sl:[...h.as],ht:null,mods:{}};recalc(c);return c};
 function init(){
  G=base();
@@ -649,7 +657,7 @@ function hud(){
  const es=$('#es');if(G.b){const b=G.b,rs=G.rs[b.foe.t];es.style.display='block';
   es.innerHTML=`<div>${b.foe.n}${rs>=100?'<span class="sc kk"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .8-5.3 4.7 1.6 7.5L12 18.3 5.7 22l1.6-7.5L2 9.8 9 9z"/></svg>特効</span>':''}<button class="zb" data-zb="1">図鑑</button></div>`
    +(rs>=50?`<div class="bar lp"><i style="width:${Math.max(0,b.hp/b.foe.hp*100)}%"></i></div>`:'')+`<div class="sx">${chips(b)}</div>`}else es.style.display='none';
- $('#tdr').style.strokeDashoffset=163.4*(1-G.steps/LAMP);$('#tdt').textContent=G.steps;badges();
+ {const l=$('#tdn'),t=`灯火の残り ${G.steps}歩`+(G.holy>0?`（聖油 ${G.holy}歩）`:'');$('#tdr').setAttribute('y',60-56*G.steps/LAMP);l.classList.toggle('holy',G.holy>0);l.title=t;l.setAttribute('aria-label',t)}badges();
 }
 // 右側ボタンのバッジ: 物資は二人の合計、「!」は実行できる地点
 let bdKey='';
@@ -675,14 +683,14 @@ function guideView(){
  const gear=t=>Object.keys(IT).filter(k=>IT[k].t==t).map(k=>{const x=IT[k],fx=t=='bag'?`最大積載量+${x.cap}`+(x.sp?`、速力-${x.sp}`:''):(t=='weapon'?`${WCN[x.wc]}。`:'')+bon(x);return[x.n,`${fx}。重さ${x.w}。`+(SHOP.includes(k)?`店で${x.p}G。`:'店では買えない。')]});
  const cats=[
   ['パラメータ',[['LP','体力。0になると戦闘不能。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['SP','戦技で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る（過積載だと3減る）。'],['MP','魔法で消費する。1歩ごとに2回復し、5歩ごとに最大値が1減る。'],['WT（重量）','持ち物と装備の重さの合計。最大積載量は 5＋筋力×2＋革鞄の容量。超えると過積載になり、戦闘時の速力が半分になる。'],['XP（経験値）','レベル×15でレベルアップ。レベルが上がると能力値が伸びる。'],['筋力','剣の攻撃力と最大積載量に影響する。弓の攻撃力にも半分ほど関わる。'],['魔力','杖の攻撃力、魔法の威力と回復量に影響する。弓の攻撃力にも半分ほど関わる。'],['耐力','敵の物理攻撃のダメージを減らす。'],['気力','敵の魔法攻撃のダメージを減らす。'],['速力','行動順、回避、逃走の成功率に影響する。'],['耐性','物理・魔法・猛毒・出血・炎上の5種。弱点（1.5倍）、普通、軽減（0.7倍）、激減（0.3倍）、無効の5段階。']]],
-  ['アイテム',items(['oil','food','water','stone','herb','gem']).concat([['残骸','魔物が落とす素材。研究所に渡すと研究が進む。道具屋で売ることもできる。']])],
+  ['アイテム',items(['oil','holy','food','water','stone','herb','gem']).concat([['残骸','魔物が落とす素材。研究所に渡すと研究が進む。道具屋で売ることもできる。']])],
   ['装備（武器）',gear('weapon')],['装備（防具）',gear('armor')],['装備（革鞄）',gear('bag')],
   ['スキル（戦技）',AS.filter(a=>a.t=='w').map(a=>[a.n,`${a.d}。SP${a.c}。剣か弓を装備して使う。戦技道場で${a.p}G。`])],
   ['スキル（魔法）',AS.filter(a=>a.t=='m').map(a=>[a.n,`${a.d}。MP${a.c}。弓か杖を装備して使う。魔法道場で${a.p}G。`])],
   ['パッシブスキル',PS.map(p=>[p.n,`${p.d}。修練場で${p.p}G。`])],
   ['戦闘',[['隊列','前衛は敵に狙われやすい。後衛から剣で攻撃するとダメージが半分になる。'],['攻撃と防御','攻撃は装備した武器で行う。防御するとそのターンの被ダメージが半分になる。'],['逃走','速力が敵より高いほど成功しやすい。'],['猛毒','ターンの終わりに、最大LPに応じたダメージを受ける。'],['出血','行動のあとに、現在のLPに応じたダメージを受ける。'],['炎上','ターンの終わりにダメージを受け、敵の攻撃で受けるダメージも増える。']]],
   ['職業',JOBS.map(j=>[j.n,`${j.d}。`+KN.map((n,i)=>n+j.s[i]).join(' ')+(j.p?`。職業斡旋所で${j.p}G。`:'。')])],
-  ['探索と施設',[['実行','拠点では施設を開く。宝箱や落とし物のある場所では開けたり拾ったりする。使えるときは「!」が出る。'],['灯火','油1つで25歩分、最大50歩分。消えていると、物理攻撃が外れることがある。'],['糧食・水・魔石','それぞれLP・SP・MPの最大値を30回復する。ボタンから使うと、最大値がより減っているキャラに使う。'],['記録','3つのスロットに保存できる。'],['武具屋・道具屋','武器と防具、物資と革鞄を売買する。'],['研究所','残骸を渡して魔物を研究する。進むほど与えるダメージが増え、情報が分かる。'],['救護所','戦闘不能の仲間を蘇生する。']]]];
+  ['探索と施設',[['実行','拠点では施設を開く。宝箱や落とし物のある場所では開けたり拾ったりする。使えるときは「!」が出る。'],['灯火','灯油か聖油1つで25歩分、最大50歩分。聖油の青い光の間は敵と出会いにくい。消えていると、物理攻撃が外れることがある。'],['糧食・水・魔石','それぞれLP・SP・MPの最大値を30回復する。ボタンから使うと、最大値がより減っているキャラに使う。'],['記録','3つのスロットに保存できる。'],['武具屋・道具屋','武器と防具、物資と革鞄を売買する。'],['研究所','残骸を渡して魔物を研究する。進むほど与えるダメージが増え、情報が分かる。'],['救護所','戦闘不能の仲間を蘇生する。']]]];
  wopen('手引書','<p>名称を選ぶと説明が表示されます</p>',`<div class="inv gd">${cats.map(([t,l])=>`<h3>${t}</h3>`+l.map(([n,d])=>`<details><summary>${n}</summary><p>${d}</p></details>`).join('')).join('')}</div>`,
   '<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
  $('#wb').scrollTop=0;
@@ -703,17 +711,20 @@ function consume(c,k){
  const n=Math.min(100,c[t[0]]+30);c.it[k]--;log(`${nm(c)}は${IT[k].n}を使った。${t[1]}の最大値が ${n-c[t[0]]} 回復した。`);c[t[0]]=n;hud();return 1;
 }
 function useItem(c,k){if((G.mode!='explore'&&G.mode!='menu')||G.over)return;consume(c,k);if(G.mode=='menu')showInv_()}
-function useOil(c){
+// 灯火への補給。G.steps は残り歩数、G.holy はそのうち聖油の分（先に燃える）
+const lampFull=k=>(k=='holy'?G.holy:G.steps)>=LAMP;
+function fillLamp(c,k){c.it[k]--;G.steps=Math.min(LAMP,G.steps+TL);if(k=='holy')G.holy=Math.min(G.steps,(G.holy||0)+TL)}
+function useOil(c,k='oil'){
  if((G.mode!='explore'&&G.mode!='menu')||G.over)return;
- c=c||G.P.find(x=>x.it.oil)||G.P[G.fr];
- if(!c.it.oil)return log('油が残っていない。');
- if(G.steps>=LAMP)return log('灯火の油はすでに満タンだ。');
- c.it.oil--;G.steps=Math.min(LAMP,G.steps+TL);log(`${nm(c)}が灯火に油を補充した。橙色の光が壁を照らす。`);hud();
+ c=c||G.P.find(x=>x.it[k])||G.P[G.fr];
+ if(!c.it[k])return log(`${IT[k].n}が残っていない。`);
+ if(lampFull(k))return log('灯火はすでに満タンだ。');
+ fillLamp(c,k);log(`${nm(c)}が灯火に${IT[k].n}を補給した。${G.holy>0?'青い':'橙色の'}光が壁を照らす。`);hud();
  if(G.mode=='menu')showInv_();
 }
 const fixC=c=>{c.res=c.res||[2,2,2,2,2];c.ps=c.ps||[];const df={戦士:['smash'],魔術師:['fire'],盗賊:['smash'],僧侶:['heal']}[c.job]||['smash'];c.as=c.as||[...df];c.sl=(c.sl||[...c.as]).slice(0,3);c.ht=null;c.mods={};c.st={};c.it.oil=(c.it.oil||0)+(c.it.torch||0);delete c.it.torch;CONS.forEach(k=>c.it[k]=c.it[k]||0);Object.keys(BOX).forEach(k=>c.it[k]=Math.min(BMAX,c.it[k]));c.slot=Object.assign({weapon:null,armor:null,bag:null},c.slot);recalc(c)};
 const base=()=>({x:1,y:1,px:1,py:1,fx:1,fy:1,yaw:0,pitch:0,tw:null,pr:null,mv:null,P:[],fr:0,vi:0,vk:'inv',sort:{inv:'',eq:''},pick:[],walk:0,steps:0,mode:'pick',
- safe:ENC_SAFE,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,rs:{0:0,1:0,2:0,3:0,4:0,5:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
+ safe:ENC_SAFE,ch:scan().ch,vis:{'1,1':1},gr:{},gold:150,holy:0,rs:{0:0,1:0,2:0,3:0,4:0,5:0},seen:{},stab:'buy',b:null,over:false,lg:[],kills:0});
 /* ---- セーブ・ロード ---- */
 const SK=['x','y','yaw','pitch','P','fr','walk','steps','safe','ch','vis','kills','gr','gold','rs','seen'];
 const rd=n=>{try{return JSON.parse(localStorage.getItem('drpg-save-'+n))}catch(e){return null}};
@@ -856,11 +867,11 @@ function move(rel){
 function arrive(){
  const m=G.mv;G.fx=G.x;G.fy=G.y;G.x=m.tx;G.y=m.ty;G.px=G.x;G.py=G.y;G.mv=null;
  G.vis[G.x+','+G.y]=1;
- if(G.steps>0){G.steps--;if(!G.steps)log('灯火の油が尽きた。闇が迫ってくる。')}
+ if(G.steps>0){G.steps--;if(G.holy>0&&!--G.holy&&G.steps)log('聖油が燃え尽き、光が橙色に戻った。');if(!G.steps)log('灯火が尽きた。闇が迫ってくる。')}
  walk();hud();
  const k=G.x+','+G.y;
  const t=MAP[G.y][G.x];
- if(t!='S'&&t!='E'){if(G.safe>0)G.safe--;else if(Math.random()<ENC_RATE)return startBattle(k)}
+ if(t!='S'&&t!='E'){if(G.safe>0)G.safe--;else if(Math.random()<ENC_RATE*(G.holy>0?.5:1))return startBattle(k)}
  if(k in G.ch)log('足元に宝箱がある。「実行」ボタンで開けられる。');
  else if(G.gr[k])log('足元に何かが落ちている。「実行」ボタンで拾える。');
  if(MAP[G.y][G.x]=='S')log('拠点だ。「実行」で武具屋・道具屋・研究所などを利用できる。');
@@ -881,7 +892,7 @@ function explore(){
 }
 function chest(k){
  const t=G.ch[k];delete G.ch[k];
- const[m,l]=[['旅人の革鞄と油2つ',['pack','oil','oil']],['古びた鎧と宝石',['oldmail','gem']],['薬草2つと油1つ',['herb','herb','oil']],['糧食と水と魔石',['food','water','stone']]][t];
+ const[m,l]=[['旅人の革鞄と灯油2つ',['pack','oil','oil']],['古びた鎧と宝石',['oldmail','gem']],['薬草2つと灯油1つ',['herb','herb','oil']],['糧食と水と魔石',['food','water','stone']]][t];
  (G.gr[k]=G.gr[k]||[]).push(...l);
  log(`宝箱を開けた。${m}が入っていた。`);
 }
@@ -1282,7 +1293,7 @@ function playerAct(c,a){
  }else if(cmd=='skill'||cmd=='mag')return useAS(c,ASI[a.k],a.tg);
  else if(cmd=='def'){b.def[i]=1;log(`${n}は身を固めた。`)}
  else if(cmd=='item'){
-  if(a.k=='oil'){if(!c.it.oil)return;c.it.oil--;G.steps=Math.min(LAMP,G.steps+TL);log(`${n}が灯火に油を補充した。`)}
+  if(a.k=='oil'||a.k=='holy'){if(!c.it[a.k])return;if(lampFull(a.k))return log('灯火はすでに満タンだ。');fillLamp(c,a.k);log(`${n}が灯火に${IT[a.k].n}を補給した。`);hud()}
   else{const K=['lp','sp','mp','lpm','spm','mpm'],was=K.map(k=>c[k]);consume(c,a.k);
    // 現在値の回復と、最大値の回復の両方を数値で出す
    K.forEach((k,j)=>{const d=c[k]-was[j];if(d>0)pop(c,`+${d} ${k.slice(0,2).toUpperCase()}`,'#8f8')})}
@@ -1365,7 +1376,7 @@ function frame(now){
  else if(G.mode=='explore'&&!G.over)for(const[k,r]of[['w',0],['s',2]])if(held.has(k)){move(r);break}
  if(G.b){const b=G.b;b.fl=Math.max(0,b.fl-dt);b.sh=Math.max(0,b.sh-dt);if(b.dying)b.alpha=Math.max(0,b.alpha-dt*1.2)}
  torchOn=G.steps>0;const t=now/1000;
- if(torchOn){R=8.5*(1+.035*Math.sin(t*13)+.025*Math.sin(t*31));TR=1;TG=.7;TB=.4}else{R=3.8;TR=.72;TG=.8;TB=.98}
+ if(torchOn){R=8.5*(1+.035*Math.sin(t*13)+.025*Math.sin(t*31));if(G.holy>0){TR=.4;TG=.65;TB=1.2}else{TR=1;TG=.7;TB=.4}}else{R=3.8;TR=.72;TG=.8;TB=.98}
  redrawScene=()=>{render(G.px+.5,G.py+.5,G.yaw,G.pitch);if(G.b)drawFoe(t)};redrawScene();mini();
  requestAnimationFrame(frame);
 }
@@ -1404,7 +1415,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.sv!==undefined)saveSlot(+d.sv);
  else if(d.ld!==undefined)loadSlot(+d.ld);
  else if(d.b!==undefined){$('#win').style.display='none';act('item',d.b)}
- else if(d.u!==undefined){d.u=='oil'?useOil(c):useItem(c,d.u)}
+ else if(d.u!==undefined){d.u=='oil'||d.u=='holy'?useOil(c,d.u):useItem(c,d.u)}
  else if(d.pv!==undefined){G.sel=d.pv;if(G.cf&&G.cf.a!=d.pv)G.cf=null;shopView('arms')}
   else if(d.f!==undefined){G.cf=null;G.sel=null;G.stab='buy';G.isel=null;VW[d.f]?VW[d.f]():baseView()}
  else if(d.bu!==undefined){if(isArm(d.bu))G.sel=d.bu;G.cf={v:G.where,k:'buy',a:d.bu,m:`${IT[d.bu].n}を ${IT[d.bu].p}G で購入しますか？`};VW[G.where]()}
