@@ -462,6 +462,11 @@ input{-webkit-user-select:text;user-select:text}
 .lamp .ring{fill:none;stroke-width:3.5}
 .lamp .on .ring{stroke:var(--fl)}
 .lamp.holy .on .ring{stroke:#4aa8ff}
+/* ランタン: 押して灯油を補充。右上は灯油の所持数 */
+#app #tdn{pointer-events:auto;min-width:0;min-height:0;width:52px;height:52px;padding:0;margin:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);cursor:pointer}
+#app #tdn svg{pointer-events:none}
+#lampN{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#e0932f;color:#fff;font-style:normal;font-size:12px;line-height:22px;text-align:center;pointer-events:none}
+#lampN.z{background:#4a4a52}
 </style>
 </head>
 <body>
@@ -472,7 +477,7 @@ input{-webkit-user-select:text;user-select:text}
  <div id="place">沈黙の地下墓所　地下1階<span id="gd"></span></div>
  <div id="log" aria-live="polite"></div>
  <canvas id="mm" width="100" height="100"></canvas>
- <div id="tdn" class="dn lamp" role="img"><svg viewBox="0 0 64 64"><g class="off"><path class="ring" d="M22 17C22 0 42 0 42 17"/><path d="M20 16h24l4 7H16zM18 25h28c4 8 4 17 0 25H18c-4-8-4-17 0-25zM16 52h32l3 8H13z"/></g><clipPath id="lampc"><rect id="tdr" x="0" y="64" width="64" height="64"/></clipPath><g class="on" clip-path="url(#lampc)"><path class="ring" d="M22 17C22 0 42 0 42 17"/><path d="M20 16h24l4 7H16zM18 25h28c4 8 4 17 0 25H18c-4-8-4-17 0-25zM16 52h32l3 8H13z"/></g></svg></div>
+ <button type="button" id="tdn" class="dn lamp" data-lamp><svg viewBox="0 0 64 64"><g class="off"><path class="ring" d="M22 17C22 0 42 0 42 17"/><path d="M20 16h24l4 7H16zM18 25h28c4 8 4 17 0 25H18c-4-8-4-17 0-25zM16 52h32l3 8H13z"/></g><clipPath id="lampc"><rect id="tdr" x="0" y="64" width="64" height="64"/></clipPath><g class="on" clip-path="url(#lampc)"><path class="ring" d="M22 17C22 0 42 0 42 17"/><path d="M20 16h24l4 7H16zM18 25h28c4 8 4 17 0 25H18c-4-8-4-17 0-25zM16 52h32l3 8H13z"/></g></svg><em id="lampN"></em></button>
  <div id="ov"></div>
 </div>
 <div class="fr" id="st">
@@ -489,9 +494,7 @@ input{-webkit-user-select:text;user-select:text}
    <button data-k="s" style="grid-area:3/2" aria-label="後退"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
   </div></div>
   <div class="sw">
-    <div class="side" id="sdX"><button id="bX" title="実行 (F)">実行<em class="bd al" id="bXn" hidden>!</em></button><button id="bF" title="隊列交代 (X)">交代</button><button id="bT" title="灯火に灯油を補給 (T)">灯油<em class="bd" id="bTn"></em></button><button id="bFo">糧食<em class="bd" id="bFon"></em></button><button id="bWa">水<em class="bd" id="bWan"></em></button><button id="bSt">魔石<em class="bd" id="bStn"></em></button></div>
-    <div class="side" id="sdI" hidden><button id="bM" title="地図 (M)">地図</button><button id="bZ" title="図鑑 (Z)">図鑑</button><button id="bS">記録</button><button id="bH">手引書</button></div>
-    <div class="stabs"><button data-st="sdX" class="on" aria-pressed="true">探索</button><button data-st="sdI" aria-pressed="false">情報</button></div>
+    <div class="side" id="sdX"><button id="bX" title="実行 (F)">実行<em class="bd al" id="bXn" hidden>!</em></button><button id="bF" title="隊列交代 (X)">交代</button><button id="bM" title="地図 (M)">地図</button><button id="bZ" title="図鑑 (Z)">図鑑</button><button id="bS">記録</button><button id="bH">手引書</button></div>
    </div>
  </div>
  <div id="bt4">
@@ -567,7 +570,7 @@ const IT={
 Object.assign(IT,{rem0:{n:'亡者の残骸',w:1,cat:'val'},rem1:{n:'骸骨兵の残骸',w:1,cat:'val'},rem2:{n:'這い寄る眼の残骸',w:1,cat:'val'},rem3:{n:'ジャイアントラットの残骸',w:1,cat:'val'},rem4:{n:'ダークスパイダーの残骸',w:1,cat:'val'},rem5:{n:'ブラッドバイパーの残骸',w:1,cat:'val'}});
 const PR={oil:25,holy:80,food:20,water:15,stone:40,herb:30,gem:150,rem0:50,rem1:70,rem2:140,rem3:40,rem4:60,rem5:90,sword:120,staff:110,bow:100,hstaff:110,mail:100,robe:80,leather:90,vest:110,oldmail:90,rag:10,dagger:60,pack:150,cart:320};
 for(const k in PR)IT[k].p=PR[k];
-const SHOP=['food','water','oil','stone','herb','dagger','sword','staff','bow','hstaff','mail','robe','leather','vest','pack','cart'],sp=id=>Math.floor(IT[id].p/2);
+const SHOP=['food','water','oil','holy','stone','herb','dagger','sword','staff','bow','hstaff','mail','robe','leather','vest','pack','cart'],sp=id=>Math.floor(IT[id].p/2);
 const PS=[
  {id:'gear',n:'装具の心得',d:'防具の重さが半分になる',p:200},{id:'night',n:'夜目',d:'暗闇での命中ペナルティが無効になる',p:150},
  {id:'acro',n:'軽業',d:'回避率が10%上がる',p:180},{id:'brawn',n:'怪力',d:'最大積載量が10増える',p:160},
@@ -657,23 +660,14 @@ function hud(){
  const es=$('#es');if(G.b){const b=G.b,rs=G.rs[b.foe.t];es.style.display='block';
   es.innerHTML=`<div>${b.foe.n}${rs>=100?'<span class="sc kk"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .8-5.3 4.7 1.6 7.5L12 18.3 5.7 22l1.6-7.5L2 9.8 9 9z"/></svg>特効</span>':''}<button class="zb" data-zb="1">図鑑</button></div>`
    +(rs>=50?`<div class="bar lp"><i style="width:${Math.max(0,b.hp/b.foe.hp*100)}%"></i></div>`:'')+`<div class="sx">${chips(b)}</div>`}else es.style.display='none';
- {const l=$('#tdn'),t=`灯火の残り ${G.steps}歩`+(G.holy>0?`（聖油 ${G.holy}歩）`:'');$('#tdr').setAttribute('y',60-56*G.steps/LAMP);l.classList.toggle('holy',G.holy>0);l.title=t;l.setAttribute('aria-label',t)}badges();
+ {const l=$('#tdn'),t=`灯火の残り ${G.steps}歩`+(G.holy>0?`（聖油 ${G.holy}歩）`:'')+`。押すと灯油を補充（所持 ${G.P.reduce((a,c)=>a+c.it.oil,0)}）`;$('#tdr').setAttribute('y',60-56*G.steps/LAMP);l.classList.toggle('holy',G.holy>0);l.title=t;l.setAttribute('aria-label',t)}badges();
 }
 // 右側ボタンのバッジ: 物資は二人の合計、「!」は実行できる地点
 let bdKey='';
 function badges(){if(!G||!G.P.length)return;
- const n=['oil','food','water','stone'].map(k=>G.P.reduce((a,c)=>a+c.it[k],0)),k=G.x+','+G.y,can=G.mode=='explore'&&(MAP[G.y][G.x]=='S'||k in G.ch||!!G.gr[k]),key=n+','+can;
+ const n=G.P.reduce((a,c)=>a+c.it.oil,0),k=G.x+','+G.y,can=G.mode=='explore'&&(MAP[G.y][G.x]=='S'||k in G.ch||!!G.gr[k]),key=n+','+can;
  if(key==bdKey)return;bdKey=key;
- ['bTn','bFon','bWan','bStn'].forEach((id,i)=>{const e=$('#'+id);e.textContent=n[i];e.classList.toggle('z',!n[i])});$('#bXn').hidden=!can;
-}
-// ボタンからの使用: 最大値がより減っているキャラに使う。持っていなければ相棒の分を使う
-function quickUse(k){
- if(G.mode!='explore'||G.mv||G.over)return;
- const[m,l]={food:['lpm','LP'],water:['spm','SP'],stone:['mpm','MP']}[k],[c,o]=[G.P[G.fr],G.P[1-G.fr]].sort((a,b)=>a[m]-b[m]);
- if(!c.it[k]&&!o.it[k])return log(`${IT[k].n}が残っていない。`);
- if(c[m]>=100)return log(`二人とも${l}の最大値は上限だ。`);
- if(!c.it[k]){o.it[k]--;c.it[k]++}
- consume(c,k);
+ {const e=$('#lampN');e.textContent=n;e.classList.toggle('z',!n)}$('#bXn').hidden=!can;
 }
 /* ---- 手引書 ---- */
 function guideView(){
@@ -690,7 +684,7 @@ function guideView(){
   ['パッシブスキル',PS.map(p=>[p.n,`${p.d}。修練場で${p.p}G。`])],
   ['戦闘',[['隊列','前衛は敵に狙われやすい。後衛から剣で攻撃するとダメージが半分になる。'],['攻撃と防御','攻撃は装備した武器で行う。防御するとそのターンの被ダメージが半分になる。'],['逃走','速力が敵より高いほど成功しやすい。'],['猛毒','ターンの終わりに、最大LPに応じたダメージを受ける。'],['出血','行動のあとに、現在のLPに応じたダメージを受ける。'],['炎上','ターンの終わりにダメージを受け、敵の攻撃で受けるダメージも増える。']]],
   ['職業',JOBS.map(j=>[j.n,`${j.d}。`+KN.map((n,i)=>n+j.s[i]).join(' ')+(j.p?`。職業斡旋所で${j.p}G。`:'。')])],
-  ['探索と施設',[['実行','拠点では施設を開く。宝箱や落とし物のある場所では開けたり拾ったりする。使えるときは「!」が出る。'],['灯火','灯油か聖油1つで25歩分、最大50歩分。聖油の青い光の間は敵と出会いにくい。消えていると、物理攻撃が外れることがある。'],['糧食・水・魔石','それぞれLP・SP・MPの最大値を30回復する。ボタンから使うと、最大値がより減っているキャラに使う。'],['記録','3つのスロットに保存できる。'],['武具屋・道具屋','武器と防具、物資と革鞄を売買する。'],['研究所','残骸を渡して魔物を研究する。進むほど与えるダメージが増え、情報が分かる。'],['救護所','戦闘不能の仲間を蘇生する。']]]];
+  ['探索と施設',[['実行','拠点では施設を開く。宝箱や落とし物のある場所では開けたり拾ったりする。使えるときは「!」が出る。'],['灯火','ランタンを押すと灯油を補充する（数字は二人の所持数）。聖油は持ち物か戦闘中の道具から使う。どちらも1つで25歩分、最大50歩分。聖油の青い光の間は敵と出会いにくい。消えていると、物理攻撃が外れることがある。'],['糧食・水・魔石','それぞれLP・SP・MPの最大値を30回復する。持ち物か戦闘中の道具から使う。'],['記録','3つのスロットに保存できる。'],['武具屋・道具屋','武器と防具、物資と革鞄を売買する。'],['研究所','残骸を渡して魔物を研究する。進むほど与えるダメージが増え、情報が分かる。'],['救護所','戦闘不能の仲間を蘇生する。']]]];
  wopen('手引書','<p>名称を選ぶと説明が表示されます</p>',`<div class="inv gd">${cats.map(([t,l])=>`<h3>${t}</h3>`+l.map(([n,d])=>`<details><summary>${n}</summary><p>${d}</p></details>`).join('')).join('')}</div>`,
   '<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
  $('#wb').scrollTop=0;
@@ -1440,8 +1434,7 @@ const onClk=e=>{const b=e.target.closest('[data-c],[data-e],[data-x],[data-u],[d
  else if(d.hp!==undefined){G.ih=!G.ih;redraw&&redraw()}
  else{G.isel=null;if(d.e!==undefined)equip(c,+d.e);else if(d.g!==undefined)pass(c,d.g);else discard(c,d.x);invView();if(d.e!==undefined)$('#wb').scrollTop=0}};$('#ov').addEventListener('click',onClk);$('#win').addEventListener('click',onClk);
 $('#pnl').addEventListener('click',e=>{const p=e.target.closest('.pn');if(p&&G.mode=='battle')backChoose(G.P[p.classList.contains('f')?G.fr:1-G.fr])});
-$('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#bT').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;$('#bFo').onclick=()=>quickUse('food');$('#bWa').onclick=()=>quickUse('water');$('#bSt').onclick=()=>quickUse('stone');
-document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-st]').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);$('#'+x.dataset.st).hidden=!on}));
+$('#bF').onclick=swapF;$('#bZ').onclick=openCodex;$('#es').addEventListener('click',e=>{if(e.target.closest('[data-zb]'))openCodex()});$('#bS').onclick=saveOpen;$('#tdn').onclick=()=>useOil();$('#bM').onclick=()=>openMenu('map',G.fr);$('#bX').onclick=explore;$('#bH').onclick=guideView;
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openMenu(b.dataset.v,b.closest('[data-pos]').dataset.pos=='f'?G.fr:1-G.fr));
 mkPanels();['f','r'].forEach(p=>$('.pn.'+p).append($('#sb [data-pos='+p+']')));$('#sb').remove();init();requestAnimationFrame(frame);
 })();
