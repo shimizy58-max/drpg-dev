@@ -494,6 +494,20 @@ input{-webkit-user-select:text;user-select:text}
 #app #ex .pad button,#app #ex #vs{border:1px solid var(--ln);border-radius:0;box-shadow:none;background:#1d1d21}
 #app #ex .pad button:active{background:#3a3a40}
 #app .pn .bg{margin-top:-1px}
+/* パラメータ・持ち物・装備・スキル（と店）のボタン: 角Rなし・斜め・1px線で探索画面と統一 */
+#win.sq .wbox .row.it,#win.sq .wbox .wf>button,#win.sq #ct button,#win.sq .shopbar button{border:1px solid var(--ln)!important;border-radius:0!important;transform:skewX(-20deg)}
+#win.sq .wbox .wf>button,#win.sq #ct button,#win.sq .shopbar button{background:#1d1d21!important;color:#bbb}
+#win.sq .wbox .wf>button.on,#win.sq #ct button.on,#win.sq .shopbar button[aria-pressed=true]{background:#46464e!important;border-color:#8a8a92!important;color:#fff!important}
+#win.sq .wbox .inv>.row.it{margin-left:8px;margin-right:8px;background:#1d1d21;box-shadow:none}
+#win.sq .wbox .row.it>.hd,#win.sq .wbox .row.it>.act{border-radius:0!important;background:#1d1d21!important}
+#win.sq .wbox .row.it.open,#win.sq .wbox .row.it.open>.hd,#win.sq .wbox .row.it.open>.act{background:#2e2e34!important}
+#win.sq .wbox .row.it.none{opacity:.6}
+#win.sq .wbox .row.it.eqd{border-color:#d4a63a!important}
+#win.sq .wbox .row.it.eqd,#win.sq .wbox .row.it.eqd>.hd,#win.sq .wbox .row.it.eqd>.act{background:#4a3c17!important}
+#win.sq .wbox .wf{gap:6px;margin-top:6px;padding:0 10px}
+#win.sq #ct{margin-top:8px}
+/* 候補ウィンドウの枠線は下だけ */
+#win.sq .wbox .wb{border:0!important;border-bottom:1px solid var(--ln)!important;border-radius:0!important}
 </style>
 </head>
 <body>
@@ -943,7 +957,7 @@ let redraw=null;
 function wopen(t,hd,b,ft,pr,ch){redraw=ch||null;$('#ct').innerHTML=ch?[G.fr,1-G.fr].map(i=>`<button data-sw="${i}"${i==G.vi?' class="on" aria-current="true"':''}>${G.P[i].name}</button>`).join(''):'';const bd=$('#wb'),st=bd.scrollTop;$('#wh').innerHTML=`<h2>${t}</h2>${hd}`;bd.innerHTML=b;$('#wp').innerHTML=pr||'';
  $('#wf').innerHTML=ft===undefined?'<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':ft;
  // 主人公ごとのカテゴリ画面は、×を主人公タブの左端へ移し、カテゴリは一覧の枠に付くタブにする
- const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||['拠点','研究所','修練場','戦技道場','魔法道場','救護所','職業斡旋所','戦技','魔法','道具'].includes(t);$('#win').classList.toggle('cat',full);const shop=/data-so="s[at]:/.test(ft||'');if(shop)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));else if(cat){const nav=(c,l,d)=>`<button class="nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
+ const cat=!!ch&&/data-so=/.test(ft||'');const full=cat||/data-ft=/.test(ft||'')||['拠点','研究所','修練場','戦技道場','魔法道場','救護所','職業斡旋所','戦技','魔法','道具'].includes(t);$('#win').classList.toggle('cat',full);$('#win').classList.toggle('sq',cat);const shop=/data-so="s[at]:/.test(ft||'');if(shop)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));else if(cat){const nav=(c,l,d)=>`<button class="nx" data-c="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
   $('#ct').prepend($('#wf .xb'));$('#wf').insertAdjacentHTML('afterbegin',nav('prev','前のウィンドウ','M19 12H5M11 6l-6 6 6 6'));$('#wf').insertAdjacentHTML('beforeend',nav('next','次のウィンドウ','M5 12h14M13 6l6 6-6 6'))}else if(full)$('#ct').prepend(...$('#win').querySelectorAll('#wf .xb'));
  $('.wbox').classList.toggle('item',full&&!cat||t=='持ち物'||t=='装備'||t=='スキル'||t=='武具屋'||t=='道具屋'||/data-so="par:/.test(ft||''));
  $('#win').style.display='flex';bd.scrollTop=st}
