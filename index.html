@@ -508,6 +508,18 @@ input{-webkit-user-select:text;user-select:text}
 #win.sq #ct{margin-top:8px}
 /* 候補ウィンドウの枠線は下だけ */
 #win.sq .wbox .wb{border:0!important;border-bottom:1px solid var(--ln)!important;border-radius:0!important}
+/* 配置: 見出し → 候補 → 分類タブ → 顔画像とゲージ(#222) → キャラ選択(#333) */
+#win.cat.sq{padding:0}
+#win.cat.sq>.wbox.wbox{padding-left:0;padding-right:0;padding-bottom:0;border:0}
+#win.sq .wbox>.wh{display:contents}
+#win.sq .wbox .wh>h2{order:0;flex:none;margin:0}
+#win.sq .wbox .wh>.shopbar{order:1;flex:none;margin-top:12px}
+#win.sq .wbox>.wb{order:2;flex:1 1 0;min-height:0;margin:16px 0 0!important}
+#win.sq .wbox>.wp{order:3;margin:0 14px}
+#win.sq .wbox>.wf{order:4;flex:none;margin:0!important;padding:0 10px!important}
+#win.sq .wbox .wh>.hs{order:5;flex:none;height:172px;margin:0;padding:0 14px;align-items:center;background:#222}
+#win.sq .wbox .wf>button,#win.sq #ct button{height:50px!important;min-height:50px!important;margin:0}
+#win.sq #ct{width:min(100%,640px);margin:0;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px));background:#333;border-top:1px solid var(--ln);align-items:flex-start}
 </style>
 </head>
 <body>
