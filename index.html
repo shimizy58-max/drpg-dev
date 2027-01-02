@@ -520,16 +520,19 @@ input{-webkit-user-select:text;user-select:text}
 #win.sq .wbox .wh>.hs{order:5;flex:none;height:172px;margin:0;padding:0 14px;align-items:center;background:#222}
 #win.sq .wbox .wf>button,#win.sq #ct button{height:50px!important;min-height:50px!important;margin:0}
 #win.sq #ct{width:min(100%,640px);margin:0;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px));background:#333;border-top:1px solid var(--ln);align-items:flex-start}
-/* 背景色: 分類タブの帯とその下は#111、キャラ選択の帯は#222。アクティブなタブは上の面とつながる */
-#win.sq .wbox>.wf,#win.sq .wbox .wh>.hs{background:#111}
-#win.sq #ct{background:#222}
-#win.sq .wbox .wf>button,#win.sq #ct button{position:relative;border-top:0!important;margin-top:-1px;height:51px!important;min-height:51px!important}
-/* 分類タブ: 非アクティブ#111・罫線は黒、アクティブは黒 */
-#win.sq .wbox .wf>button{background:#111!important;border-color:var(--p1)!important}
-#win.sq .wbox .wf>button.on{background:var(--p1)!important;border-color:var(--ln)!important}
-/* キャラ選択タブ: 非アクティブ#222・罫線#111、アクティブ#111 */
-#win.sq #ct button{background:#222!important;border-color:#111!important}
-#win.sq #ct button.on{background:#111!important;border-color:var(--ln)!important}
+/* 背景色: 分類タブの帯は#111、その下の顔画像とゲージは#222、キャラ選択の帯は基本の黒。アクティブなタブは上の面とつながる */
+#win.sq .wbox>.wf{background:#111}
+#win.sq .wbox .wh>.hs{background:#222}
+#win.sq #ct{background:var(--p1)}
+#win.sq .wbox .wf>button,#win.sq #ct button,#win.sq .wbox .wf>button.on,#win.sq #ct button.on{position:relative;border-color:#8a8a92!important;border-top:0!important;margin-top:-1px;height:51px!important;min-height:51px!important}
+#win.sq .wbox .wf>button{background:#111!important}
+#win.sq .wbox .wf>button.on{background:var(--p1)!important}
+#win.sq #ct button{background:#111!important}
+#win.sq #ct button.on{background:#222!important}
+/* 横いっぱいの線もタブと同じ色。非アクティブは線の下に置き、アクティブだけが線を消して上の面とつながる */
+#win.sq .wbox>.wb{border-bottom-color:#8a8a92!important}
+#win.sq #ct{border-top-color:#8a8a92}
+#win.sq .wbox .wf>button:not(.on),#win.sq #ct button:not(.on){margin-top:0;height:50px!important;min-height:50px!important}
 </style>
 </head>
 <body>
