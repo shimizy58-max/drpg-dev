@@ -553,6 +553,13 @@ input{-webkit-user-select:text;user-select:text}
 /* 顔画像とゲージは上端を揃え、上下のタブから離す */
 #win.sq .wbox .wh>.hs{height:204px;padding:16px 14px;align-items:flex-start}
 #win.sq .wbox .wh>.hs>div{min-height:0;align-content:start}
+/* 能力・耐性メモリは14px。名前とレベルも斜め。項目名は左揃え */
+#win .cells i{height:14px}
+#win .hs .nl>span{display:inline-block;transform:skewX(-20deg)}
+.g>span:first-child,.pr>span:first-child,#win .wbox .g>span:first-child,#win .wbox .pr>span:first-child{text-align:left!important;justify-self:start;white-space:nowrap}
+#win.sq .wbox>.wb .pr.pr.ab{grid-template-columns:80px 1fr}
+#win.sq .wbox>.wb .rs{display:grid;row-gap:inherit;margin-top:12px}
+#win.sq .wbox>.wb{padding-bottom:32px!important}
 </style>
 </head>
 <body>
@@ -1076,7 +1083,7 @@ function battleItems(){
   '<button class="xb bk" data-c="bclose" aria-label="戻る" title="戻る"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>');
  redraw=battleItems;
 }
-const rrow=(c,i)=>{const v=resv(c,i);return `<div class="pr"><span>${RN[i]}</span><span class="cells c5">${'<i class="b"></i>'.repeat(v)+'<i></i>'.repeat(5-v)}</span><b>${v} ${RL[v]}</b></div>`};
+const rrow=(c,i)=>{const v=resv(c,i);return `<div class="pr ab"><span>${RN[i]}</span><span class="cells c5">${'<i class="b"></i>'.repeat(v)+'<i></i>'.repeat(5-v)}</span></div>`};
 // 能力メモリのマス数（基礎＋装備−革鞄の速力低下）
 const cellN=(c,i,eq,bag)=>Math.max(0,Math.min(10,c.base[i]+eq-(i==4?I(bag).sp||0:0)));
 // n: 現在のマス数、v: 装備後のマス数（増える分は点滅、減る分は赤）
@@ -1236,15 +1243,13 @@ function parView(){
  const g=gg;
  const rs=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return g(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('');
  const tab=G.sort.par||'st',job=`<p class="job"><span>${c.job}</span></p>`,note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
- const body=tab=='rs'
-  ?`<div class="inv">${job}${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div>`
-  :tab=='ps'
+ const body=tab=='ps'
   ?`<div class="inv">${job}${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];if(!q)return `<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`;
    const key='ps:'+c.ps[i],open=G.isel==G.vi+':'+key,ex=open&&G.ih;
    return `<div class="row it${open?' open':''}${ex?' exp':''}" data-iv="${key}" role="button" tabindex="0" aria-expanded="${open}"><div class="hd"><span class="nm">${q.n}${ex?`<small class="ex">${q.d}</small>`:''}</span></div>${open?`<div class="act${G.fresh?' anim':''}">${ib('data-hp',key,'help')}</div>`:''}</div>`}).join('')}</div>`
-  :`<div class="inv">${job}${[0,1,2,3,4].map(i=>prow(c,i)).join('')}</div>`;
+  :`<div class="inv">${job}${[0,1,2,3,4].map(i=>prow(c,i)).join('')}<div class="rs">${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div></div>`;
  const foot='<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-  +[['st','能力'],['rs','耐性'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
+  +[['st','能力'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
  const gs=rs+xpg(c)+wtg(c)+dbf(c);
  wopen(c.name,withFace(gs),
    body,foot,undefined,parView);
