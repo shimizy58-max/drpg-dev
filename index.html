@@ -560,6 +560,14 @@ input{-webkit-user-select:text;user-select:text}
 #win.sq .wbox>.wb .pr.pr.ab{grid-template-columns:80px 1fr}
 #win.sq .wbox>.wb .rs{display:grid;row-gap:inherit;margin-top:12px}
 #win.sq .wbox>.wb{padding-bottom:32px!important}
+/* 左右の余白を2倍に。顔画像は領域の縦いっぱい（左右は切れる）、ゲージとの間隔も2倍 */
+#win.sq .wbox>.wb{padding-left:32px!important;padding-right:32px!important}
+#win.sq .wbox .inv>.row.it{margin-left:16px;margin-right:16px}
+#win.sq .wbox .wh>.hs{padding:0 28px;gap:16px;align-items:stretch}
+#win.sq .wbox .wh>.hs>img{width:clamp(92px,32vw,170px);height:100%;aspect-ratio:auto;object-fit:cover;object-position:center bottom}
+#win.sq .wbox .wh>.hs>div{padding-top:16px}
+#win.sq .wbox .wh .hs .g.g.g,#win.sq .wbox .wh .hs .pr.pr.ab{padding-right:0}
+#win.sq .wbox .wh .hs .nl{padding-right:0}
 </style>
 </head>
 <body>
@@ -1242,7 +1250,7 @@ function parView(){
  const c=G.P[G.vi],w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
  const g=gg;
  const rs=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return g(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('');
- const tab=G.sort.par||'st',job=`<p class="job"><span>${c.job}</span></p>`,note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
+ const tab=G.sort.par||'st',job='',note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
  const body=tab=='ps'
   ?`<div class="inv">${job}${[0,1,2,3,4].map(i=>{const q=PSI[c.ps[i]];if(!q)return `<div class="row it none"><div class="hd"><span class="nm">空きスロット</span></div></div>`;
    const key='ps:'+c.ps[i],open=G.isel==G.vi+':'+key,ex=open&&G.ih;
@@ -1251,9 +1259,8 @@ function parView(){
  const foot='<button class="xb" data-c="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
   +[['st','能力'],['ps','習得']].map(([k,l])=>`<button class="so${tab==k?' on':''}" data-so="par:${k}">${l}</button>`).join('');
  const gs=rs+xpg(c)+wtg(c)+dbf(c);
- wopen(c.name,withFace(gs),
+ wopen(c.job,withFace(gs),
    body,foot,undefined,parView);
- {const h=$('#wh h2');if(h&&FACE[G.vi])h.style.display='none'} // 名前はLPゲージの上に表示するので見出しは隠す
 }
 function closeInv(){G.cf=null;$('#ov').style.display='none';$('#win').style.display='none';G.mode='explore'}
 function unequip(c,k){const id=c.slot[k];if(!id)return;c.gear.push(id);c.slot[k]=null;recalc(c);log(`${nm(c)}は${IT[id].n}を外した。`);hud()}
