@@ -533,6 +533,13 @@ input{-webkit-user-select:text;user-select:text}
 #win.sq .wbox>.wb{border-bottom-color:#8a8a92!important}
 #win.sq #ct{border-top-color:#8a8a92}
 #win.sq .wbox .wf>button:not(.on),#win.sq #ct button:not(.on){margin-top:0;height:50px!important;min-height:50px!important}
+/* タブ上の線は#3a3a40。分類タブの帯とその下・選択中のキャラは#1d1d21。非アクティブのボタンは罫線なし */
+#win.sq .wbox>.wb{border-bottom-color:#3a3a40!important}
+#win.sq #ct{border-top-color:#3a3a40}
+#win.sq .wbox>.wf,#win.sq .wbox .wh>.hs{background:#1d1d21}
+#win.sq #ct button.on{background:#1d1d21!important}
+#win.sq .wbox .wf>button.on,#win.sq #ct button.on{border-color:#3a3a40!important}
+#win.sq .wbox .wf>button:not(.on),#win.sq #ct button:not(.on){border-color:transparent!important}
 </style>
 </head>
 <body>
