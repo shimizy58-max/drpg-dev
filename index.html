@@ -541,6 +541,18 @@ input{-webkit-user-select:text;user-select:text}
 #win.sq .wbox .wf>button.on,#win.sq #ct button.on{border-color:#3a3a40!important}
 #win.sq .wbox .wf>button:not(.on),#win.sq #ct button:not(.on){border-color:transparent!important}
 #win.sq .wbox .wf>button:not(.on){background:#1d1d21!important} /* 非アクティブの分類タブと矢印 */
+/* WTゲージと能力値メモリの色 */
+.bar.wt i{background:linear-gradient(#c88322,#7e490e)}
+.cells i.b,#win .cells i.b{background:linear-gradient(#506183,#27375a);border-color:#506183}
+/* 名前（左）とレベル（右）はゲージの上 */
+#win .hs .nl{display:flex;justify-content:space-between;gap:8px;margin:0;padding-right:10px;white-space:nowrap}
+/* 候補ウィンドウの中身は下に寄せる（多いときはスクロール） */
+#win.sq .wbox>.wb{display:flex;flex-direction:column}
+#win.sq .wbox>.wb>*{flex:none}
+#win.sq .wbox>.wb>:first-child{margin-top:auto}
+/* 顔画像とゲージは上端を揃え、上下のタブから離す */
+#win.sq .wbox .wh>.hs{height:204px;padding:16px 14px;align-items:flex-start}
+#win.sq .wbox .wh>.hs>div{min-height:0;align-content:start}
 </style>
 </head>
 <body>
@@ -998,7 +1010,7 @@ const pvw=(c,i)=>{const id=c.gear[i],t=IT[id].t,old=c.slot[t],f=()=>[0,1,2,3,4].
  c.slot[t]=id;recalc(c);const a=f();c.slot[t]=old;recalc(c);
  const r=a.map((v,k)=>v!=b[k]?`${KN.concat(['積載'])[k]} ${b[k]}→${v}`:'').filter(Boolean);return r.length?r.join('　'):'数値の変化なし'};
 // 能力ゲージ群の左に、表示中の主人公の顔画像を置く（画像がなければそのまま）
-const withFace=h=>FACE[G.vi]?`<div class="hs"><img src="${FACE[G.vi]}" alt="${G.P[G.vi].name}"><div>${h}</div></div>`:h;
+const withFace=h=>FACE[G.vi]?`<div class="hs"><img src="${FACE[G.vi]}" alt="${G.P[G.vi].name}"><div><p class="nl"><span>${G.P[G.vi].name}</span><span>Lv${G.P[G.vi].lv}</span></p>${h}</div></div>`:h;
 const gg=(l,cls,pct,t,mxp)=>`<div class="g"><span>${l}</span><div class="bar ${cls}">${mxp===undefined?'':`<b style="width:${mxp}%"></b>`}<i style="width:${pct}%"></i><span class="gv">${t}</span></div></div>`;
 const xpg=c=>gg('XP','xp',c.exp/(15*c.lv)*100,`<b class="cw">${c.exp}</b> / ${15*c.lv}`);
 // デバフ表示（状態異常・戦闘不能・過積載）。何もなければ出さない
@@ -1223,7 +1235,7 @@ function parView(){
  const c=G.P[G.vi],w=weight(c),m=maxW(c),wb=5+Math.floor(c.base[0]*(1+(c.lv-1)*.5))*2,nd=15*c.lv;
  const g=gg;
  const rs=['lp','sp','mp'].map(n=>{const M=mx(c,n),cu=Math.max(0,c[n]);return g(n.toUpperCase(),n,cu,`<b class="cw">${cu}</b> / ${mb(c,n)>0?gold(M):M}`,Math.min(100,M))}).join('');
- const tab=G.sort.par||'st',job=`<p class="job"><span>${c.job}</span><span>Lv${c.lv}</span></p>`,note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
+ const tab=G.sort.par||'st',job=`<p class="job"><span>${c.job}</span></p>`,note=t=>`<p style="margin:10px 0 0;line-height:1.7">${t}</p>`;
  const body=tab=='rs'
   ?`<div class="inv">${job}${[0,1,2,3,4].map(i=>rrow(c,i)).join('')}</div>`
   :tab=='ps'
@@ -1236,6 +1248,7 @@ function parView(){
  const gs=rs+xpg(c)+wtg(c)+dbf(c);
  wopen(c.name,withFace(gs),
    body,foot,undefined,parView);
+ {const h=$('#wh h2');if(h&&FACE[G.vi])h.style.display='none'} // 名前はLPゲージの上に表示するので見出しは隠す
 }
 function closeInv(){G.cf=null;$('#ov').style.display='none';$('#win').style.display='none';G.mode='explore'}
 function unequip(c,k){const id=c.slot[k];if(!id)return;c.gear.push(id);c.slot[k]=null;recalc(c);log(`${nm(c)}は${IT[id].n}を外した。`);hud()}
